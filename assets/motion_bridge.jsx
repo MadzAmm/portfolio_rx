@@ -676,9 +676,17 @@ function AmbientLuminanceSlider({ value, onChange }) {
 /**
  * 6. HUD TOP NAVBAR + UNIFIED PROGRESS RULER + 5-PAGE CURTAIN MENU
  */
+
+/**
+ * 6. HUD TOP NAVBAR + UNIFIED PROGRESS RULER + DYNAMIC CURTAIN MENU
+ */
 export function HudNavbar({
-  pageIndex = '01',
-  pageTitle = 'HOME',
+  activePath = '/',
+  items = [],
+  brandName = 'MUHAMMAD',
+  locationCode = 'JKT',
+  ctaLabel = 'CURRICULUM VITAE',
+  ctaHref = '/cv',
   accentColor = '#D94E28',
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -733,7 +741,7 @@ export function HudNavbar({
     return () => clearInterval(id);
   }, []);
 
-  const navLinks = [
+  const fallbackLinks = [
     {
       num: '01',
       label: 'HOME',
@@ -771,8 +779,21 @@ export function HudNavbar({
     },
   ];
 
+  const navLinks = items && items.length > 0 ? items : fallbackLinks;
+  const totalPagesStr = String(navLinks.length).padStart(2, '0');
+  const currentMatchIdx = navLinks.findIndex((it) => it.href === activePath);
+  const currentNav =
+    currentMatchIdx >= 0
+      ? navLinks[currentMatchIdx]
+      : {
+          num: '01',
+          label: activePath.replace('/', '').toUpperCase() || 'HOME',
+        };
+
   const activeNavMeta =
-    hoveredIdx !== null ? navLinks[hoveredIdx] : navLinks[0];
+    hoveredIdx !== null && navLinks[hoveredIdx]
+      ? navLinks[hoveredIdx]
+      : navLinks[Math.max(0, currentMatchIdx)] || navLinks[0];
 
   return (
     <>
@@ -825,7 +846,7 @@ export function HudNavbar({
               <RollingText
                 hovered={brandHovered}
                 hoverColor={`var(--theme-accent, ${accentColor})`}>
-                MUHAMMAD
+                {brandName}
               </RollingText>
             </span>
             <span
@@ -835,7 +856,7 @@ export function HudNavbar({
                 color: 'var(--theme-muted, #5A5A54)',
                 letterSpacing: '0.08em',
               }}>
-              JKT // {clockStr} WIB
+              {locationCode} // {clockStr} WIB
             </span>
           </a>
 
@@ -853,9 +874,11 @@ export function HudNavbar({
                 color: `var(--theme-accent, ${accentColor})`,
                 fontWeight: 700,
               }}>
-              {pageIndex}
+              {currentNav.num}
             </span>
-            <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>/ 05</span>
+            <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
+              / {totalPagesStr}
+            </span>
             <span
               style={{
                 color: 'var(--theme-ink, #121212)',
@@ -863,16 +886,16 @@ export function HudNavbar({
                 borderLeft: '1px solid var(--theme-border, #D6D3C9)',
                 paddingLeft: '10px',
               }}>
-              {pageTitle}
+              {currentNav.label}
             </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
             <a
-              href='/cv'
+              href={ctaHref}
               onMouseEnter={() => setBriefHovered(true)}
               onMouseLeave={() => setBriefHovered(false)}
-              data-cursor='OPEN CV'
+              data-cursor='OPEN'
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: '11px',
@@ -885,7 +908,7 @@ export function HudNavbar({
               <RollingText
                 hovered={briefHovered}
                 hoverColor={`var(--theme-accent, ${accentColor})`}>
-                CURRICULUM VITAE
+                {ctaLabel}
               </RollingText>
             </a>
 
@@ -1007,7 +1030,7 @@ export function HudNavbar({
                   const isHovered = hoveredIdx === idx;
                   return (
                     <div
-                      key={item.href}
+                      key={`${item.href}-${idx}`}
                       style={{
                         overflow: 'hidden',
                         borderBottom: '1px solid #2A2A27',
@@ -1076,7 +1099,7 @@ export function HudNavbar({
                 })}
               </div>
 
-              {/* Right Column: Directory Inspector + Text-Free Continuous Light-Dark Slider */}
+              {/* Right Column: Directory Inspector + Continuous Light-Dark Slider */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1118,7 +1141,8 @@ export function HudNavbar({
                       lineHeight: 1.65,
                       marginTop: '14px',
                     }}>
-                    {activeNavMeta.desc}
+                    {activeNavMeta.desc ||
+                      'Navigasi langsung ke bagian terkait.'}
                   </p>
                   <div
                     style={{
@@ -1131,12 +1155,11 @@ export function HudNavbar({
                       fontSize: '11px',
                       color: '#8C8C84',
                     }}>
-                    <span>JAKARTA // WIB</span>
+                    <span>{locationCode} // WIB</span>
                     <span>PYTHON · DATA · WEB</span>
                   </div>
                 </div>
 
-                {/* Continuous Light-Dark Intensity Slider (Clean, Modern, Zero Text) */}
                 <AmbientLuminanceSlider
                   value={themeIntensity}
                   onChange={handleIntensityChange}
@@ -1159,13 +1182,22 @@ export function HudNavbar({
                 color: '#8C8C84',
               }}>
               <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
-              <RollingLink
-                href='https://github.com/MadzAmm'
-                isExternal={true}
-                hoverColor={accentColor}
-                style={{ color: '#F4F3EF' }}>
-                GITHUB // MADZAMM
-              </RollingLink>
+              <div style={{ display: 'flex', gap: '20px' }}>
+                <RollingLink
+                  href='/admin'
+                  isExternal={false}
+                  hoverColor={accentColor}
+                  style={{ color: '#8C8C84' }}>
+                  CMS // ADMIN
+                </RollingLink>
+                <RollingLink
+                  href='https://github.com/MadzAmm'
+                  isExternal={true}
+                  hoverColor={accentColor}
+                  style={{ color: '#F4F3EF' }}>
+                  GITHUB // MADZAMM
+                </RollingLink>
+              </div>
             </div>
           </motion.div>
         )}
@@ -1173,6 +1205,504 @@ export function HudNavbar({
     </>
   );
 }
+
+// export function HudNavbar({
+//   pageIndex = '01',
+//   pageTitle = 'HOME',
+//   accentColor = '#D94E28',
+// }) {
+//   const [menuOpen, setMenuOpen] = useState(false);
+//   const [hoveredIdx, setHoveredIdx] = useState(null);
+//   const [brandHovered, setBrandHovered] = useState(false);
+//   const [briefHovered, setBriefHovered] = useState(false);
+//   const [scrollPct, setScrollPct] = useState(0);
+//   const [clockStr, setClockStr] = useState('--:--');
+//   const [themeIntensity, setThemeIntensity] = useState(0);
+
+//   const { scrollYProgress } = useScroll();
+//   const smoothProgress = useSpring(scrollYProgress, {
+//     stiffness: 240,
+//     damping: 32,
+//   });
+
+//   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+//     setScrollPct(Math.round(latest * 100));
+//   });
+
+//   useEffect(() => {
+//     if (typeof window !== 'undefined') {
+//       const saved = localStorage.getItem('mhd_theme_intensity');
+//       if (saved !== null) {
+//         const val = Number(saved);
+//         setThemeIntensity(val);
+//         applyThemeIntensity(val);
+//       }
+//     }
+//   }, []);
+
+//   const handleIntensityChange = useCallback((nextVal) => {
+//     setThemeIntensity(nextVal);
+//     applyThemeIntensity(nextVal);
+//     if (typeof window !== 'undefined') {
+//       localStorage.setItem('mhd_theme_intensity', String(nextVal));
+//     }
+//   }, []);
+
+//   useEffect(() => {
+//     const tick = () => {
+//       const formatted = new Intl.DateTimeFormat('en-GB', {
+//         timeZone: 'Asia/Jakarta',
+//         hour: '2-digit',
+//         minute: '2-digit',
+//         hour12: false,
+//       }).format(new Date());
+//       setClockStr(formatted);
+//     };
+//     tick();
+//     const id = setInterval(tick, 10000);
+//     return () => clearInterval(id);
+//   }, []);
+
+//   const navLinks = [
+//     {
+//       num: '01',
+//       label: 'HOME',
+//       sub: 'INDEX & TELEMETRY',
+//       desc: 'Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.',
+//       href: '/',
+//     },
+//     {
+//       num: '02',
+//       label: 'PROJECTS',
+//       sub: 'CASE ARCHIVE',
+//       desc: 'Arsip lengkap audit data nasional dan aplikasi web full-stack.',
+//       href: '/projects',
+//     },
+//     {
+//       num: '03',
+//       label: 'ABOUT',
+//       sub: 'PROFILE & METHOD',
+//       desc: 'Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.',
+//       href: '/about',
+//     },
+//     {
+//       num: '04',
+//       label: 'CV',
+//       sub: 'CURRICULUM VITAE',
+//       desc: 'Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.',
+//       href: '/cv',
+//     },
+//     {
+//       num: '05',
+//       label: 'CONTACT',
+//       sub: 'START A BRIEF',
+//       desc: 'Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.',
+//       href: '/contact',
+//     },
+//   ];
+
+//   const activeNavMeta =
+//     hoveredIdx !== null ? navLinks[hoveredIdx] : navLinks[0];
+
+//   return (
+//     <>
+//       <header
+//         style={{
+//           position: 'sticky',
+//           top: 0,
+//           zIndex: 110,
+//           backgroundColor: 'var(--theme-navbar-bg, rgba(244, 243, 239, 0.92))',
+//           backdropFilter: 'blur(10px)',
+//           borderBottom: '1px solid var(--theme-ink, #121212)',
+//           transition: 'background-color 0.25s ease, border-color 0.25s ease',
+//         }}>
+//         <div
+//           style={{
+//             maxWidth: '1160px',
+//             margin: '0 auto',
+//             padding: '14px 28px',
+//             display: 'flex',
+//             alignItems: 'center',
+//             justifyContent: 'space-between',
+//           }}>
+//           <a
+//             href='/'
+//             onMouseEnter={() => setBrandHovered(true)}
+//             onMouseLeave={() => setBrandHovered(false)}
+//             data-cursor='INDEX'
+//             style={{
+//               display: 'flex',
+//               alignItems: 'center',
+//               gap: '12px',
+//               textDecoration: 'none',
+//               color: 'var(--theme-ink, #121212)',
+//             }}>
+//             <span
+//               style={{
+//                 width: '9px',
+//                 height: '9px',
+//                 backgroundColor: `var(--theme-accent, ${accentColor})`,
+//                 display: 'inline-block',
+//               }}
+//             />
+//             <span
+//               style={{
+//                 fontFamily: "'Plus Jakarta Sans', sans-serif",
+//                 fontWeight: 800,
+//                 fontSize: '0.95rem',
+//                 letterSpacing: '-0.03em',
+//               }}>
+//               <RollingText
+//                 hovered={brandHovered}
+//                 hoverColor={`var(--theme-accent, ${accentColor})`}>
+//                 MUHAMMAD
+//               </RollingText>
+//             </span>
+//             <span
+//               style={{
+//                 fontFamily: "'JetBrains Mono', monospace",
+//                 fontSize: '10px',
+//                 color: 'var(--theme-muted, #5A5A54)',
+//                 letterSpacing: '0.08em',
+//               }}>
+//               JKT // {clockStr} WIB
+//             </span>
+//           </a>
+
+//           <div
+//             style={{
+//               display: 'flex',
+//               alignItems: 'center',
+//               gap: '10px',
+//               fontFamily: "'JetBrains Mono', monospace",
+//               fontSize: '11px',
+//               letterSpacing: '0.1em',
+//             }}>
+//             <span
+//               style={{
+//                 color: `var(--theme-accent, ${accentColor})`,
+//                 fontWeight: 700,
+//               }}>
+//               {pageIndex}
+//             </span>
+//             <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>/ 05</span>
+//             <span
+//               style={{
+//                 color: 'var(--theme-ink, #121212)',
+//                 fontWeight: 700,
+//                 borderLeft: '1px solid var(--theme-border, #D6D3C9)',
+//                 paddingLeft: '10px',
+//               }}>
+//               {pageTitle}
+//             </span>
+//           </div>
+
+//           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+//             <a
+//               href='/cv'
+//               onMouseEnter={() => setBriefHovered(true)}
+//               onMouseLeave={() => setBriefHovered(false)}
+//               data-cursor='OPEN CV'
+//               style={{
+//                 fontFamily: "'JetBrains Mono', monospace",
+//                 fontSize: '11px',
+//                 letterSpacing: '0.08em',
+//                 color: 'var(--theme-ink, #121212)',
+//                 textDecoration: 'none',
+//                 border: '1px solid var(--theme-ink, #121212)',
+//                 padding: '5px 11px',
+//               }}>
+//               <RollingText
+//                 hovered={briefHovered}
+//                 hoverColor={`var(--theme-accent, ${accentColor})`}>
+//                 CURRICULUM VITAE
+//               </RollingText>
+//             </a>
+
+//             <span
+//               style={{
+//                 fontFamily: "'JetBrains Mono', monospace",
+//                 fontSize: '13px',
+//                 fontWeight: 700,
+//                 color: 'var(--theme-ink, #121212)',
+//                 minWidth: '46px',
+//                 textAlign: 'right',
+//               }}>
+//               {String(scrollPct).padStart(3, '0')}%
+//             </span>
+
+//             <button
+//               type='button'
+//               onClick={() => setMenuOpen((prev) => !prev)}
+//               data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
+//               style={{
+//                 width: '36px',
+//                 height: '32px',
+//                 backgroundColor: menuOpen
+//                   ? `var(--theme-accent, ${accentColor})`
+//                   : 'var(--theme-ink, #121212)',
+//                 color: 'var(--theme-bg, #F4F3EF)',
+//                 border: 'none',
+//                 cursor: 'pointer',
+//                 display: 'flex',
+//                 flexDirection: 'column',
+//                 alignItems: 'center',
+//                 justifyContent: 'center',
+//                 gap: '5px',
+//                 transition: 'background-color 0.25s ease',
+//               }}>
+//               <span
+//                 style={{
+//                   width: '16px',
+//                   height: '1.5px',
+//                   backgroundColor: 'var(--theme-bg, #F4F3EF)',
+//                   transform: menuOpen
+//                     ? 'translateY(3.2px) rotate(45deg)'
+//                     : 'none',
+//                   transition: 'transform 0.25s ease',
+//                 }}
+//               />
+//               <span
+//                 style={{
+//                   width: '16px',
+//                   height: '1.5px',
+//                   backgroundColor: 'var(--theme-bg, #F4F3EF)',
+//                   transform: menuOpen
+//                     ? 'translateY(-3.2px) rotate(-45deg)'
+//                     : 'none',
+//                   transition: 'transform 0.25s ease',
+//                 }}
+//               />
+//             </button>
+//           </div>
+//         </div>
+
+//         {/* Unified Scroll Progress Ruler */}
+//         <div
+//           style={{
+//             position: 'relative',
+//             height: '7px',
+//             width: '100%',
+//             backgroundColor: 'transparent',
+//             borderTop: '1px solid var(--theme-border, rgba(18, 18, 18, 0.14))',
+//             backgroundImage:
+//               'repeating-linear-gradient(to right, var(--theme-dot, rgba(18,18,18,0.28)) 0px, var(--theme-dot, rgba(18,18,18,0.28)) 1px, transparent 1px, transparent 14px)',
+//           }}>
+//           <motion.div
+//             style={{
+//               scaleX: smoothProgress,
+//               transformOrigin: '0% 50%',
+//               height: '100%',
+//               backgroundColor: `var(--theme-accent, ${accentColor})`,
+//             }}
+//           />
+//         </div>
+//       </header>
+
+//       {/* Fullscreen Curtain Menu */}
+//       <AnimatePresence>
+//         {menuOpen && (
+//           <motion.div
+//             initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+//             animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+//             exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
+//             transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
+//             style={{
+//               position: 'fixed',
+//               inset: 0,
+//               backgroundColor: '#121212',
+//               color: '#F4F3EF',
+//               zIndex: 105,
+//               paddingTop: '84px',
+//               display: 'flex',
+//               flexDirection: 'column',
+//               justifyContent: 'space-between',
+//               backgroundImage:
+//                 'radial-gradient(rgba(244,243,239,0.08) 1px, transparent 1px)',
+//               backgroundSize: '18px 18px',
+//             }}>
+//             <div
+//               style={{
+//                 maxWidth: '1160px',
+//                 width: '100%',
+//                 margin: '0 auto',
+//                 padding: '20px 28px',
+//                 display: 'grid',
+//                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+//                 gap: '48px',
+//                 alignItems: 'center',
+//               }}>
+//               <div>
+//                 {navLinks.map((item, idx) => {
+//                   const isHovered = hoveredIdx === idx;
+//                   return (
+//                     <div
+//                       key={item.href}
+//                       style={{
+//                         overflow: 'hidden',
+//                         borderBottom: '1px solid #2A2A27',
+//                       }}>
+//                       <motion.a
+//                         href={item.href}
+//                         onMouseEnter={() => setHoveredIdx(idx)}
+//                         onMouseLeave={() => setHoveredIdx(null)}
+//                         onClick={() => setMenuOpen(false)}
+//                         initial={{ y: '105%', rotateZ: 1.5, opacity: 0 }}
+//                         animate={{ y: '0%', rotateZ: 0, opacity: 1 }}
+//                         exit={{ y: '105%', opacity: 0 }}
+//                         transition={{
+//                           delay: 0.1 + idx * 0.06,
+//                           duration: 0.6,
+//                           ease: EDITORIAL_EASE,
+//                         }}
+//                         style={{
+//                           display: 'flex',
+//                           alignItems: 'center',
+//                           justifyContent: 'space-between',
+//                           padding: '13px 0',
+//                           textDecoration: 'none',
+//                           color: '#F4F3EF',
+//                         }}>
+//                         <div
+//                           style={{
+//                             display: 'flex',
+//                             alignItems: 'baseline',
+//                             gap: '20px',
+//                           }}>
+//                           <span
+//                             style={{
+//                               fontFamily: "'JetBrains Mono', monospace",
+//                               fontSize: '12px',
+//                               color: accentColor,
+//                             }}>
+//                             {item.num}
+//                           </span>
+//                           <span
+//                             style={{
+//                               fontFamily: "'Plus Jakarta Sans', sans-serif",
+//                               fontSize: 'clamp(2rem, 4.4vw, 3.6rem)',
+//                               fontWeight: 800,
+//                               lineHeight: 1.02,
+//                               letterSpacing: '-0.04em',
+//                             }}>
+//                             <RollingText
+//                               hovered={isHovered}
+//                               hoverColor={accentColor}>
+//                               {item.label}
+//                             </RollingText>
+//                           </span>
+//                         </div>
+//                         <span
+//                           style={{
+//                             fontFamily: "'JetBrains Mono', monospace",
+//                             fontSize: '11px',
+//                             color: isHovered ? accentColor : '#8C8C84',
+//                           }}>
+//                           {item.sub}
+//                         </span>
+//                       </motion.a>
+//                     </div>
+//                   );
+//                 })}
+//               </div>
+
+//               {/* Right Column: Directory Inspector + Text-Free Continuous Light-Dark Slider */}
+//               <motion.div
+//                 initial={{ opacity: 0, y: 20 }}
+//                 animate={{ opacity: 1, y: 0 }}
+//                 transition={{
+//                   delay: 0.32,
+//                   duration: 0.55,
+//                   ease: EDITORIAL_EASE,
+//                 }}>
+//                 <div
+//                   style={{
+//                     border: '1px solid #2A2A27',
+//                     backgroundColor: 'rgba(18, 18, 18, 0.88)',
+//                     padding: '30px',
+//                   }}>
+//                   <div
+//                     style={{
+//                       fontFamily: "'JetBrains Mono', monospace",
+//                       fontSize: '11px',
+//                       color: accentColor,
+//                       letterSpacing: '0.1em',
+//                     }}>
+//                     DIRECTORY INSPECTOR // {activeNavMeta.num}
+//                   </div>
+//                   <div
+//                     style={{
+//                       fontFamily: "'Instrument Serif', Georgia, serif",
+//                       fontStyle: 'italic',
+//                       fontSize: '2.2rem',
+//                       color: '#F4F3EF',
+//                       marginTop: '12px',
+//                       lineHeight: 1.1,
+//                     }}>
+//                     {activeNavMeta.label} — {activeNavMeta.sub}
+//                   </div>
+//                   <p
+//                     style={{
+//                       fontSize: '0.94rem',
+//                       color: '#A8A8A2',
+//                       lineHeight: 1.65,
+//                       marginTop: '14px',
+//                     }}>
+//                     {activeNavMeta.desc}
+//                   </p>
+//                   <div
+//                     style={{
+//                       marginTop: '24px',
+//                       paddingTop: '14px',
+//                       borderTop: '1px solid #2A2A27',
+//                       display: 'flex',
+//                       justifyContent: 'space-between',
+//                       fontFamily: "'JetBrains Mono', monospace",
+//                       fontSize: '11px',
+//                       color: '#8C8C84',
+//                     }}>
+//                     <span>JAKARTA // WIB</span>
+//                     <span>PYTHON · DATA · WEB</span>
+//                   </div>
+//                 </div>
+
+//                 {/* Continuous Light-Dark Intensity Slider (Clean, Modern, Zero Text) */}
+//                 <AmbientLuminanceSlider
+//                   value={themeIntensity}
+//                   onChange={handleIntensityChange}
+//                 />
+//               </motion.div>
+//             </div>
+
+//             <div
+//               style={{
+//                 maxWidth: '1160px',
+//                 width: '100%',
+//                 margin: '0 auto',
+//                 padding: '18px 28px 28px',
+//                 display: 'flex',
+//                 justifyContent: 'space-between',
+//                 alignItems: 'center',
+//                 borderTop: '1px solid #2A2A27',
+//                 fontFamily: "'JetBrains Mono', monospace",
+//                 fontSize: '11px',
+//                 color: '#8C8C84',
+//               }}>
+//               <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
+//               <RollingLink
+//                 href='https://github.com/MadzAmm'
+//                 isExternal={true}
+//                 hoverColor={accentColor}
+//                 style={{ color: '#F4F3EF' }}>
+//                 GITHUB // MADZAMM
+//               </RollingLink>
+//             </div>
+//           </motion.div>
+//         )}
+//       </AnimatePresence>
+//     </>
+//   );
+// }
 
 /**
  * 7. OUTER FRAMER: ARCHITECTURAL CURTAIN WIPE + PAGE ENTRANCE

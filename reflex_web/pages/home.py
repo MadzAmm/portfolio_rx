@@ -23,7 +23,7 @@ from reflex_web.components.motion import (
 )
 
 
-def home_page() -> rx.Component:
+def index() -> rx.Component:
     return smooth_scroll(
         rx.box(
             navbar("/"),
@@ -210,3 +210,6 @@ def home_page() -> rx.Component:
             ),
         ),
     )
+
+
+home_page = index

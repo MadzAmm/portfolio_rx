@@ -24,6 +24,8 @@ from reflex_web.components.motion import (
 
 
 def index() -> rx.Component:
+    cfg = PortfolioState.site_config
+
     return smooth_scroll(
         rx.box(
             navbar("/"),
@@ -34,15 +36,15 @@ def index() -> rx.Component:
                         rx.box(
                             rx.flex(
                                 rx.text(
-                                    "DATA ANALYST & FULL-STACK PYTHON ENGINEER",
+                                    cfg.hero_kicker,
                                     style=MONO_LABEL,
                                     class_name="gsap-reveal",
                                 ),
                                 rx.text(
-                                    "● DARE TO KNOW // OPEN FOR ROLES",
+                                    cfg.hero_status,
                                     style={
                                         **MONO_LABEL,
-                                        "color": COLORS["accent"],
+                                        "color": cfg.accent_color,
                                         "font_weight": "600",
                                     },
                                     class_name="gsap-reveal",
@@ -53,9 +55,9 @@ def index() -> rx.Component:
                             ),
                             rx.box(
                                 jumbo_pixel_hero(
-                                    lines=["SAPERE", "AUDE"],
-                                    accent_word="AUDE",
-                                    accent_color="#D94E28",
+                                    lines=[cfg.hero_line_1, cfg.hero_line_2],
+                                    accent_word=cfg.hero_accent_word,
+                                    accent_color=cfg.accent_color,
                                 ),
                                 margin_top="24px",
                             ),
@@ -69,23 +71,23 @@ def index() -> rx.Component:
                             rx.flex(
                                 line_blur_wave_text(
                                     lines=[
-                                        "Menggabungkan ketajaman analisis statistik, rekayasa backend Python,",
-                                        "serta koreografi antarmuka web modern untuk mengubah data kompleks",
-                                        "menjadi keputusan yang terukur.",
+                                        cfg.hero_desc_1,
+                                        cfg.hero_desc_2,
+                                        cfg.hero_desc_3,
                                     ],
-                                    trigger_mode="mount",
+                                    trigger_mode="scroll",
                                     delay=0.35,
                                     font_size="1.08rem",
                                     line_height=1.65,
                                     color=COLORS["muted"],
-                                    max_width="580px",
+                                    max_width="600px",
                                 ),
                                 rx.flex(
                                     magnetic_element(
                                         rolling_link(
-                                            "Eksplorasi Projek",
-                                            href="/projects",
-                                            hover_color=COLORS["accent"],
+                                            cfg.nav_cta_label,
+                                            href=cfg.nav_cta_href,
+                                            hover_color=cfg.accent_color,
                                             cursor_label="PROJECTS",
                                             style={
                                                 "background_color": COLORS["ink"],
@@ -131,25 +133,29 @@ def index() -> rx.Component:
                 # 2. Full-Screen 100vh Pinned & Snap Case Inspector + True Stacking Deck
                 split_screen_deck(
                     items=PortfolioState.deck_items,
-                    marquee_text="SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *",
-                    accent_color="#D94E28",
+                    marquee_text=cfg.marquee_text,
+                    accent_color=cfg.accent_color,
                 ),
                 # 3. Full-Screen 100vh Scroll-Pinned & Snap 3D Funnel Stage
                 coverflow_stage(
                     items=PortfolioState.deck_items,
-                    accent_color="#D94E28",
+                    accent_color=cfg.accent_color,
                 ),
                 # 4. Full-Screen 100vh Scroll-Pinned Execution Sequence
                 pinned_pipeline_sequence(
-                    accent_color="#D94E28",
+                    accent_color=cfg.accent_color,
                 ),
                 # 5. Kinetic Broken-Line Statement with Magnetic Hover (Signal. over. noise.)
                 editorial_section(
                     rx.box(
                         kinetic_statement(
-                            lines=["Signal.", "over.", "noise."],
+                            lines=[
+                                cfg.kinetic_line_1,
+                                cfg.kinetic_line_2,
+                                cfg.kinetic_line_3,
+                            ],
                             accent_index=1,
-                            accent_color="#D94E28",
+                            accent_color=cfg.accent_color,
                         ),
                         padding_y="76px",
                         style=CONTAINER_STYLE,
@@ -167,11 +173,11 @@ def index() -> rx.Component:
                         ),
                         rx.flex(
                             rx.box(
-                                rx.text("05 / NEXT STEP", style=MONO_LABEL),
+                                rx.text(cfg.footer_kicker, style=MONO_LABEL),
                                 rx.heading(
-                                    "Siap membangun sistem ",
+                                    cfg.footer_heading,
                                     rx.text.span(
-                                        "berikutnya?",
+                                        cfg.footer_accent,
                                         style=SERIF_ACCENT,
                                         font_size="3.2rem",
                                     ),
@@ -182,12 +188,12 @@ def index() -> rx.Component:
                             ),
                             magnetic_element(
                                 rolling_link(
-                                    "Mulai Kolaborasi",
+                                    cfg.footer_cta_label,
                                     href="/contact",
                                     hover_color=COLORS["ink"],
                                     cursor_label="SAY HELLO",
                                     style={
-                                        "background_color": COLORS["accent"],
+                                        "background_color": cfg.accent_color,
                                         "color": "#F4F3EF",
                                         "padding": "16px 32px",
                                         "font_size": "0.95rem",

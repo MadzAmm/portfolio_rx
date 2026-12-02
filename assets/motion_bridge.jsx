@@ -1744,7 +1744,7 @@ export function PageTransition({
 }
 
 /**
- * 8. INNER GSAP: HAIRLINE DRAW (.gsap-line) & REVEAL (.gsap-reveal)
+ * 8. INNER GSAP: HAIRLINE DRAW (.gsap-line), REVEAL (.gsap-reveal) & OPTICAL FOCUS (.gsap-blur-focus)
  */
 export function EditorialSection({
   children,
@@ -1756,6 +1756,11 @@ export function EditorialSection({
 
   useEffect(() => {
     if (!containerRef.current) return;
+
+    const preloaderActive =
+      typeof window !== 'undefined' &&
+      !sessionStorage.getItem('mhd_preloader_done');
+    const mountDelay = preloaderActive ? 1.25 : 0.2;
 
     const ctx = gsap.context(() => {
       const scrollConfig = enableScroll
@@ -1778,6 +1783,7 @@ export function EditorialSection({
             duration: 0.9,
             ease: 'expo.out',
             stagger: 0.08,
+            delay: enableScroll ? 0 : mountDelay,
             ...scrollConfig,
           },
         );
@@ -1794,7 +1800,32 @@ export function EditorialSection({
             duration: 0.8,
             ease: 'expo.out',
             stagger: 0.08,
-            delay: enableScroll ? 0 : 0.18,
+            delay: enableScroll ? 0 : mountDelay,
+            ...scrollConfig,
+          },
+        );
+      }
+
+      const blurFocus =
+        containerRef.current.querySelectorAll('.gsap-blur-focus');
+      if (blurFocus.length > 0) {
+        gsap.fromTo(
+          blurFocus,
+          {
+            y: 16,
+            opacity: 0.04,
+            filter: 'blur(14px)',
+            willChange: 'filter, opacity, transform',
+          },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 1.05,
+            ease: 'power2.out',
+            stagger: 0.18,
+            delay: enableScroll ? 0 : mountDelay + 0.12,
+            clearProps: 'willChange',
             ...scrollConfig,
           },
         );
@@ -1815,11 +1846,36 @@ export function EditorialSection({
 }
 
 /**
- * 8B. LINE-BY-LINE BLUR-TO-SHARP + WAVE MASK REVEAL (HOME HERO DESC & ABOUT PAGE)
+ * 8B. LINE-BY-LINE BLUR-TO-SHARP + WAVE REVEAL (HOME HERO DESC & ABOUT PAGE)
+ */
+
+function splitIntoVisualLines(text, maxChars = 68) {
+  if (!text) return [];
+  const words = String(text).trim().split(/\s+/);
+  const out = [];
+  let line = '';
+  for (const w of words) {
+    if (!line) {
+      line = w;
+    } else if ((line + ' ' + w).length <= maxChars) {
+      line += ' ' + w;
+    } else {
+      out.push(line);
+      line = w;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/**
+ * 8B. LINE-BY-LINE BLUR-TO-SHARP SCROLL SCRUB REVEAL
  */
 export function LineBlurWaveText({
   lines = [],
-  triggerMode = 'mount', // "mount" | "scroll"
+  text = '',
+  maxChars = 68,
+  triggerMode = 'scroll', // "scroll" | "mount"
   delay = 0.25,
   fontSize = '1.08rem',
   lineHeight = 1.65,
@@ -1828,50 +1884,77 @@ export function LineBlurWaveText({
   maxWidth = '640px',
 }) {
   const wrapRef = useRef(null);
+  const resolvedLines =
+    Array.isArray(lines) && lines.length > 0
+      ? lines
+      : splitIntoVisualLines(text, maxChars);
+  const linesKey = resolvedLines.join('|');
 
   useEffect(() => {
     if (!wrapRef.current) return;
+
     const ctx = gsap.context(() => {
       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
       if (lineEls.length === 0) return;
 
-      const scrollCfg =
-        triggerMode === 'scroll'
-          ? {
-              scrollTrigger: {
-                trigger: wrapRef.current,
-                start: 'top 86%',
-                end: 'bottom 56%',
-                scrub: 0.55,
-              },
-            }
-          : {
-              delay,
-              duration: 0.92,
-              ease: 'expo.out',
-              stagger: 0.13,
-            };
+      if (triggerMode === 'scroll') {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: wrapRef.current,
+            start: 'top 80%',
+            end: 'top 34%',
+            scrub: 0.65,
+          },
+        });
 
-      gsap.fromTo(
-        lineEls,
-        {
-          yPercent: 112,
-          skewY: 2.2,
-          filter: 'blur(10px)',
-          opacity: 0.08,
-        },
-        {
-          yPercent: 0,
-          skewY: 0,
-          filter: 'blur(0px)',
-          opacity: 1,
-          ...scrollCfg,
-        },
-      );
+        tl.fromTo(
+          lineEls,
+          {
+            y: 14,
+            filter: 'blur(12px)',
+            opacity: 0.14,
+          },
+          {
+            y: 0,
+            filter: 'blur(0px)',
+            opacity: 1,
+            duration: 1,
+            stagger: 0.45,
+            ease: 'none',
+          },
+        );
+      } else {
+        gsap.fromTo(
+          lineEls,
+          {
+            y: 14,
+            filter: 'blur(12px)',
+            opacity: 0.08,
+          },
+          {
+            y: 0,
+            filter: 'blur(0px)',
+            opacity: 1,
+            delay,
+            duration: 0.95,
+            ease: 'power2.out',
+            stagger: 0.15,
+          },
+        );
+      }
     }, wrapRef);
 
-    return () => ctx.revert();
-  }, [triggerMode, delay, lines]);
+    const refreshId = setTimeout(() => {
+      if (typeof ScrollTrigger !== 'undefined') {
+        ScrollTrigger.refresh();
+      }
+    }, 120);
+
+    return () => {
+      clearTimeout(refreshId);
+      ctx.revert();
+    };
+  }, [triggerMode, delay, linesKey]);
 
   return (
     <div
@@ -1879,14 +1962,13 @@ export function LineBlurWaveText({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '3px',
+        gap: '4px',
         maxWidth,
       }}>
-      {lines.map((line, idx) => (
+      {resolvedLines.map((line, idx) => (
         <div
           key={idx}
           style={{
-            overflow: 'hidden',
             paddingBottom: '3px',
           }}>
           <div
@@ -1906,6 +1988,267 @@ export function LineBlurWaveText({
     </div>
   );
 }
+// export function LineBlurWaveText({
+//   lines = [],
+//   triggerMode = 'mount', // "mount" | "scroll"
+//   delay = 0.25,
+//   fontSize = '1.08rem',
+//   lineHeight = 1.65,
+//   color = 'var(--theme-muted, #5A5A54)',
+//   letterSpacing = 'normal',
+//   maxWidth = '640px',
+// }) {
+//   const wrapRef = useRef(null);
+//   const linesKey = Array.isArray(lines) ? lines.join('|') : '';
+
+//   useEffect(() => {
+//     if (!wrapRef.current) return;
+
+//     const preloaderActive =
+//       typeof window !== 'undefined' &&
+//       !sessionStorage.getItem('mhd_preloader_done');
+//     const effectiveDelay =
+//       triggerMode === 'mount' && preloaderActive ? Math.max(delay, 1.3) : delay;
+
+//     const ctx = gsap.context(() => {
+//       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
+//       if (lineEls.length === 0) return;
+
+//       const scrollCfg =
+//         triggerMode === 'scroll'
+//           ? {
+//               scrollTrigger: {
+//                 trigger: wrapRef.current,
+//                 start: 'top 86%',
+//                 end: 'bottom 56%',
+//                 scrub: 0.55,
+//               },
+//             }
+//           : {
+//               delay: effectiveDelay,
+//               duration: 1.0,
+//               ease: 'power2.out',
+//               stagger: 0.15,
+//             };
+
+//       gsap.fromTo(
+//         lineEls,
+//         {
+//           y: 16,
+//           skewY: 1.4,
+//           filter: 'blur(12px)',
+//           opacity: 0.05,
+//         },
+//         {
+//           y: 0,
+//           skewY: 0,
+//           filter: 'blur(0px)',
+//           opacity: 1,
+//           clearProps: 'willChange',
+//           ...scrollCfg,
+//         },
+//       );
+//     }, wrapRef);
+
+//     return () => ctx.revert();
+//   }, [triggerMode, delay, linesKey]);
+
+//   return (
+//     <div
+//       ref={wrapRef}
+//       style={{
+//         display: 'flex',
+//         flexDirection: 'column',
+//         gap: '4px',
+//         maxWidth,
+//       }}>
+//       {lines.map((line, idx) => (
+//         <div
+//           key={idx}
+//           style={{
+//             paddingBottom: '3px',
+//           }}>
+//           <div
+//             className='blur-wave-line'
+//             style={{
+//               fontSize,
+//               lineHeight,
+//               color,
+//               letterSpacing,
+//               transformOrigin: 'left bottom',
+//               willChange: 'transform, filter, opacity',
+//             }}>
+//             {line}
+//           </div>
+//         </div>
+//       ))}
+//     </div>
+//   );
+// }
+
+// /**
+//  * 8. INNER GSAP: HAIRLINE DRAW (.gsap-line) & REVEAL (.gsap-reveal)
+//  */
+// export function EditorialSection({
+//   children,
+//   enableScroll = false,
+//   className = '',
+//   style = {},
+// }) {
+//   const containerRef = useRef(null);
+
+//   useEffect(() => {
+//     if (!containerRef.current) return;
+
+//     const ctx = gsap.context(() => {
+//       const scrollConfig = enableScroll
+//         ? {
+//             scrollTrigger: {
+//               trigger: containerRef.current,
+//               start: 'top 82%',
+//               once: true,
+//             },
+//           }
+//         : {};
+
+//       const lines = containerRef.current.querySelectorAll('.gsap-line');
+//       if (lines.length > 0) {
+//         gsap.fromTo(
+//           lines,
+//           { scaleX: 0, transformOrigin: 'left center' },
+//           {
+//             scaleX: 1,
+//             duration: 0.9,
+//             ease: 'expo.out',
+//             stagger: 0.08,
+//             ...scrollConfig,
+//           },
+//         );
+//       }
+
+//       const reveals = containerRef.current.querySelectorAll('.gsap-reveal');
+//       if (reveals.length > 0) {
+//         gsap.fromTo(
+//           reveals,
+//           { y: 24, opacity: 0 },
+//           {
+//             y: 0,
+//             opacity: 1,
+//             duration: 0.8,
+//             ease: 'expo.out',
+//             stagger: 0.08,
+//             delay: enableScroll ? 0 : 0.18,
+//             ...scrollConfig,
+//           },
+//         );
+//       }
+//     }, containerRef);
+
+//     return () => ctx.revert();
+//   }, [enableScroll]);
+
+//   return (
+//     <section
+//       ref={containerRef}
+//       className={className}
+//       style={style}>
+//       {children}
+//     </section>
+//   );
+// }
+
+// /**
+//  * 8B. LINE-BY-LINE BLUR-TO-SHARP + WAVE MASK REVEAL (HOME HERO DESC & ABOUT PAGE)
+//  */
+// export function LineBlurWaveText({
+//   lines = [],
+//   triggerMode = 'mount', // "mount" | "scroll"
+//   delay = 0.25,
+//   fontSize = '1.08rem',
+//   lineHeight = 1.65,
+//   color = 'var(--theme-muted, #5A5A54)',
+//   letterSpacing = 'normal',
+//   maxWidth = '640px',
+// }) {
+//   const wrapRef = useRef(null);
+
+//   useEffect(() => {
+//     if (!wrapRef.current) return;
+//     const ctx = gsap.context(() => {
+//       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
+//       if (lineEls.length === 0) return;
+
+//       const scrollCfg =
+//         triggerMode === 'scroll'
+//           ? {
+//               scrollTrigger: {
+//                 trigger: wrapRef.current,
+//                 start: 'top 86%',
+//                 end: 'bottom 56%',
+//                 scrub: 0.55,
+//               },
+//             }
+//           : {
+//               delay,
+//               duration: 0.92,
+//               ease: 'expo.out',
+//               stagger: 0.13,
+//             };
+
+//       gsap.fromTo(
+//         lineEls,
+//         {
+//           yPercent: 112,
+//           skewY: 2.2,
+//           filter: 'blur(10px)',
+//           opacity: 0.08,
+//         },
+//         {
+//           yPercent: 0,
+//           skewY: 0,
+//           filter: 'blur(0px)',
+//           opacity: 1,
+//           ...scrollCfg,
+//         },
+//       );
+//     }, wrapRef);
+
+//     return () => ctx.revert();
+//   }, [triggerMode, delay, lines]);
+
+//   return (
+//     <div
+//       ref={wrapRef}
+//       style={{
+//         display: 'flex',
+//         flexDirection: 'column',
+//         gap: '3px',
+//         maxWidth,
+//       }}>
+//       {lines.map((line, idx) => (
+//         <div
+//           key={idx}
+//           style={{
+//             overflow: 'hidden',
+//             paddingBottom: '3px',
+//           }}>
+//           <div
+//             className='blur-wave-line'
+//             style={{
+//               fontSize,
+//               lineHeight,
+//               color,
+//               letterSpacing,
+//               transformOrigin: 'left bottom',
+//               willChange: 'transform, filter, opacity',
+//             }}>
+//             {line}
+//           </div>
+//         </div>
+//       ))}
+//     </div>
+//   );
+// }
 
 /**
  * 9. PIXEL-MATRIX 5x7 GLYPH DICTIONARY
@@ -2297,11 +2640,13 @@ export function WaveTextReveal({
 }) {
   const containerRef = useRef(null);
   const [hoveredWordKey, setHoveredWordKey] = useState(null);
+  const linesKey = Array.isArray(lines) ? lines.join('|') : '';
 
   useEffect(() => {
     if (!containerRef.current) return;
     const ctx = gsap.context(() => {
       const rows = containerRef.current.querySelectorAll('.wave-line');
+      if (rows.length === 0) return;
       gsap.fromTo(
         rows,
         {
@@ -2324,7 +2669,7 @@ export function WaveTextReveal({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [delay]);
+  }, [linesKey, delay]);
 
   return (
     <div
@@ -4488,11 +4833,13 @@ export function KineticStatement({
   accentColor = '#D94E28',
 }) {
   const wrapRef = useRef(null);
+  const linesKey = Array.isArray(lines) ? lines.join('|') : '';
 
   useEffect(() => {
     if (!wrapRef.current) return;
     const ctx = gsap.context(() => {
       const items = wrapRef.current.querySelectorAll('.kinetic-word');
+      if (items.length === 0) return;
       gsap.fromTo(
         items,
         { yPercent: 112, skewY: 2.5, opacity: 0 },
@@ -4513,7 +4860,39 @@ export function KineticStatement({
     }, wrapRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [linesKey]);
+  // export function KineticStatement({
+  //   lines = [],
+  //   accentIndex = 1,
+  //   accentColor = '#D94E28',
+  // }) {
+  //   const wrapRef = useRef(null);
+
+  //   useEffect(() => {
+  //     if (!wrapRef.current) return;
+  //     const ctx = gsap.context(() => {
+  //       const items = wrapRef.current.querySelectorAll('.kinetic-word');
+  //       gsap.fromTo(
+  //         items,
+  //         { yPercent: 112, skewY: 2.5, opacity: 0 },
+  //         {
+  //           yPercent: 0,
+  //           skewY: 0,
+  //           opacity: 1,
+  //           duration: 0.9,
+  //           ease: 'expo.out',
+  //           stagger: 0.14,
+  //           scrollTrigger: {
+  //             trigger: wrapRef.current,
+  //             start: 'top 80%',
+  //             once: true,
+  //           },
+  //         },
+  //       );
+  //     }, wrapRef);
+
+  //     return () => ctx.revert();
+  //   }, []);
 
   return (
     <div

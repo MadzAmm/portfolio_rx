@@ -1,0 +1,312 @@
+{
+  "admin_passcode": "muhafasy",
+  "site_config": {
+    "brand_name": "MadzAmm",
+    "location_code": "JKT",
+    "accent_color": "#D94E28",
+    "enable_preloader": true,
+    "enable_cursor_trail": true,
+    "nav_cta_label": "CURRICULUM VITAE",
+    "nav_cta_href": "/cv",
+    "hero_kicker": "DATA ANALYST & FULL-STACK PYTHON ENGINEER",
+    "hero_status": "● DARE TO KNOW // OPEN FOR ROLES",
+    "hero_line_1": "SAPERE",
+    "hero_line_2": "AUDE",
+    "hero_accent_word": "AUDE",
+    "hero_desc_1": "Menggabungkan ketajaman analisis statistik, rekayasa backend Python,",
+    "hero_desc_2": "serta koreografi antarmuka web modern untuk mengubah data kompleks",
+    "hero_desc_3": "menjadi keputusan yang terukur.",
+    "marquee_text": "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *",
+    "kinetic_line_1": "Signal.",
+    "kinetic_line_2": "over.",
+    "kinetic_line_3": "noise.",
+    "footer_kicker": "05 / NEXT STEP",
+    "footer_heading": "Siap membangun sistem ",
+    "footer_accent": "berikutnya?",
+    "footer_cta_label": "Mulai Kolaborasi",
+    "about_headline_1": "Ketajaman analisis konseptual",
+    "about_headline_2": "bertemu rekayasa sistem.",
+    "about_accent_word": "rekayasa",
+    "about_p1": "Saya percaya perangkat lunak dan analisis data terbaik dibangun di atas struktur logis yang jernih—bukan hiasan visual yang menutupi kerapuhan sistem.",
+    "about_p2": "Berbekal latar belakang Sarjana Filsafat dari UIN Syarif Hidayatullah Jakarta (IPK 3.86) serta pengalaman teknis mengolah 13.000+ baris telemetri distribusi nasional dan membangun aplikasi web full-stack Python, setiap fitur dirancang agar terukur, cepat, dan mudah diaudit.",
+    "cv_edition": "CURRICULUM VITAE // EDITION 2026",
+    "cv_full_name": "Muhammad .",
+    "cv_subtitle": "Data Analyst · Statistical Modeler · Full-Stack Python Engineer",
+    "cv_location": "Jakarta Metropolitan Area, Indonesia",
+    "cv_summary": "Lulusan terbaik Sarjana Filsafat (IPK 3.86) dengan spesialisasi analitik data kuantitatif, pengujian hipotesis statistik, dan pengembangan aplikasi web full-stack berbasis Python. Terbukti mampu mengaudit dataset operasional berskala puluhan ribu baris serta mengemas model machine learning menjadi produk web interaktif yang siap produksi.",
+    "cv_stack_data": "Python, Pandas, NumPy, SciPy, Pingouin, Statsmodels, Scikit-learn, Matplotlib (OO), Plotly, Looker Studio",
+    "cv_stack_web": "Reflex, FastAPI, React/Next.js, PostgreSQL, Supabase, Selenium, Git/GitHub Actions, Vercel, Linux Ubuntu & Bash/CLI",
+    "availability_badge": "AVAILABLE FOR OPPORTUNITIES",
+    "contact_headline": "Drop me a line.",
+    "contact_intro": "Isi ringkasan kebutuhan proyek atau posisi yang ditawarkan, atau salin alamat email langsung untuk korespondensi cepat.",
+    "email_address": "yahdien04@gmail.com",
+    "github_handle": "GITHUB // MADZAMM",
+    "github_url": "https://github.com/MadzAmm"
+  },
+  "nav_items": [
+    {
+      "num": "01",
+      "label": "HOME",
+      "sub": "INDEX & TELEMETRY",
+      "desc": "Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.",
+      "href": "/",
+      "visible": true
+    },
+    {
+      "num": "02",
+      "label": "PROJECTS",
+      "sub": "CASE ARCHIVE",
+      "desc": "Arsip lengkap audit data nasional dan aplikasi web full-stack.",
+      "href": "/projects",
+      "visible": true
+    },
+    {
+      "num": "03",
+      "label": "ABOUT",
+      "sub": "PROFILE & METHOD",
+      "desc": "Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.",
+      "href": "/about",
+      "visible": true
+    },
+    {
+      "num": "04",
+      "label": "CV",
+      "sub": "CURRICULUM VITAE",
+      "desc": "Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.",
+      "href": "/cv",
+      "visible": true
+    },
+    {
+      "num": "05",
+      "label": "CONTACT",
+      "sub": "START A BRIEF",
+      "desc": "Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.",
+      "href": "/contact",
+      "visible": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-mbg-telemetry",
+      "index": "01",
+      "title": "MBG 2026 Distribution & Waste Telemetry",
+      "category": "Data & Systems",
+      "year": "2026",
+      "metric_badge": "13,000+ Operational Rows // 38 Provinces",
+      "col_span": "2",
+      "row_span": "3",
+      "summary": "Audit analitik skala nasional terhadap 13.000+ baris telemetri distribusi logistik untuk memetakan pendorong sisa makanan dan penalti biaya.",
+      "problem": "Variasi waktu transit dan anomali suhu kedatangan lintas klaster memicu pembusukan serta membengkakkan biaya efektif per porsi.",
+      "architecture": "Uji korelasi non-parametrik (Spearman), indeks risiko pembusukan, serta agregasi grup bertingkat menggunakan Python, Pandas, dan SciPy.",
+      "impact": "Mengisolasi kuadran risiko tersembunyi dan mengukur penalti biaya efektif secara presisi di seluruh jaringan distribusi.",
+      "stack": [
+        "Python",
+        "Pandas",
+        "SciPy",
+        "Statsmodels",
+        "Reflex XY",
+        "Scikit-Learn"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "/projects/mbg-telemetry",
+      "demo_label": "Interactive Dashboard"
+    },
+    {
+      "id": "proj-predictors",
+      "index": "02",
+      "title": "Predictive Compensation & Score Simulators",
+      "category": "Web App",
+      "year": "2026",
+      "metric_badge": "Sub-30ms Inference Latency",
+      "col_span": "1",
+      "row_span": "2",
+      "summary": "Dua aplikasi web interaktif berbasis regresi terkalibrasi untuk simulasi estimasi gaji karyawan dan prediksi skor akademik secara real-time.",
+      "problem": "Pengguna membutuhkan evaluasi skenario multi-variabel secara instan di peramban tanpa harus mengeksekusi notebook Python manual.",
+      "architecture": "Pipeline pra-pemrosesan fitur Scikit-learn yang dikemas dalam antarmuka web reaktif dengan validasi input otomatis.",
+      "impact": "Menyediakan simulasi keputusan instan di bawah 30ms dengan antarmuka bersih yang siap digunakan langsung.",
+      "stack": [
+        "Python",
+        "Scikit-learn",
+        "Streamlit",
+        "NumPy"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "https://employee-salary-predictor-muumoo.streamlit.app",
+      "demo_label": "Live Simulator"
+    },
+    {
+      "id": "proj-scraper-portal",
+      "index": "03",
+      "title": "Job Market Scraper & Full-Stack Web Portal",
+      "category": "Web App",
+      "year": "2026",
+      "metric_badge": "300+ Postings Parsed & Deduplicated",
+      "col_span": "1",
+      "row_span": "2",
+      "summary": "Sistem ekstraksi otomatis 300+ lowongan kerja LinkedIn beserta portal web full-stack terintegrasi PostgreSQL dan CI/CD.",
+      "problem": "Teks kualifikasi mentah di portal lowongan sangat tidak terstruktur dan mengandung banyak duplikasi antar perusahaan.",
+      "architecture": "Otomasi ekstraksi Selenium, pemisahan kolom kualifikasi (pendidikan, tools, hard/soft skills), serta deployment Vercel & Supabase.",
+      "impact": "Mengubah ratusan halaman iklan mentah menjadi dataset terstruktur yang siap dianalisis dalam hitungan menit.",
+      "stack": [
+        "Python",
+        "Selenium",
+        "PostgreSQL",
+        "Supabase",
+        "Vercel"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "https://mni-app.vercel.app",
+      "demo_label": "Live Portal"
+    },
+    {
+      "id": "proj-eda-engine",
+      "index": "04",
+      "title": "End-to-End Statistical Hypothesis Engine",
+      "category": "Data & Systems",
+      "year": "2026",
+      "metric_badge": "Parametric & Non-Parametric Decision Matrix",
+      "col_span": "2",
+      "row_span": "2",
+      "summary": "Kerangka kerja terstandarisasi untuk eksplorasi data univariat/bivariat, uji normalitas, homoskedastisitas, dan pemilihan uji hipotesis otomatis.",
+      "problem": "Pemilihan uji statistik yang keliru pada data miring atau varians heterogen sering menghasilkan kesimpulan yang bias.",
+      "architecture": "Alur evaluasi terstruktur menggabungkan Jarque-Bera/Shapiro-Wilk, uji Levene, transformasi Yeo-Johnson, serta Pingouin & SciPy.",
+      "impact": "Memastikan setiap klaim analitik didukung ukuran efek (effect size) dan interval kepercayaan 95% yang valid.",
+      "stack": [
+        "Python",
+        "Pingouin",
+        "SciPy",
+        "Matplotlib OO"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "",
+      "demo_label": ""
+    },
+    {
+      "id": "proj-cli-suite",
+      "index": "05",
+      "title": "Gemini CLI Client & System Automation Suite",
+      "category": "Web App",
+      "year": "2025",
+      "metric_badge": "Zero-Latency Terminal Workflow",
+      "col_span": "1",
+      "row_span": "1",
+      "summary": "Klien baris perintah (CLI) kustom untuk integrasi API AI dan utilitas otomasi lingkungan kerja Ubuntu & Windows.",
+      "problem": "Alur riset dan administrasi sistem berulang memerlukan eksekusi terminal cepat tanpa membuka peramban.",
+      "architecture": "Skrip shell POSIX, lingkungan virtual Python terisolasi, dan manajemen proses otomatis.",
+      "impact": "Memangkas waktu eksekusi tugas berulang harian menjadi satu perintah terminal tunggal.",
+      "stack": [
+        "Python",
+        "Bash",
+        "Linux Ubuntu",
+        "REST API"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "",
+      "demo_label": ""
+    },
+    {
+      "id": "proj-survey-reconcile",
+      "index": "06",
+      "title": "Multi-Choice Survey & BI Dashboard Pipeline",
+      "category": "Data & Systems",
+      "year": "2026",
+      "metric_badge": "100% Jupyter & Looker Studio Reconciliation",
+      "col_span": "3",
+      "row_span": "2",
+      "summary": "Rekonsiliasi analitik survei pilihan ganda teknologi pemrograman dan basis data lintas Jupyter Notebook dan Looker Studio.",
+      "problem": "Agregasi kolom multi-jawaban kerap menimbulkan perbedaan persentase antara skrip Python dan visualisasi BI.",
+      "architecture": "Normalisasi token multi-select menggunakan Pandas explode dan validasi silang metrik pada dasbor Looker Studio.",
+      "impact": "Menghasilkan akurasi 100% identik antara laporan notebook dan dasbor eksekutif interaktif.",
+      "stack": [
+        "Python",
+        "Pandas",
+        "Looker Studio",
+        "Jupyter"
+      ],
+      "repo_url": "https://github.com/MadzAmm",
+      "demo_url": "",
+      "demo_label": ""
+    }
+  ],
+  "pedigree_items": [
+    {
+      "id": "ped-1",
+      "year": "2026 // TELEMETRY",
+      "title": "National Distribution & Waste Audit",
+      "detail": "Analisis 13.000+ baris operasional lintas 38 provinsi menggunakan Python, SciPy, dan korelasi non-parametrik."
+    },
+    {
+      "id": "ped-2",
+      "year": "2026 // FULL-STACK",
+      "title": "Interactive ML & Web Applications",
+      "detail": "Deployment aplikasi prediktif & portal PostgreSQL/Supabase dengan arsitektur Reflex dan Next.js."
+    },
+    {
+      "id": "ped-3",
+      "year": "EDUCATION // GPA 3.86",
+      "title": "Sarjana Filsafat — UIN Syarif Hidayatullah Jakarta",
+      "detail": "Lulusan terbaik program studi pada wisuda ke-132 dengan fokus logika formal dan epistemologi."
+    }
+  ],
+  "cv_projects": [
+    {
+      "id": "cvp-1",
+      "period": "2026",
+      "role": "National Distribution & Waste Telemetry Audit (MBG 2026)",
+      "organization": "Python · Pandas · SciPy · Statsmodels · Plotly",
+      "bullets": [
+        "Mengaudit 13.000+ baris data telemetri distribusi lintas 38 provinsi untuk mengidentifikasi pendorong sisa makanan dan penalti biaya efektif.",
+        "Merancang indeks risiko pembusukan serta analisis korelasi non-parametrik (Spearman) untuk mengisolasi klaster anomali."
+      ]
+    },
+    {
+      "id": "cvp-2",
+      "period": "2026",
+      "role": "Predictive Compensation & Academic Score Simulators",
+      "organization": "Python · Scikit-learn · Streamlit · NumPy",
+      "bullets": [
+        "Membangun dan men-deploy dua aplikasi simulasi prediktif interaktif (Employee Salary Predictor & Exam Score Predictor) dengan latensi inferensi di bawah 30ms."
+      ]
+    },
+    {
+      "id": "cvp-3",
+      "period": "2026",
+      "role": "Automated Job Market Scraper & Full-Stack Web Portal",
+      "organization": "Python · Selenium · PostgreSQL · Supabase · Vercel",
+      "bullets": [
+        "Mengekstrak dan melakukan deduplikasi 300+ lowongan kerja LinkedIn menjadi skema kualifikasi terstruktur.",
+        "Mengembangkan aplikasi web terintegrasi database PostgreSQL di Supabase dengan alur CI/CD otomatis via GitHub Actions dan Vercel."
+      ]
+    },
+    {
+      "id": "cvp-4",
+      "period": "2026",
+      "role": "End-to-End Statistical Hypothesis & EDA Framework",
+      "organization": "Python · Pingouin · SciPy · Matplotlib OO",
+      "bullets": [
+        "Menyusun alur standar eksplorasi data univariat/bivariat, uji normalitas, homoskedastisitas, dan evaluasi ukuran efek (effect size) serta interval kepercayaan 95%."
+      ]
+    }
+  ],
+  "cv_education": [
+    {
+      "id": "cve-1",
+      "period": "GRADUATED",
+      "role": "Sarjana Filsafat (S.Fil.) — IPK 3.86 / 4.00",
+      "organization": "Fakultas Ushuluddin, UIN Syarif Hidayatullah Jakarta",
+      "bullets": [
+        "Lulusan Terbaik Program Studi pada Wisuda ke-132 dengan fondasi kuat pada logika formal, epistemologi, dan analisis argumentasi terstruktur."
+      ]
+    },
+    {
+      "id": "cve-2",
+      "period": "2026",
+      "role": "Verified Data Science, Analytics & Web Engineering Credentials",
+      "organization": "9 Verified Certificates · CS50 Web Programming (Python & JavaScript)",
+      "bullets": [
+        "Menyelesaikan 9 pelatihan bersertifikat di bidang Data Analysis, Data Science, dan Machine Learning serta pengembangan web full-stack."
+      ]
+    }
+  ],
+  "contact_messages": []
+}

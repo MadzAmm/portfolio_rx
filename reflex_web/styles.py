@@ -6,6 +6,7 @@ COLORS = {
     "border": "var(--theme-border, #D6D3C9)",
     "accent": "var(--theme-accent, #D94E28)",
 }
+
 BASE_STYLE = {
     ":root": {
         "--theme-bg": "#F4F3EF",
@@ -19,6 +20,8 @@ BASE_STYLE = {
     },
     "html, body": {
         "overflow_x": "clip",
+        "max_width": "100vw",
+        "-webkit-text-size-adjust": "100%",
     },
     "background_color": "var(--theme-bg, #F4F3EF)",
     "color": "var(--theme-ink, #121212)",
@@ -33,6 +36,124 @@ BASE_STYLE = {
     "& input::placeholder, & textarea::placeholder, & .rt-TextFieldInput::placeholder, & .rt-TextAreaInput::placeholder": {
         "color": "var(--theme-muted, #5A5A54) !important",
         "opacity": "0.65 !important",
+    },
+    # Responsive HUD Navbar & Curtain Overlay (Portrait + Landscape + Notch Safe-Area)
+    ".hud-nav-inner": {
+        "max_width": "1160px",
+        "margin": "0 auto",
+        "padding": "12px clamp(16px, 3vw, 28px)",
+        "padding_left": "max(clamp(16px, 3vw, 28px), env(safe-area-inset-left))",
+        "padding_right": "max(clamp(16px, 3vw, 28px), env(safe-area-inset-right))",
+        "display": "flex",
+        "align_items": "center",
+        "justify_content": "space-between",
+        "gap": "12px",
+        "@media (max-height: 539px)": {
+            "padding_top": "8px",
+            "padding_bottom": "8px",
+        },
+    },
+    ".hud-clock": {
+        "@media (max-width: 639px)": {"display": "none !important"},
+    },
+    ".hud-page-pill": {
+        "@media (max-width: 859px)": {"display": "none !important"},
+    },
+    ".hud-cta-btn": {
+        "@media (max-width: 519px)": {"display": "none !important"},
+    },
+    ".hud-actions": {
+        "display": "flex",
+        "align_items": "center",
+        "gap": "18px",
+        "@media (max-width: 639px)": {"gap": "10px"},
+    },
+    ".hud-curtain-shell": {
+        "height": "100dvh",
+        "max_height": "100dvh",
+        "overflow_y": "auto",
+        "overscroll_behavior": "contain",
+        "padding_left": "max(clamp(16px, 4vw, 36px), env(safe-area-inset-left))",
+        "padding_right": "max(clamp(16px, 4vw, 36px), env(safe-area-inset-right))",
+    },
+    ".hud-curtain-grid": {
+        "display": "grid",
+        "grid_template_columns": "1.35fr 0.85fr",
+        "gap": "40px",
+        "align_items": "end",
+        "@media (max-width: 899px)": {
+            "grid_template_columns": "1fr",
+            "gap": "24px",
+            "align_items": "start",
+        },
+        "@media (max-height: 539px)": {
+            "grid_template_columns": "1.35fr 1fr",
+            "gap": "20px",
+            "align_items": "start",
+        },
+    },
+    ".hud-curtain-link-title": {
+        "font_size": "clamp(1.65rem, 4.2vw, 3.15rem)",
+        "line_height": "1.06",
+        "@media (max-height: 539px)": {
+            "font_size": "clamp(1.25rem, 3.2vw, 1.75rem)",
+            "line_height": "1.12",
+        },
+    },
+    ".hud-curtain-row": {
+        "padding": "14px 0",
+        "@media (max-width: 639px)": {"padding": "10px 0"},
+        "@media (max-height: 539px)": {"padding": "6px 0"},
+    },
+    # Responsive GSAP Stages (Desktop 100dvh Pin vs Mobile/Tablet/Landscape Unpinned)
+    ".stage-pinned-shell": {
+        "width": "100%",
+        "height": "100dvh",
+        "min_height": "100dvh",
+        "overflow": "hidden",
+        "@media (max-width: 1023px), (max-height: 619px)": {
+            "height": "auto !important",
+            "min_height": "auto !important",
+            "overflow": "visible !important",
+        },
+    },
+    ".stage-split-grid": {
+        "display": "grid",
+        "grid_template_columns": "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
+        "gap": "44px",
+        "@media (max-width: 1023px), (max-height: 619px)": {
+            "gap": "24px",
+            "padding_top": "18px",
+            "padding_bottom": "28px",
+        },
+    },
+    ".coverflow-grid": {
+        "display": "grid",
+        "grid_template_columns": "auto minmax(280px, 600px) auto",
+        "gap": "clamp(16px, 3vw, 40px)",
+        "@media (max-width: 899px)": {
+            "grid_template_columns": "1fr",
+            "justify_items": "center",
+        },
+    },
+    ".coverflow-rail": {
+        "@media (max-width: 899px)": {
+            "display": "none !important",
+        },
+        "@media (max-height: 619px)": {
+            "height": "auto !important",
+            "max_height": "68dvh",
+        },
+    },
+    ".stage-pipeline-grid": {
+        "display": "grid",
+        "grid_template_columns": "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+        "gap": "48px",
+        "@media (max-width: 1023px), (max-height: 619px)": {
+            "gap": "24px",
+            "padding_top": "18px",
+            "padding_bottom": "24px",
+        },
     },
     # Responsive Masonry Column & Row Clamping (Max 3 cols desktop, 2 tablet, 1 mobile)
     ".masonry-span-1": {
@@ -69,7 +190,7 @@ CONTAINER_STYLE = {
     "max_width": "1160px",
     "width": "100%",
     "margin_x": "auto",
-    "padding_x": ["20px", "28px", "36px"],
+    "padding_x": ["16px", "28px", "36px"],
 }
 
 HALFTONE_GRID_BG = {

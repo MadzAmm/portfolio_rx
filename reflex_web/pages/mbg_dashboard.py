@@ -298,7 +298,7 @@ def mbg_dashboard_page() -> rx.Component:
                     # Header
                     rx.box(
                         rx.text(
-                            "CASE STUDY 01 // INTERACTIVE REFLEX XY TELEMETRY LAB",
+                            "CASE STUDY 01 | INTERACTIVE REFLEX XY TELEMETRY LAB",
                             style={
                                 **MONO_LABEL,
                                 "color": COLORS["accent"],
@@ -327,23 +327,23 @@ def mbg_dashboard_page() -> rx.Component:
                     # KPI Strip
                     rx.grid(
                         _kpi_tile(
-                            "01 // AUDITED TRAYS",
+                            "01 | AUDITED TRAYS",
                             PortfolioState.mbg_total_trays_label,
                             "Sampel porsi tervalidasi pada filter aktif",
                         ),
                         _kpi_tile(
-                            "02 // MEAN PLATE WASTE",
+                            "02 | MEAN PLATE WASTE",
                             PortfolioState.mbg_avg_waste_label,
                             "Persentase rata-rata sisa makanan",
                             accent=True,
                         ),
                         _kpi_tile(
-                            "03 // EFFECTIVE COST",
+                            "03 | EFFECTIVE COST",
                             PortfolioState.mbg_avg_cost_label,
                             "Biaya efektif per porsi setelah penalti limbah",
                         ),
                         _kpi_tile(
-                            "04 // HIGH-RISK NODES",
+                            "04 | HIGH-RISK NODES",
                             PortfolioState.mbg_high_risk_count,
                             "Provinsi dengan Spoilage Index ≥ 50",
                             accent=True,
@@ -460,7 +460,7 @@ def mbg_dashboard_page() -> rx.Component:
                         rx.flex(
                             rx.box(
                                 rx.text(
-                                    "PRIMARY XY TELEMETRY // SPOILAGE INDEX & PLATE WASTE",
+                                    "PRIMARY XY TELEMETRY | SPOILAGE INDEX & PLATE WASTE",
                                     style=MONO_LABEL,
                                 ),
                                 rx.heading(
@@ -509,7 +509,8 @@ def mbg_dashboard_page() -> rx.Component:
                                 margin_bottom="18px",
                             ),
                             _cluster_xy_chart(),
-                            padding="24px",
+                            min_width="0",
+                            padding="clamp(16px, 3vw, 24px)",
                             background_color=COLORS["bg"],
                             border=f"1px solid {COLORS['ink']}",
                         ),
@@ -545,10 +546,12 @@ def mbg_dashboard_page() -> rx.Component:
                                     ),
                                     width="100%",
                                 ),
+                                width="100%",
                                 max_height="310px",
                                 overflow_y="auto",
                             ),
-                            padding="24px",
+                            min_width="0",
+                            padding="clamp(16px, 3vw, 24px)",
                             background_color=COLORS["bg"],
                             border=f"1px solid {COLORS['ink']}",
                         ),

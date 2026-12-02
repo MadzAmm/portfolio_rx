@@ -808,10 +808,10 @@ export function HudNavbar({
           transition: 'background-color 0.25s ease, border-color 0.25s ease',
         }}>
         <div
+          className='hud-nav-inner'
           style={{
             maxWidth: '1160px',
             margin: '0 auto',
-            padding: '14px 28px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -827,11 +827,13 @@ export function HudNavbar({
               gap: '12px',
               textDecoration: 'none',
               color: 'var(--theme-ink, #121212)',
+              minWidth: 0,
             }}>
             <span
               style={{
                 width: '9px',
                 height: '9px',
+                flexShrink: 0,
                 backgroundColor: `var(--theme-accent, ${accentColor})`,
                 display: 'inline-block',
               }}
@@ -842,6 +844,7 @@ export function HudNavbar({
                 fontWeight: 800,
                 fontSize: '0.95rem',
                 letterSpacing: '-0.03em',
+                whiteSpace: 'nowrap',
               }}>
               <RollingText
                 hovered={brandHovered}
@@ -850,17 +853,20 @@ export function HudNavbar({
               </RollingText>
             </span>
             <span
+              className='hud-clock'
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: '10px',
                 color: 'var(--theme-muted, #5A5A54)',
                 letterSpacing: '0.08em',
+                whiteSpace: 'nowrap',
               }}>
-              {locationCode} // {clockStr} WIB
+              {locationCode} | {clockStr} WIB
             </span>
           </a>
 
           <div
+            className='hud-page-pill'
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -877,7 +883,7 @@ export function HudNavbar({
               {currentNav.num}
             </span>
             <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
-              / {totalPagesStr}
+              | {totalPagesStr}
             </span>
             <span
               style={{
@@ -890,9 +896,10 @@ export function HudNavbar({
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+          <div className='hud-actions'>
             <a
               href={ctaHref}
+              className='hud-cta-btn'
               onMouseEnter={() => setBriefHovered(true)}
               onMouseLeave={() => setBriefHovered(false)}
               data-cursor='OPEN'
@@ -904,6 +911,7 @@ export function HudNavbar({
                 textDecoration: 'none',
                 border: '1px solid var(--theme-ink, #121212)',
                 padding: '5px 11px',
+                whiteSpace: 'nowrap',
               }}>
               <RollingText
                 hovered={briefHovered}
@@ -918,7 +926,7 @@ export function HudNavbar({
                 fontSize: '13px',
                 fontWeight: 700,
                 color: 'var(--theme-ink, #121212)',
-                minWidth: '46px',
+                minWidth: '42px',
                 textAlign: 'right',
               }}>
               {String(scrollPct).padStart(3, '0')}%
@@ -927,10 +935,14 @@ export function HudNavbar({
             <button
               type='button'
               onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={
+                menuOpen ? 'Close navigation menu' : 'Open navigation menu'
+              }
               data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
               style={{
                 width: '36px',
                 height: '32px',
+                flexShrink: 0,
                 backgroundColor: menuOpen
                   ? `var(--theme-accent, ${accentColor})`
                   : 'var(--theme-ink, #121212)',
@@ -996,6 +1008,7 @@ export function HudNavbar({
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            className='hud-curtain-shell'
             initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
             animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
             exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
@@ -1006,7 +1019,7 @@ export function HudNavbar({
               backgroundColor: '#121212',
               color: '#F4F3EF',
               zIndex: 105,
-              paddingTop: '84px',
+              paddingTop: 'clamp(64px, 10vh, 84px)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -1015,15 +1028,12 @@ export function HudNavbar({
               backgroundSize: '18px 18px',
             }}>
             <div
+              className='hud-curtain-grid'
               style={{
                 maxWidth: '1160px',
                 width: '100%',
                 margin: '0 auto',
-                padding: '20px 28px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: '48px',
-                alignItems: 'center',
+                padding: '16px 0',
               }}>
               <div>
                 {navLinks.map((item, idx) => {
@@ -1037,6 +1047,7 @@ export function HudNavbar({
                       }}>
                       <motion.a
                         href={item.href}
+                        className='hud-curtain-row'
                         onMouseEnter={() => setHoveredIdx(idx)}
                         onMouseLeave={() => setHoveredIdx(null)}
                         onClick={() => setMenuOpen(false)}
@@ -1052,7 +1063,7 @@ export function HudNavbar({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          padding: '13px 0',
+                          gap: '12px',
                           textDecoration: 'none',
                           color: '#F4F3EF',
                         }}>
@@ -1060,22 +1071,23 @@ export function HudNavbar({
                           style={{
                             display: 'flex',
                             alignItems: 'baseline',
-                            gap: '20px',
+                            gap: 'clamp(12px, 2vw, 20px)',
+                            minWidth: 0,
                           }}>
                           <span
                             style={{
                               fontFamily: "'JetBrains Mono', monospace",
                               fontSize: '12px',
                               color: accentColor,
+                              flexShrink: 0,
                             }}>
                             {item.num}
                           </span>
                           <span
+                            className='hud-curtain-link-title'
                             style={{
                               fontFamily: "'Plus Jakarta Sans', sans-serif",
-                              fontSize: 'clamp(2rem, 4.4vw, 3.6rem)',
                               fontWeight: 800,
-                              lineHeight: 1.02,
                               letterSpacing: '-0.04em',
                             }}>
                             <RollingText
@@ -1090,6 +1102,8 @@ export function HudNavbar({
                             fontFamily: "'JetBrains Mono', monospace",
                             fontSize: '11px',
                             color: isHovered ? accentColor : '#8C8C84',
+                            textAlign: 'right',
+                            flexShrink: 0,
                           }}>
                           {item.sub}
                         </span>
@@ -1112,7 +1126,7 @@ export function HudNavbar({
                   style={{
                     border: '1px solid #2A2A27',
                     backgroundColor: 'rgba(18, 18, 18, 0.88)',
-                    padding: '30px',
+                    padding: 'clamp(16px, 3vw, 30px)',
                   }}>
                   <div
                     style={{
@@ -1121,41 +1135,43 @@ export function HudNavbar({
                       color: accentColor,
                       letterSpacing: '0.1em',
                     }}>
-                    DIRECTORY INSPECTOR // {activeNavMeta.num}
+                    DIRECTORY INSPECTOR | {activeNavMeta.num}
                   </div>
                   <div
                     style={{
                       fontFamily: "'Instrument Serif', Georgia, serif",
                       fontStyle: 'italic',
-                      fontSize: '2.2rem',
+                      fontSize: 'clamp(1.45rem, 3vw, 2.2rem)',
                       color: '#F4F3EF',
-                      marginTop: '12px',
+                      marginTop: '10px',
                       lineHeight: 1.1,
                     }}>
                     {activeNavMeta.label} — {activeNavMeta.sub}
                   </div>
                   <p
                     style={{
-                      fontSize: '0.94rem',
+                      fontSize: '0.9rem',
                       color: '#A8A8A2',
-                      lineHeight: 1.65,
-                      marginTop: '14px',
+                      lineHeight: 1.6,
+                      marginTop: '10px',
                     }}>
                     {activeNavMeta.desc ||
                       'Navigasi langsung ke bagian terkait.'}
                   </p>
                   <div
                     style={{
-                      marginTop: '24px',
-                      paddingTop: '14px',
+                      marginTop: '16px',
+                      paddingTop: '12px',
                       borderTop: '1px solid #2A2A27',
                       display: 'flex',
                       justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '8px',
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '11px',
                       color: '#8C8C84',
                     }}>
-                    <span>{locationCode} // WIB</span>
+                    <span>{locationCode} | WIB</span>
                     <span>PYTHON · DATA · WEB</span>
                   </div>
                 </div>
@@ -1172,30 +1188,32 @@ export function HudNavbar({
                 maxWidth: '1160px',
                 width: '100%',
                 margin: '0 auto',
-                padding: '18px 28px 28px',
+                padding: '14px 0 max(20px, env(safe-area-inset-bottom))',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '12px',
                 borderTop: '1px solid #2A2A27',
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: '11px',
                 color: '#8C8C84',
               }}>
               <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
-              <div style={{ display: 'flex', gap: '20px' }}>
+              <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                 <RollingLink
                   href='/admin'
                   isExternal={false}
                   hoverColor={accentColor}
                   style={{ color: '#8C8C84' }}>
-                  CMS // ADMIN
+                  MADZAMM |
                 </RollingLink>
                 <RollingLink
                   href='https://github.com/MadzAmm'
                   isExternal={true}
                   hoverColor={accentColor}
                   style={{ color: '#F4F3EF' }}>
-                  GITHUB // MADZAMM
+                  | GITHUB
                 </RollingLink>
               </div>
             </div>
@@ -1205,504 +1223,6 @@ export function HudNavbar({
     </>
   );
 }
-
-// export function HudNavbar({
-//   pageIndex = '01',
-//   pageTitle = 'HOME',
-//   accentColor = '#D94E28',
-// }) {
-//   const [menuOpen, setMenuOpen] = useState(false);
-//   const [hoveredIdx, setHoveredIdx] = useState(null);
-//   const [brandHovered, setBrandHovered] = useState(false);
-//   const [briefHovered, setBriefHovered] = useState(false);
-//   const [scrollPct, setScrollPct] = useState(0);
-//   const [clockStr, setClockStr] = useState('--:--');
-//   const [themeIntensity, setThemeIntensity] = useState(0);
-
-//   const { scrollYProgress } = useScroll();
-//   const smoothProgress = useSpring(scrollYProgress, {
-//     stiffness: 240,
-//     damping: 32,
-//   });
-
-//   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-//     setScrollPct(Math.round(latest * 100));
-//   });
-
-//   useEffect(() => {
-//     if (typeof window !== 'undefined') {
-//       const saved = localStorage.getItem('mhd_theme_intensity');
-//       if (saved !== null) {
-//         const val = Number(saved);
-//         setThemeIntensity(val);
-//         applyThemeIntensity(val);
-//       }
-//     }
-//   }, []);
-
-//   const handleIntensityChange = useCallback((nextVal) => {
-//     setThemeIntensity(nextVal);
-//     applyThemeIntensity(nextVal);
-//     if (typeof window !== 'undefined') {
-//       localStorage.setItem('mhd_theme_intensity', String(nextVal));
-//     }
-//   }, []);
-
-//   useEffect(() => {
-//     const tick = () => {
-//       const formatted = new Intl.DateTimeFormat('en-GB', {
-//         timeZone: 'Asia/Jakarta',
-//         hour: '2-digit',
-//         minute: '2-digit',
-//         hour12: false,
-//       }).format(new Date());
-//       setClockStr(formatted);
-//     };
-//     tick();
-//     const id = setInterval(tick, 10000);
-//     return () => clearInterval(id);
-//   }, []);
-
-//   const navLinks = [
-//     {
-//       num: '01',
-//       label: 'HOME',
-//       sub: 'INDEX & TELEMETRY',
-//       desc: 'Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.',
-//       href: '/',
-//     },
-//     {
-//       num: '02',
-//       label: 'PROJECTS',
-//       sub: 'CASE ARCHIVE',
-//       desc: 'Arsip lengkap audit data nasional dan aplikasi web full-stack.',
-//       href: '/projects',
-//     },
-//     {
-//       num: '03',
-//       label: 'ABOUT',
-//       sub: 'PROFILE & METHOD',
-//       desc: 'Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.',
-//       href: '/about',
-//     },
-//     {
-//       num: '04',
-//       label: 'CV',
-//       sub: 'CURRICULUM VITAE',
-//       desc: 'Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.',
-//       href: '/cv',
-//     },
-//     {
-//       num: '05',
-//       label: 'CONTACT',
-//       sub: 'START A BRIEF',
-//       desc: 'Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.',
-//       href: '/contact',
-//     },
-//   ];
-
-//   const activeNavMeta =
-//     hoveredIdx !== null ? navLinks[hoveredIdx] : navLinks[0];
-
-//   return (
-//     <>
-//       <header
-//         style={{
-//           position: 'sticky',
-//           top: 0,
-//           zIndex: 110,
-//           backgroundColor: 'var(--theme-navbar-bg, rgba(244, 243, 239, 0.92))',
-//           backdropFilter: 'blur(10px)',
-//           borderBottom: '1px solid var(--theme-ink, #121212)',
-//           transition: 'background-color 0.25s ease, border-color 0.25s ease',
-//         }}>
-//         <div
-//           style={{
-//             maxWidth: '1160px',
-//             margin: '0 auto',
-//             padding: '14px 28px',
-//             display: 'flex',
-//             alignItems: 'center',
-//             justifyContent: 'space-between',
-//           }}>
-//           <a
-//             href='/'
-//             onMouseEnter={() => setBrandHovered(true)}
-//             onMouseLeave={() => setBrandHovered(false)}
-//             data-cursor='INDEX'
-//             style={{
-//               display: 'flex',
-//               alignItems: 'center',
-//               gap: '12px',
-//               textDecoration: 'none',
-//               color: 'var(--theme-ink, #121212)',
-//             }}>
-//             <span
-//               style={{
-//                 width: '9px',
-//                 height: '9px',
-//                 backgroundColor: `var(--theme-accent, ${accentColor})`,
-//                 display: 'inline-block',
-//               }}
-//             />
-//             <span
-//               style={{
-//                 fontFamily: "'Plus Jakarta Sans', sans-serif",
-//                 fontWeight: 800,
-//                 fontSize: '0.95rem',
-//                 letterSpacing: '-0.03em',
-//               }}>
-//               <RollingText
-//                 hovered={brandHovered}
-//                 hoverColor={`var(--theme-accent, ${accentColor})`}>
-//                 MUHAMMAD
-//               </RollingText>
-//             </span>
-//             <span
-//               style={{
-//                 fontFamily: "'JetBrains Mono', monospace",
-//                 fontSize: '10px',
-//                 color: 'var(--theme-muted, #5A5A54)',
-//                 letterSpacing: '0.08em',
-//               }}>
-//               JKT // {clockStr} WIB
-//             </span>
-//           </a>
-
-//           <div
-//             style={{
-//               display: 'flex',
-//               alignItems: 'center',
-//               gap: '10px',
-//               fontFamily: "'JetBrains Mono', monospace",
-//               fontSize: '11px',
-//               letterSpacing: '0.1em',
-//             }}>
-//             <span
-//               style={{
-//                 color: `var(--theme-accent, ${accentColor})`,
-//                 fontWeight: 700,
-//               }}>
-//               {pageIndex}
-//             </span>
-//             <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>/ 05</span>
-//             <span
-//               style={{
-//                 color: 'var(--theme-ink, #121212)',
-//                 fontWeight: 700,
-//                 borderLeft: '1px solid var(--theme-border, #D6D3C9)',
-//                 paddingLeft: '10px',
-//               }}>
-//               {pageTitle}
-//             </span>
-//           </div>
-
-//           <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
-//             <a
-//               href='/cv'
-//               onMouseEnter={() => setBriefHovered(true)}
-//               onMouseLeave={() => setBriefHovered(false)}
-//               data-cursor='OPEN CV'
-//               style={{
-//                 fontFamily: "'JetBrains Mono', monospace",
-//                 fontSize: '11px',
-//                 letterSpacing: '0.08em',
-//                 color: 'var(--theme-ink, #121212)',
-//                 textDecoration: 'none',
-//                 border: '1px solid var(--theme-ink, #121212)',
-//                 padding: '5px 11px',
-//               }}>
-//               <RollingText
-//                 hovered={briefHovered}
-//                 hoverColor={`var(--theme-accent, ${accentColor})`}>
-//                 CURRICULUM VITAE
-//               </RollingText>
-//             </a>
-
-//             <span
-//               style={{
-//                 fontFamily: "'JetBrains Mono', monospace",
-//                 fontSize: '13px',
-//                 fontWeight: 700,
-//                 color: 'var(--theme-ink, #121212)',
-//                 minWidth: '46px',
-//                 textAlign: 'right',
-//               }}>
-//               {String(scrollPct).padStart(3, '0')}%
-//             </span>
-
-//             <button
-//               type='button'
-//               onClick={() => setMenuOpen((prev) => !prev)}
-//               data-cursor={menuOpen ? 'CLOSE' : 'MENU'}
-//               style={{
-//                 width: '36px',
-//                 height: '32px',
-//                 backgroundColor: menuOpen
-//                   ? `var(--theme-accent, ${accentColor})`
-//                   : 'var(--theme-ink, #121212)',
-//                 color: 'var(--theme-bg, #F4F3EF)',
-//                 border: 'none',
-//                 cursor: 'pointer',
-//                 display: 'flex',
-//                 flexDirection: 'column',
-//                 alignItems: 'center',
-//                 justifyContent: 'center',
-//                 gap: '5px',
-//                 transition: 'background-color 0.25s ease',
-//               }}>
-//               <span
-//                 style={{
-//                   width: '16px',
-//                   height: '1.5px',
-//                   backgroundColor: 'var(--theme-bg, #F4F3EF)',
-//                   transform: menuOpen
-//                     ? 'translateY(3.2px) rotate(45deg)'
-//                     : 'none',
-//                   transition: 'transform 0.25s ease',
-//                 }}
-//               />
-//               <span
-//                 style={{
-//                   width: '16px',
-//                   height: '1.5px',
-//                   backgroundColor: 'var(--theme-bg, #F4F3EF)',
-//                   transform: menuOpen
-//                     ? 'translateY(-3.2px) rotate(-45deg)'
-//                     : 'none',
-//                   transition: 'transform 0.25s ease',
-//                 }}
-//               />
-//             </button>
-//           </div>
-//         </div>
-
-//         {/* Unified Scroll Progress Ruler */}
-//         <div
-//           style={{
-//             position: 'relative',
-//             height: '7px',
-//             width: '100%',
-//             backgroundColor: 'transparent',
-//             borderTop: '1px solid var(--theme-border, rgba(18, 18, 18, 0.14))',
-//             backgroundImage:
-//               'repeating-linear-gradient(to right, var(--theme-dot, rgba(18,18,18,0.28)) 0px, var(--theme-dot, rgba(18,18,18,0.28)) 1px, transparent 1px, transparent 14px)',
-//           }}>
-//           <motion.div
-//             style={{
-//               scaleX: smoothProgress,
-//               transformOrigin: '0% 50%',
-//               height: '100%',
-//               backgroundColor: `var(--theme-accent, ${accentColor})`,
-//             }}
-//           />
-//         </div>
-//       </header>
-
-//       {/* Fullscreen Curtain Menu */}
-//       <AnimatePresence>
-//         {menuOpen && (
-//           <motion.div
-//             initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-//             animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-//             exit={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-//             transition={{ duration: 0.72, ease: EDITORIAL_EASE }}
-//             style={{
-//               position: 'fixed',
-//               inset: 0,
-//               backgroundColor: '#121212',
-//               color: '#F4F3EF',
-//               zIndex: 105,
-//               paddingTop: '84px',
-//               display: 'flex',
-//               flexDirection: 'column',
-//               justifyContent: 'space-between',
-//               backgroundImage:
-//                 'radial-gradient(rgba(244,243,239,0.08) 1px, transparent 1px)',
-//               backgroundSize: '18px 18px',
-//             }}>
-//             <div
-//               style={{
-//                 maxWidth: '1160px',
-//                 width: '100%',
-//                 margin: '0 auto',
-//                 padding: '20px 28px',
-//                 display: 'grid',
-//                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-//                 gap: '48px',
-//                 alignItems: 'center',
-//               }}>
-//               <div>
-//                 {navLinks.map((item, idx) => {
-//                   const isHovered = hoveredIdx === idx;
-//                   return (
-//                     <div
-//                       key={item.href}
-//                       style={{
-//                         overflow: 'hidden',
-//                         borderBottom: '1px solid #2A2A27',
-//                       }}>
-//                       <motion.a
-//                         href={item.href}
-//                         onMouseEnter={() => setHoveredIdx(idx)}
-//                         onMouseLeave={() => setHoveredIdx(null)}
-//                         onClick={() => setMenuOpen(false)}
-//                         initial={{ y: '105%', rotateZ: 1.5, opacity: 0 }}
-//                         animate={{ y: '0%', rotateZ: 0, opacity: 1 }}
-//                         exit={{ y: '105%', opacity: 0 }}
-//                         transition={{
-//                           delay: 0.1 + idx * 0.06,
-//                           duration: 0.6,
-//                           ease: EDITORIAL_EASE,
-//                         }}
-//                         style={{
-//                           display: 'flex',
-//                           alignItems: 'center',
-//                           justifyContent: 'space-between',
-//                           padding: '13px 0',
-//                           textDecoration: 'none',
-//                           color: '#F4F3EF',
-//                         }}>
-//                         <div
-//                           style={{
-//                             display: 'flex',
-//                             alignItems: 'baseline',
-//                             gap: '20px',
-//                           }}>
-//                           <span
-//                             style={{
-//                               fontFamily: "'JetBrains Mono', monospace",
-//                               fontSize: '12px',
-//                               color: accentColor,
-//                             }}>
-//                             {item.num}
-//                           </span>
-//                           <span
-//                             style={{
-//                               fontFamily: "'Plus Jakarta Sans', sans-serif",
-//                               fontSize: 'clamp(2rem, 4.4vw, 3.6rem)',
-//                               fontWeight: 800,
-//                               lineHeight: 1.02,
-//                               letterSpacing: '-0.04em',
-//                             }}>
-//                             <RollingText
-//                               hovered={isHovered}
-//                               hoverColor={accentColor}>
-//                               {item.label}
-//                             </RollingText>
-//                           </span>
-//                         </div>
-//                         <span
-//                           style={{
-//                             fontFamily: "'JetBrains Mono', monospace",
-//                             fontSize: '11px',
-//                             color: isHovered ? accentColor : '#8C8C84',
-//                           }}>
-//                           {item.sub}
-//                         </span>
-//                       </motion.a>
-//                     </div>
-//                   );
-//                 })}
-//               </div>
-
-//               {/* Right Column: Directory Inspector + Text-Free Continuous Light-Dark Slider */}
-//               <motion.div
-//                 initial={{ opacity: 0, y: 20 }}
-//                 animate={{ opacity: 1, y: 0 }}
-//                 transition={{
-//                   delay: 0.32,
-//                   duration: 0.55,
-//                   ease: EDITORIAL_EASE,
-//                 }}>
-//                 <div
-//                   style={{
-//                     border: '1px solid #2A2A27',
-//                     backgroundColor: 'rgba(18, 18, 18, 0.88)',
-//                     padding: '30px',
-//                   }}>
-//                   <div
-//                     style={{
-//                       fontFamily: "'JetBrains Mono', monospace",
-//                       fontSize: '11px',
-//                       color: accentColor,
-//                       letterSpacing: '0.1em',
-//                     }}>
-//                     DIRECTORY INSPECTOR // {activeNavMeta.num}
-//                   </div>
-//                   <div
-//                     style={{
-//                       fontFamily: "'Instrument Serif', Georgia, serif",
-//                       fontStyle: 'italic',
-//                       fontSize: '2.2rem',
-//                       color: '#F4F3EF',
-//                       marginTop: '12px',
-//                       lineHeight: 1.1,
-//                     }}>
-//                     {activeNavMeta.label} — {activeNavMeta.sub}
-//                   </div>
-//                   <p
-//                     style={{
-//                       fontSize: '0.94rem',
-//                       color: '#A8A8A2',
-//                       lineHeight: 1.65,
-//                       marginTop: '14px',
-//                     }}>
-//                     {activeNavMeta.desc}
-//                   </p>
-//                   <div
-//                     style={{
-//                       marginTop: '24px',
-//                       paddingTop: '14px',
-//                       borderTop: '1px solid #2A2A27',
-//                       display: 'flex',
-//                       justifyContent: 'space-between',
-//                       fontFamily: "'JetBrains Mono', monospace",
-//                       fontSize: '11px',
-//                       color: '#8C8C84',
-//                     }}>
-//                     <span>JAKARTA // WIB</span>
-//                     <span>PYTHON · DATA · WEB</span>
-//                   </div>
-//                 </div>
-
-//                 {/* Continuous Light-Dark Intensity Slider (Clean, Modern, Zero Text) */}
-//                 <AmbientLuminanceSlider
-//                   value={themeIntensity}
-//                   onChange={handleIntensityChange}
-//                 />
-//               </motion.div>
-//             </div>
-
-//             <div
-//               style={{
-//                 maxWidth: '1160px',
-//                 width: '100%',
-//                 margin: '0 auto',
-//                 padding: '18px 28px 28px',
-//                 display: 'flex',
-//                 justifyContent: 'space-between',
-//                 alignItems: 'center',
-//                 borderTop: '1px solid #2A2A27',
-//                 fontFamily: "'JetBrains Mono', monospace",
-//                 fontSize: '11px',
-//                 color: '#8C8C84',
-//               }}>
-//               <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
-//               <RollingLink
-//                 href='https://github.com/MadzAmm'
-//                 isExternal={true}
-//                 hoverColor={accentColor}
-//                 style={{ color: '#F4F3EF' }}>
-//                 GITHUB // MADZAMM
-//               </RollingLink>
-//             </div>
-//           </motion.div>
-//         )}
-//       </AnimatePresence>
-//     </>
-//   );
-// }
 
 /**
  * 7. OUTER FRAMER: ARCHITECTURAL CURTAIN WIPE + PAGE ENTRANCE
@@ -1884,10 +1404,35 @@ export function LineBlurWaveText({
   maxWidth = '640px',
 }) {
   const wrapRef = useRef(null);
+  const [dynamicMaxChars, setDynamicMaxChars] = useState(maxChars);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateChars = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) {
+        const estimated = Math.max(28, Math.min(maxChars, Math.floor(w / 9.2)));
+        setDynamicMaxChars((prev) => (prev === estimated ? prev : estimated));
+      }
+    };
+    updateChars();
+    const ro = new ResizeObserver(updateChars);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [maxChars]);
+
+  const rawText =
+    text && text.trim().length > 0
+      ? text
+      : Array.isArray(lines)
+        ? lines.join(' ')
+        : '';
+
   const resolvedLines =
-    Array.isArray(lines) && lines.length > 0
+    Array.isArray(lines) && lines.length > 0 && dynamicMaxChars >= maxChars - 6
       ? lines
-      : splitIntoVisualLines(text, maxChars);
+      : splitIntoVisualLines(rawText, dynamicMaxChars);
   const linesKey = resolvedLines.join('|');
 
   useEffect(() => {
@@ -1963,6 +1508,7 @@ export function LineBlurWaveText({
         display: 'flex',
         flexDirection: 'column',
         gap: '4px',
+        width: '100%',
         maxWidth,
       }}>
       {resolvedLines.map((line, idx) => (
@@ -1988,267 +1534,6 @@ export function LineBlurWaveText({
     </div>
   );
 }
-// export function LineBlurWaveText({
-//   lines = [],
-//   triggerMode = 'mount', // "mount" | "scroll"
-//   delay = 0.25,
-//   fontSize = '1.08rem',
-//   lineHeight = 1.65,
-//   color = 'var(--theme-muted, #5A5A54)',
-//   letterSpacing = 'normal',
-//   maxWidth = '640px',
-// }) {
-//   const wrapRef = useRef(null);
-//   const linesKey = Array.isArray(lines) ? lines.join('|') : '';
-
-//   useEffect(() => {
-//     if (!wrapRef.current) return;
-
-//     const preloaderActive =
-//       typeof window !== 'undefined' &&
-//       !sessionStorage.getItem('mhd_preloader_done');
-//     const effectiveDelay =
-//       triggerMode === 'mount' && preloaderActive ? Math.max(delay, 1.3) : delay;
-
-//     const ctx = gsap.context(() => {
-//       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
-//       if (lineEls.length === 0) return;
-
-//       const scrollCfg =
-//         triggerMode === 'scroll'
-//           ? {
-//               scrollTrigger: {
-//                 trigger: wrapRef.current,
-//                 start: 'top 86%',
-//                 end: 'bottom 56%',
-//                 scrub: 0.55,
-//               },
-//             }
-//           : {
-//               delay: effectiveDelay,
-//               duration: 1.0,
-//               ease: 'power2.out',
-//               stagger: 0.15,
-//             };
-
-//       gsap.fromTo(
-//         lineEls,
-//         {
-//           y: 16,
-//           skewY: 1.4,
-//           filter: 'blur(12px)',
-//           opacity: 0.05,
-//         },
-//         {
-//           y: 0,
-//           skewY: 0,
-//           filter: 'blur(0px)',
-//           opacity: 1,
-//           clearProps: 'willChange',
-//           ...scrollCfg,
-//         },
-//       );
-//     }, wrapRef);
-
-//     return () => ctx.revert();
-//   }, [triggerMode, delay, linesKey]);
-
-//   return (
-//     <div
-//       ref={wrapRef}
-//       style={{
-//         display: 'flex',
-//         flexDirection: 'column',
-//         gap: '4px',
-//         maxWidth,
-//       }}>
-//       {lines.map((line, idx) => (
-//         <div
-//           key={idx}
-//           style={{
-//             paddingBottom: '3px',
-//           }}>
-//           <div
-//             className='blur-wave-line'
-//             style={{
-//               fontSize,
-//               lineHeight,
-//               color,
-//               letterSpacing,
-//               transformOrigin: 'left bottom',
-//               willChange: 'transform, filter, opacity',
-//             }}>
-//             {line}
-//           </div>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// }
-
-// /**
-//  * 8. INNER GSAP: HAIRLINE DRAW (.gsap-line) & REVEAL (.gsap-reveal)
-//  */
-// export function EditorialSection({
-//   children,
-//   enableScroll = false,
-//   className = '',
-//   style = {},
-// }) {
-//   const containerRef = useRef(null);
-
-//   useEffect(() => {
-//     if (!containerRef.current) return;
-
-//     const ctx = gsap.context(() => {
-//       const scrollConfig = enableScroll
-//         ? {
-//             scrollTrigger: {
-//               trigger: containerRef.current,
-//               start: 'top 82%',
-//               once: true,
-//             },
-//           }
-//         : {};
-
-//       const lines = containerRef.current.querySelectorAll('.gsap-line');
-//       if (lines.length > 0) {
-//         gsap.fromTo(
-//           lines,
-//           { scaleX: 0, transformOrigin: 'left center' },
-//           {
-//             scaleX: 1,
-//             duration: 0.9,
-//             ease: 'expo.out',
-//             stagger: 0.08,
-//             ...scrollConfig,
-//           },
-//         );
-//       }
-
-//       const reveals = containerRef.current.querySelectorAll('.gsap-reveal');
-//       if (reveals.length > 0) {
-//         gsap.fromTo(
-//           reveals,
-//           { y: 24, opacity: 0 },
-//           {
-//             y: 0,
-//             opacity: 1,
-//             duration: 0.8,
-//             ease: 'expo.out',
-//             stagger: 0.08,
-//             delay: enableScroll ? 0 : 0.18,
-//             ...scrollConfig,
-//           },
-//         );
-//       }
-//     }, containerRef);
-
-//     return () => ctx.revert();
-//   }, [enableScroll]);
-
-//   return (
-//     <section
-//       ref={containerRef}
-//       className={className}
-//       style={style}>
-//       {children}
-//     </section>
-//   );
-// }
-
-// /**
-//  * 8B. LINE-BY-LINE BLUR-TO-SHARP + WAVE MASK REVEAL (HOME HERO DESC & ABOUT PAGE)
-//  */
-// export function LineBlurWaveText({
-//   lines = [],
-//   triggerMode = 'mount', // "mount" | "scroll"
-//   delay = 0.25,
-//   fontSize = '1.08rem',
-//   lineHeight = 1.65,
-//   color = 'var(--theme-muted, #5A5A54)',
-//   letterSpacing = 'normal',
-//   maxWidth = '640px',
-// }) {
-//   const wrapRef = useRef(null);
-
-//   useEffect(() => {
-//     if (!wrapRef.current) return;
-//     const ctx = gsap.context(() => {
-//       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
-//       if (lineEls.length === 0) return;
-
-//       const scrollCfg =
-//         triggerMode === 'scroll'
-//           ? {
-//               scrollTrigger: {
-//                 trigger: wrapRef.current,
-//                 start: 'top 86%',
-//                 end: 'bottom 56%',
-//                 scrub: 0.55,
-//               },
-//             }
-//           : {
-//               delay,
-//               duration: 0.92,
-//               ease: 'expo.out',
-//               stagger: 0.13,
-//             };
-
-//       gsap.fromTo(
-//         lineEls,
-//         {
-//           yPercent: 112,
-//           skewY: 2.2,
-//           filter: 'blur(10px)',
-//           opacity: 0.08,
-//         },
-//         {
-//           yPercent: 0,
-//           skewY: 0,
-//           filter: 'blur(0px)',
-//           opacity: 1,
-//           ...scrollCfg,
-//         },
-//       );
-//     }, wrapRef);
-
-//     return () => ctx.revert();
-//   }, [triggerMode, delay, lines]);
-
-//   return (
-//     <div
-//       ref={wrapRef}
-//       style={{
-//         display: 'flex',
-//         flexDirection: 'column',
-//         gap: '3px',
-//         maxWidth,
-//       }}>
-//       {lines.map((line, idx) => (
-//         <div
-//           key={idx}
-//           style={{
-//             overflow: 'hidden',
-//             paddingBottom: '3px',
-//           }}>
-//           <div
-//             className='blur-wave-line'
-//             style={{
-//               fontSize,
-//               lineHeight,
-//               color,
-//               letterSpacing,
-//               transformOrigin: 'left bottom',
-//               willChange: 'transform, filter, opacity',
-//             }}>
-//             {line}
-//           </div>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// }
 
 /**
  * 9. PIXEL-MATRIX 5x7 GLYPH DICTIONARY
@@ -2414,7 +1699,7 @@ export function JumboPixelHero({
     const ghostPixels = [];
     let maxCols = 0;
 
-    lines.forEach((word, lineIdx) => {
+    lines.forEach((word) => {
       const chars = word.split('');
       const lineWidthUnits =
         chars.length * CHAR_COLS +
@@ -2489,18 +1774,28 @@ export function JumboPixelHero({
     let height = 0;
     let pitch = 3;
     let pxSize = 2.15;
-    let padX = 8;
-    let padY = 12;
+    let padX = 4;
+    let padY = 10;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
-      width = Math.max(300, rect.width);
-      // Fit maxCols cleanly across container width
-      pitch = Math.max(1.45, (width - 16) / matrixData.maxCols);
-      pxSize = Math.max(1.05, pitch * 0.72);
-      height = Math.ceil(matrixData.totalRows * pitch + 28);
+      width = Math.max(240, rect.width);
+
+      const maxByWidth = (width - 8) / Math.max(1, matrixData.maxCols);
+      const isShortLandscape =
+        typeof window !== 'undefined' &&
+        window.innerHeight < 540 &&
+        window.innerWidth > window.innerHeight;
+      const maxByHeight = isShortLandscape
+        ? Math.max(130, window.innerHeight * 0.44 - 20) /
+          Math.max(1, matrixData.totalRows)
+        : maxByWidth;
+
+      pitch = Math.max(0.72, Math.min(maxByWidth, maxByHeight));
+      pxSize = Math.max(0.65, pitch * 0.74);
+      height = Math.ceil(matrixData.totalRows * pitch + 20);
       padX = 4;
-      padY = 14;
+      padY = 10;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.floor(width * dpr);
@@ -2534,7 +1829,7 @@ export function JumboPixelHero({
       }
 
       // Draw 10-pixel-thick active micro-pixels with entrance coalescence + 3D wave ripple
-      const radius = Math.max(135, width * 0.17);
+      const radius = Math.max(95, width * 0.17);
       const radiusSq = radius * radius;
 
       for (let i = 0; i < matrixData.activePixels.length; i++) {
@@ -2555,7 +1850,7 @@ export function JumboPixelHero({
         let alpha = 0.15 + 0.85 * ease;
         let fill = p.isAccent ? accent : ink;
 
-        // 3D Harmonic Wave Ripple when cursor hovers over the pixel field
+        // 3D Harmonic Wave Ripple when cursor or touch moves over the pixel field
         if (ptr.active && ease > 0.85) {
           const dx = drawX - ptr.x;
           const dy = drawY - ptr.y;
@@ -2598,31 +1893,47 @@ export function JumboPixelHero({
     };
   }, [matrixData]);
 
+  const updatePointer = (clientX, clientY) => {
+    if (!canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    pointerRef.current = {
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+      active: true,
+    };
+  };
+
   return (
     <div
       ref={wrapRef}
-      onMouseMove={(e) => {
-        if (!canvasRef.current) return;
-        const rect = canvasRef.current.getBoundingClientRect();
-        pointerRef.current = {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-          active: true,
-        };
-      }}
+      onMouseMove={(e) => updatePointer(e.clientX, e.clientY)}
       onMouseLeave={() => {
+        pointerRef.current = { x: -9999, y: -9999, active: false };
+      }}
+      onTouchStart={(e) => {
+        if (e.touches && e.touches[0]) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }}
+      onTouchMove={(e) => {
+        if (e.touches && e.touches[0]) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }}
+      onTouchEnd={() => {
         pointerRef.current = { x: -9999, y: -9999, active: false };
       }}
       data-cursor='3D PIXEL FIELD'
       style={{
         width: '100%',
-        padding: '8px 0',
+        overflow: 'hidden',
+        padding: '6px 0',
         cursor: 'crosshair',
         userSelect: 'none',
       }}>
       <canvas
         ref={canvasRef}
-        style={{ display: 'block' }}
+        style={{ display: 'block', maxWidth: '100%' }}
       />
     </div>
   );
@@ -3143,7 +2454,7 @@ export function ProjectVisualArtwork({
           letterSpacing: '0.08em',
           color: '#5A5A54',
         }}>
-        <span>FIG.{index} // TELEMETRY CANVAS</span>
+        <span>FIG.{index} | TELEMETRY CANVAS</span>
         <span style={{ color: accentColor, fontWeight: 700 }}>● LIVE SPEC</span>
       </div>
 
@@ -3162,7 +2473,7 @@ export function ProjectVisualArtwork({
             borderTop: '1px solid #D6D3C9',
             paddingTop: '8px',
           }}>
-          <span>RES // 60FPS VECTOR</span>
+          <span>RES | 60FPS VECTOR</span>
           <span>AUDIT VERIFIED</span>
         </div>
       )}
@@ -3241,11 +2552,12 @@ export function SplitScreenDeck({
     };
   }, []);
 
-  // 2. 100vh Pinned & Snap Scroll Synchronization
+  // 2. GSAP MatchMedia Pinning (Desktop >=1024px & height >=620px; unpinned on mobile/landscape)
   useEffect(() => {
     if (!deckRef.current || total <= 1) return;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
       stRef.current = ScrollTrigger.create({
         trigger: deckRef.current,
         start: 'top top',
@@ -3265,9 +2577,12 @@ export function SplitScreenDeck({
           setActiveIndex((prev) => (prev !== idx ? idx : prev));
         },
       });
-    }, deckRef);
+      return () => {
+        stRef.current = null;
+      };
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [total]);
 
   // 3. Working AUTO Play Timer
@@ -3320,20 +2635,19 @@ export function SplitScreenDeck({
   return (
     <div
       ref={deckRef}
+      className='stage-pinned-shell'
       style={{
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         borderBottom: '1px solid var(--theme-ink, #121212)',
-        overflow: 'hidden',
       }}>
-      {/* Full-Bleed 100vw Scroll-Reversing Marquee */}
+      {/* Full-Bleed Scroll-Reversing Marquee */}
       <div
         style={{
-          width: '100vw',
+          width: '100%',
           overflow: 'hidden',
           backgroundColor: `var(--theme-accent, ${accentColor})`,
           color: '#121212',
@@ -3351,7 +2665,7 @@ export function SplitScreenDeck({
             willChange: 'transform',
             fontFamily: "'Plus Jakarta Sans', sans-serif",
             fontWeight: 800,
-            fontSize: 'clamp(1.45rem, 2.8vw, 2.3rem)',
+            fontSize: 'clamp(1.35rem, 2.8vw, 2.3rem)',
             letterSpacing: '-0.03em',
           }}>
           <span style={{ paddingRight: '36px' }}>{marqueeText}</span>
@@ -3361,17 +2675,15 @@ export function SplitScreenDeck({
         </div>
       </div>
 
-      {/* Main 100vh Split-Screen Body */}
+      {/* Main Split-Screen Body */}
       <div
+        className='stage-split-grid'
         style={{
           flex: 1,
           width: '100%',
           maxWidth: '1360px',
           margin: '0 auto',
-          padding: '22px clamp(20px, 4vw, 48px)',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: '44px',
+          padding: '22px clamp(16px, 4vw, 48px)',
           alignItems: 'center',
         }}>
         {/* LEFT PANEL: Visual Media + Wave-Masked Text + Bold Awwwards Controls */}
@@ -3395,14 +2707,14 @@ export function SplitScreenDeck({
                 color: `var(--theme-accent, ${accentColor})`,
                 fontWeight: 700,
               }}>
-              02 / CASE INSPECTOR — {active.category}
+              02 | CASE INSPECTOR — {active.category}
             </span>
             <span
               style={{
                 color: 'var(--theme-ink, #121212)',
                 fontWeight: 700,
               }}>
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
+              {String(activeIndex + 1).padStart(2, '0')} |{' '}
               {String(total).padStart(2, '0')}
             </span>
           </div>
@@ -3605,7 +2917,7 @@ export function SplitScreenDeck({
                     <polygon points='5,3 20,12 5,21' />
                   </svg>
                 )}
-                <span>{isPlaying ? 'AUTO // ON' : 'AUTO // OFF'}</span>
+                <span>{isPlaying ? 'AUTO | ON' : 'AUTO | OFF'}</span>
                 {isPlaying && (
                   <motion.span
                     key={`progress-${activeIndex}`}
@@ -3706,13 +3018,13 @@ export function SplitScreenDeck({
               color: 'var(--theme-muted, #5A5A54)',
               letterSpacing: '0.08em',
             }}>
-            <span>STACKED CASE DECK // SCROLL PANEL OR CLICK</span>
+            <span>STACKED CASE DECK </span>
             <span
               style={{
                 color: `var(--theme-accent, ${accentColor})`,
                 fontWeight: 700,
               }}>
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
+              {String(activeIndex + 1).padStart(2, '0')} |{' '}
               {String(total).padStart(2, '0')} STACKED
             </span>
           </div>
@@ -3939,7 +3251,7 @@ export function SplitScreenDeck({
                           color: '#121212',
                         }}>
                         <span>{item.metric}</span>
-                        <span>YEAR // {item.year}</span>
+                        <span>YEAR | {item.year}</span>
                       </div>
                     )}
                   </div>
@@ -3959,6 +3271,7 @@ export function SplitScreenDeck({
 export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   const stageRef = useRef(null);
   const stRef = useRef(null);
+  const touchStartXRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -3967,7 +3280,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   useEffect(() => {
     if (!stageRef.current || total === 0) return;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
       stRef.current = ScrollTrigger.create({
         trigger: stageRef.current,
         start: 'top top',
@@ -3991,19 +3305,24 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
           setActiveIndex(idx);
         },
       });
-    }, stageRef);
+      return () => {
+        stRef.current = null;
+      };
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [total]);
 
   if (!items || total === 0) return null;
 
   const jumpToSlide = (targetIdx) => {
+    const clamped = Math.max(0, Math.min(total - 1, targetIdx));
     if (!stRef.current || total <= 1) {
-      setActiveIndex(targetIdx);
+      setActiveIndex(clamped);
+      setScrollProgress(total > 1 ? clamped / (total - 1) : 0);
       return;
     }
-    const targetProgress = targetIdx / (total - 1);
+    const targetProgress = clamped / (total - 1);
     const targetY =
       stRef.current.start +
       targetProgress * (stRef.current.end - stRef.current.start);
@@ -4018,6 +3337,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
     const isLeft = side === 'left';
     return (
       <div
+        className='coverflow-rail'
         style={{
           perspective: '850px',
           height: '74vh',
@@ -4074,24 +3394,26 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   return (
     <div
       ref={stageRef}
+      className='stage-pinned-shell'
       style={{
         position: 'relative',
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
         borderBottom: '1px solid var(--theme-ink, #121212)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '28px clamp(20px, 3.5vw, 48px)',
-        overflow: 'hidden',
+        gap: '18px',
+        padding: '24px clamp(16px, 3.5vw, 48px)',
       }}>
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '8px',
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: '11px',
           letterSpacing: '0.08em',
@@ -4101,23 +3423,21 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             color: `var(--theme-accent, ${accentColor})`,
             fontWeight: 700,
           }}>
-          03 / SELECTED WORK — SCROLL TO NAVIGATE
+          03 | SELECTED WORK
         </span>
         <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
-          CLICK SIDE REEL OR SCROLL ↓
+          SWIPE, TAP OR SCROLL ↓
         </span>
         <span style={{ fontWeight: 700, fontSize: '13px' }}>
-          {String(activeIndex + 1).padStart(2, '0')}/
+          {String(activeIndex + 1).padStart(2, '0')} |{' '}
           {String(total).padStart(2, '0')}
         </span>
       </div>
 
       <div
+        className='coverflow-grid'
         style={{
           flex: 1,
-          display: 'grid',
-          gridTemplateColumns: 'auto minmax(280px, 600px) auto',
-          gap: 'clamp(16px, 3vw, 40px)',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
@@ -4126,11 +3446,35 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
 
         {/* Center Hero Project Media + Wave-Masked Per-Line Typography */}
         <div
+          onTouchStart={(e) => {
+            if (e.touches && e.touches[0]) {
+              touchStartXRef.current = e.touches[0].clientX;
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (
+              touchStartXRef.current !== null &&
+              e.changedTouches &&
+              e.changedTouches[0]
+            ) {
+              const deltaX =
+                e.changedTouches[0].clientX - touchStartXRef.current;
+              if (Math.abs(deltaX) > 36) {
+                jumpToSlide(
+                  deltaX < 0
+                    ? (activeIndex + 1) % total
+                    : (activeIndex - 1 + total) % total,
+                );
+              }
+            }
+            touchStartXRef.current = null;
+          }}
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '18px',
+            gap: '16px',
             width: '100%',
+            maxWidth: '600px',
           }}>
           <div
             style={{
@@ -4163,7 +3507,72 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             </AnimatePresence>
           </div>
 
-          <div style={{ minHeight: '108px' }}>
+          {/* Touch & Quick-Step Bar */}
+          {total > 1 && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '11px',
+              }}>
+              <button
+                type='button'
+                onClick={() => jumpToSlide((activeIndex - 1 + total) % total)}
+                style={{
+                  padding: '5px 10px',
+                  border: '1px solid var(--theme-ink, #121212)',
+                  backgroundColor: 'transparent',
+                  color: 'var(--theme-ink, #121212)',
+                  cursor: 'pointer',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '11px',
+                }}>
+                ← PREV
+              </button>
+              <div
+                style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                {items.map((it, dotIdx) => (
+                  <button
+                    key={it.id || dotIdx}
+                    type='button'
+                    aria-label={`Slide ${dotIdx + 1}`}
+                    onClick={() => jumpToSlide(dotIdx)}
+                    style={{
+                      width: dotIdx === activeIndex ? '20px' : '7px',
+                      height: '7px',
+                      border: 'none',
+                      padding: 0,
+                      cursor: 'pointer',
+                      backgroundColor:
+                        dotIdx === activeIndex
+                          ? `var(--theme-accent, ${accentColor})`
+                          : 'var(--theme-border, #D6D3C9)',
+                      transition: 'all 0.25s ease',
+                    }}
+                  />
+                ))}
+              </div>
+              <button
+                type='button'
+                onClick={() => jumpToSlide((activeIndex + 1) % total)}
+                style={{
+                  padding: '5px 10px',
+                  border: '1px solid var(--theme-ink, #121212)',
+                  backgroundColor: 'transparent',
+                  color: 'var(--theme-ink, #121212)',
+                  cursor: 'pointer',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '11px',
+                }}>
+                NEXT →
+              </button>
+            </div>
+          )}
+
+          <div style={{ minHeight: '100px' }}>
             <AnimatePresence mode='wait'>
               <motion.div key={`stage-text-${current.id || activeIndex}`}>
                 <div style={{ overflow: 'hidden' }}>
@@ -4176,6 +3585,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '6px',
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: '11px',
                       color: `var(--theme-accent, ${accentColor})`,
@@ -4241,6 +3652,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px',
         }}>
         <AnimatePresence mode='wait'>
           <motion.div
@@ -4252,9 +3665,9 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             style={{
               fontFamily: "'Instrument Serif', Georgia, serif",
               fontStyle: 'italic',
-              fontSize: 'clamp(1.6rem, 3vw, 2.4rem)',
+              fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
               color: 'var(--theme-ink, #121212)',
-              lineHeight: 1,
+              lineHeight: 1.1,
             }}>
             {current.index} — {current.title}
           </motion.div>
@@ -4276,7 +3689,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
     </div>
   );
 }
-
 /**
  * 15. PINNED EXECUTION SEQUENCE (100VH FULL-SCREEN + PIXEL CODE + SCROLL-DRIVEN VISUAL)
  */
@@ -4347,7 +3759,9 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
 
   useEffect(() => {
     if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
       ScrollTrigger.create({
         trigger: sectionRef.current,
         start: 'top top',
@@ -4363,9 +3777,13 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
           else setStepIdx(3);
         },
       });
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    mm.add('(max-width: 1023px), (max-height: 619px)', () => {
+      setProgressPct(25);
+    });
+
+    return () => mm.revert();
   }, []);
 
   const activeStep = steps[stepIdx];
@@ -4376,22 +3794,25 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
   return (
     <div
       ref={sectionRef}
+      className='stage-pinned-shell'
       style={{
-        width: '100vw',
-        minHeight: '100vh',
+        width: '100%',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
         borderBottom: '1px solid var(--theme-ink, #121212)',
-        padding: '32px clamp(20px, 4vw, 56px)',
+        padding: '28px clamp(16px, 4vw, 56px)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        gap: '16px',
       }}>
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '8px',
           borderBottom: '1px solid var(--theme-ink, #121212)',
           paddingBottom: '14px',
           fontFamily: "'JetBrains Mono', monospace",
@@ -4403,7 +3824,7 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
             color: `var(--theme-accent, ${accentColor})`,
             fontWeight: 700,
           }}>
-          04 / EXECUTION CONTROL (SCROLL-PINNED)
+          04 / EXECUTION CONTROL
         </span>
         <span>
           SYSTEM STATE:{' '}
@@ -4414,21 +3835,19 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
                   ? `var(--theme-accent, ${accentColor})`
                   : 'var(--theme-ink, #121212)',
             }}>
-            {stepIdx === 3 ? 'DEPLOYED // ALL CHECKS GO' : 'CALIBRATING'}
+            {stepIdx === 3 ? 'DEPLOYED | ALL CHECKS GO' : 'CALIBRATING'}
           </strong>
         </span>
       </div>
 
       <div
+        className='stage-pipeline-grid'
         style={{
           flex: 1,
           maxWidth: '1320px',
           width: '100%',
           margin: '0 auto',
-          padding: '28px 0',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-          gap: '48px',
+          padding: '16px 0',
           alignItems: 'center',
         }}>
         <div>
@@ -4439,7 +3858,7 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: '16px',
-              marginBottom: '28px',
+              marginBottom: '24px',
             }}>
             <PixelMatrixWord
               text={activeStep.code}
@@ -4466,8 +3885,14 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
               return (
                 <div
                   key={st.code}
+                  onClick={() => {
+                    setStepIdx(idx);
+                    setProgressPct(
+                      Math.round(((idx + 1) / steps.length) * 100),
+                    );
+                  }}
                   style={{
-                    padding: '18px 14px',
+                    padding: '16px 14px',
                     borderBottom: '1px solid var(--theme-border, #D6D3C9)',
                     backgroundColor: isCurrent
                       ? 'var(--theme-surface, #EAE7DF)'
@@ -4475,10 +3900,12 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'flex-start',
-                    gap: '16px',
-                    opacity: isGo ? 1 : 0.45,
+                    gap: '14px',
+                    cursor: 'pointer',
+                    opacity: isGo ? 1 : 0.48,
                     transition: 'all 0.28s ease',
                   }}>
+                  {' '}
                   <div>
                     <div
                       style={{
@@ -4511,7 +3938,6 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
                       {st.desc}
                     </p>
                   </div>
-
                   <span
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
@@ -4556,7 +3982,7 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
               fontSize: '11px',
               fontWeight: 700,
             }}>
-            <span>TRAJECTORY TELEMETRY // SCROLL SYNC</span>
+            <span>TRAJECTORY TELEMETRY</span>
             <span style={{ color: accentColor }}>
               ALT {String(progressPct).padStart(3, '0')}%
             </span>
@@ -4695,6 +4121,12 @@ export function MagneticElement({ children, strength = 0.26 }) {
   const springY = useSpring(y, { stiffness: 320, damping: 22 });
 
   const handleMove = (e) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -4861,39 +4293,6 @@ export function KineticStatement({
 
     return () => ctx.revert();
   }, [linesKey]);
-  // export function KineticStatement({
-  //   lines = [],
-  //   accentIndex = 1,
-  //   accentColor = '#D94E28',
-  // }) {
-  //   const wrapRef = useRef(null);
-
-  //   useEffect(() => {
-  //     if (!wrapRef.current) return;
-  //     const ctx = gsap.context(() => {
-  //       const items = wrapRef.current.querySelectorAll('.kinetic-word');
-  //       gsap.fromTo(
-  //         items,
-  //         { yPercent: 112, skewY: 2.5, opacity: 0 },
-  //         {
-  //           yPercent: 0,
-  //           skewY: 0,
-  //           opacity: 1,
-  //           duration: 0.9,
-  //           ease: 'expo.out',
-  //           stagger: 0.14,
-  //           scrollTrigger: {
-  //             trigger: wrapRef.current,
-  //             start: 'top 80%',
-  //             once: true,
-  //           },
-  //         },
-  //       );
-  //     }, wrapRef);
-
-  //     return () => ctx.revert();
-  //   }, []);
-
   return (
     <div
       ref={wrapRef}

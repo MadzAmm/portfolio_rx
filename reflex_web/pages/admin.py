@@ -61,7 +61,7 @@ def _admin_login_gate() -> rx.Component:
     return rx.box(
         rx.box(
             rx.text(
-                "RESTRICTED CONSOLE // CMS GATEWAY",
+                "RESTRICTED CONSOLE | CMS GATEWAY",
                 style={
                     **MONO_LABEL,
                     "color": COLORS["accent"],
@@ -156,7 +156,7 @@ def _project_editor_panel() -> rx.Component:
                     rx.cond(
                         PortfolioState.editing_project_id == "__NEW__",
                         "CREATE NEW PROJECT DOSSIER",
-                        f"EDITING // {PortfolioState.editing_project_id}",
+                        f"EDITING | {PortfolioState.editing_project_id}",
                     ),
                     style={
                         **MONO_LABEL,
@@ -252,7 +252,7 @@ def _project_editor_panel() -> rx.Component:
             ),
             rx.grid(
                 _field_block(
-                    "INTERACTIVE / DEMO URL (OPSIONAL)",
+                    "INTERACTIVE | DEMO URL (OPSIONAL)",
                     rx.input(
                         placeholder="/projects/mbg-telemetry atau https://...",
                         value=PortfolioState.proj_form_demo_url,
@@ -321,7 +321,7 @@ def _project_editor_panel() -> rx.Component:
                     ),
                 ),
                 _field_block(
-                    "01 / MASALAH (CASE STUDY)",
+                    "01 | MASALAH (CASE STUDY)",
                     rx.text_area(
                         value=PortfolioState.proj_form_problem,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
@@ -331,7 +331,7 @@ def _project_editor_panel() -> rx.Component:
                     ),
                 ),
                 _field_block(
-                    "02 / ARSITEKTUR (CASE STUDY)",
+                    "02 | ARSITEKTUR (CASE STUDY)",
                     rx.text_area(
                         value=PortfolioState.proj_form_architecture,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
@@ -341,7 +341,7 @@ def _project_editor_panel() -> rx.Component:
                     ),
                 ),
                 _field_block(
-                    "03 / HASIL TERUKUR",
+                    "03 | HASIL TERUKUR",
                     rx.text_area(
                         value=PortfolioState.proj_form_impact,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
@@ -384,7 +384,7 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
         rx.box(
             rx.flex(
                 rx.text(
-                    f"{proj.index} // {proj.category} · {proj.year}",
+                    f"{proj.index} | {proj.category} · {proj.year}",
                     style={**MONO_LABEL, "color": COLORS["accent"]},
                 ),
                 rx.cond(
@@ -511,7 +511,7 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
         rx.flex(
             rx.flex(
                 rx.text(
-                    f"{item.num} // {item.href}",
+                    f"{item.num} | {item.href}",
                     style={
                         **MONO_LABEL,
                         "color": COLORS["accent"],
@@ -717,7 +717,7 @@ def _tab_pages_copy() -> rx.Component:
         ),
         rx.box(
             rx.text(
-                "01 // HOME HERO & TICKER",
+                "01 | HOME HERO & TICKER",
                 style={**MONO_LABEL, "color": COLORS["accent"]},
             ),
             rx.grid(
@@ -784,7 +784,7 @@ def _tab_pages_copy() -> rx.Component:
         ),
         rx.box(
             rx.text(
-                "02 // ABOUT NARRATIVE", style={**MONO_LABEL, "color": COLORS["accent"]}
+                "02 | ABOUT NARRATIVE", style={**MONO_LABEL, "color": COLORS["accent"]}
             ),
             rx.grid(
                 _field_block(
@@ -843,7 +843,7 @@ def _tab_pages_copy() -> rx.Component:
         ),
         rx.box(
             rx.text(
-                "03 // CONTACT & SOCIAL ENDPOINTS",
+                "03 | CONTACT & SOCIAL ENDPOINTS",
                 style={**MONO_LABEL, "color": COLORS["accent"]},
             ),
             rx.grid(
@@ -1149,9 +1149,9 @@ def _tab_cv_about() -> rx.Component:
             rx.text("REKAM JEJAK HALAMAN ABOUT (PEDIGREE)", style=MONO_LABEL),
             rx.grid(
                 _field_block(
-                    "LABEL TAHUN / KATEGORI",
+                    "LABEL TAHUN | KATEGORI",
                     rx.input(
-                        placeholder="2026 // RESEARCH",
+                        placeholder="2026 | RESEARCH",
                         value=PortfolioState.ped_year,
                         on_change=lambda v: PortfolioState.set_ped_field("year", v),
                         style=_input_style(),
@@ -1274,12 +1274,13 @@ def _message_card(msg: ContactMessageItem) -> rx.Component:
                         "border_radius": "0px",
                     },
                 ),
-                gap="8px",
+                gap="10px",
+                wrap="wrap",
             ),
             justify="between",
             align="center",
             wrap="wrap",
-            gap="12px",
+            gap="10px",
         ),
         rx.heading(
             f"{msg.name} — {msg.email}",
@@ -1405,7 +1406,7 @@ def _admin_workspace() -> rx.Component:
             rx.flex(
                 rx.flex(
                     rx.text(
-                        "CMS CONSOLE // PORTFOLIOMANAGER",
+                        "CMS CONSOLE | PORTFOLIOMANAGER",
                         style={
                             **MONO_LABEL,
                             "color": COLORS["accent"],
@@ -1413,7 +1414,7 @@ def _admin_workspace() -> rx.Component:
                         },
                     ),
                     rx.text("PERSISTENT JSON SYNC: ACTIVE", style=MONO_LABEL),
-                    gap="18px",
+                    gap="12px",
                     align="center",
                     wrap="wrap",
                 ),
@@ -1442,8 +1443,9 @@ def _admin_workspace() -> rx.Component:
                             "border_radius": "0px",
                         },
                     ),
-                    gap="16px",
+                    gap="12px",
                     align="center",
+                    wrap="wrap",
                 ),
                 justify="between",
                 align="center",
@@ -1479,15 +1481,15 @@ def _admin_workspace() -> rx.Component:
             ),
             # Module Switcher Bar
             rx.flex(
-                _admin_tab_button("01 // PROJECTS", "projects"),
-                _admin_tab_button("02 // MENU & NAV", "navigation"),
-                _admin_tab_button("03 // PAGE COPY", "pages"),
-                _admin_tab_button("04 // ABOUT & CV", "cv_about"),
+                _admin_tab_button("01 | PROJECTS", "projects"),
+                _admin_tab_button("02 | MENU & NAV", "navigation"),
+                _admin_tab_button("03 | PAGE COPY", "pages"),
+                _admin_tab_button("04 | ABOUT & CV", "cv_about"),
                 _admin_tab_button(
-                    f"05 // INBOX ({PortfolioState.unread_messages_count})",
+                    f"05 | INBOX ({PortfolioState.unread_messages_count})",
                     "inbox",
                 ),
-                _admin_tab_button("06 // SECURITY", "security"),
+                _admin_tab_button("06 | SECURITY", "security"),
                 wrap="wrap",
                 gap="8px",
                 padding_bottom="20px",

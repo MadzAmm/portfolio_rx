@@ -66,7 +66,7 @@ def index() -> rx.Component:
                                 height="1px",
                                 background_color=COLORS["ink"],
                                 width="100%",
-                                margin_y="34px",
+                                margin_y="clamp(20px, 4vh, 34px)",
                             ),
                             rx.flex(
                                 line_blur_wave_text(
@@ -124,7 +124,7 @@ def index() -> rx.Component:
                                 wrap="wrap",
                                 gap="24px",
                             ),
-                            padding_y="72px",
+                            padding_y="clamp(36px, 7vh, 72px)",
                             style=CONTAINER_STYLE,
                         ),
                         style=HALFTONE_GRID_BG,
@@ -157,7 +157,7 @@ def index() -> rx.Component:
                             accent_index=1,
                             accent_color=cfg.accent_color,
                         ),
-                        padding_y="76px",
+                        padding_y="clamp(40px, 8vh, 76px)",
                         style=CONTAINER_STYLE,
                     ),
                     enable_scroll=True,
@@ -169,7 +169,7 @@ def index() -> rx.Component:
                             class_name="gsap-line",
                             height="1px",
                             background_color=COLORS["border"],
-                            margin_bottom="56px",
+                            margin_bottom="clamp(28px, 6vh, 56px)",
                         ),
                         rx.flex(
                             rx.box(
@@ -179,7 +179,7 @@ def index() -> rx.Component:
                                     rx.text.span(
                                         cfg.footer_accent,
                                         style=SERIF_ACCENT,
-                                        font_size="3.2rem",
+                                        font_size="clamp(2.1rem, 5vw, 3.2rem)",
                                     ),
                                     size="8",
                                     letter_spacing="-0.03em",
@@ -207,7 +207,7 @@ def index() -> rx.Component:
                             wrap="wrap",
                             gap="24px",
                         ),
-                        padding_bottom="88px",
+                        padding_bottom="clamp(44px, 8vh, 88px)",
                         style=CONTAINER_STYLE,
                     ),
                     enable_scroll=True,

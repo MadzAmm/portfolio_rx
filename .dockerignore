@@ -1,0 +1,6 @@
+.web
+.venv
+.git
+__pycache__
+*.pyc
+.states

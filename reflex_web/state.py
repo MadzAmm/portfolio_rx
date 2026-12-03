@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 import reflex as rx
+import colorsys
 
 CMS_STORAGE_PATH = Path("data/portfolio_cms.json")
 DEFAULT_ADMIN_PASSCODE = os.getenv("ADMIN_PASSCODE", "sapere2026")
@@ -47,6 +48,16 @@ class PedigreeItem:
     year: str = ""
     title: str = ""
     detail: str = ""
+
+
+@dataclass
+class CapabilityItem:
+    id: str = ""
+    num: str = "01"
+    tag: str = ""
+    title: str = ""
+    italic_sub: str = ""
+    bullets: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -135,6 +146,7 @@ class SiteConfig:
     # Contact & Global Links
     availability_badge: str = "AVAILABLE FOR OPPORTUNITIES"
     contact_headline: str = "Drop me a line."
+    contact_accent_word: str = "line."
     contact_intro: str = (
         "Isi ringkasan kebutuhan proyek atau posisi yang ditawarkan, atau salin alamat email "
         "langsung untuk korespondensi cepat."
@@ -146,6 +158,112 @@ class SiteConfig:
 
 EMPTY_PROJECT = ProjectItem()
 
+
+DEFAULT_CAPABILITIES: list[dict[str, Any]] = [
+    {
+        "id": "cap-1",
+        "num": "01",
+        "tag": "DATA & ANALYTICS",
+        "title": "Statistical Modeling",
+        "italic_sub": "Inference & Telemetry",
+        "bullets": [
+            "Python (Pandas, SciPy, Pingouin, Statsmodels)",
+            "Scikit-learn & Feature Engineering",
+            "EDA & Non-Parametric Hypothesis Testing",
+            "Looker Studio & Matplotlib OO",
+        ],
+    },
+    {
+        "id": "cap-2",
+        "num": "02",
+        "tag": "BACKEND & AUTOMATION",
+        "title": "Systems & APIs",
+        "italic_sub": "Architecture & Pipelines",
+        "bullets": [
+            "Reflex & FastAPI Full-Stack",
+            "PostgreSQL & Supabase Cloud",
+            "Selenium Automated Extraction",
+            "Ubuntu Shell & CLI Automation",
+        ],
+    },
+    {
+        "id": "cap-3",
+        "num": "03",
+        "tag": "FRONTEND & MOTION",
+        "title": "Interactive Interfaces",
+        "italic_sub": "Editorial Choreography",
+        "bullets": [
+            "React / Next.js Component Bridge",
+            "Framer Motion, GSAP & Lenis",
+            "Editorial Grid & Design Systems",
+            "GitHub Actions & Vercel CI/CD",
+        ],
+    },
+]
+DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
+    {
+        "num": "01",
+        "label": "HOME",
+        "sub": "INDEX & TELEMETRY",
+        "desc": "Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.",
+        "href": "/",
+        "visible": True,
+    },
+    {
+        "num": "02",
+        "label": "PROJECTS",
+        "sub": "CASE ARCHIVE",
+        "desc": "Arsip lengkap audit data nasional dan aplikasi web full-stack.",
+        "href": "/projects",
+        "visible": True,
+    },
+    {
+        "num": "03",
+        "label": "ABOUT",
+        "sub": "PROFILE & METHOD",
+        "desc": "Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.",
+        "href": "/about",
+        "visible": True,
+    },
+    {
+        "num": "04",
+        "label": "CV",
+        "sub": "CURRICULUM VITAE",
+        "desc": "Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.",
+        "href": "/cv",
+        "visible": True,
+    },
+    {
+        "num": "05",
+        "label": "CONTACT",
+        "sub": "START A BRIEF",
+        "desc": "Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.",
+        "href": "/contact",
+        "visible": True,
+    },
+]
+
+
+DEFAULT_PEDIGREE: list[dict[str, Any]] = [
+    {
+        "id": "ped-1",
+        "year": "2026  | TELEMETRY",
+        "title": "National Distribution & Waste Audit",
+        "detail": "Analisis 13.000+ baris operasional lintas 38 provinsi menggunakan Python, SciPy, dan korelasi non-parametrik.",
+    },
+    {
+        "id": "ped-2",
+        "year": "2026  | FULL-STACK",
+        "title": "Interactive ML & Web Applications",
+        "detail": "Deployment aplikasi prediktif & portal PostgreSQL/Supabase dengan arsitektur Reflex dan Next.js.",
+    },
+    {
+        "id": "ped-3",
+        "year": "EDUCATION | GPA 3.86",
+        "title": "Sarjana Filsafat — UIN Syarif Hidayatullah Jakarta",
+        "detail": "Lulusan terbaik program studi pada wisuda ke-132 dengan fokus logika formal dan epistemologi.",
+    },
+]
 
 DEFAULT_PROJECTS: list[dict[str, Any]] = [
     {
@@ -257,73 +375,6 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "demo_label": "",
     },
 ]
-
-
-DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
-    {
-        "num": "01",
-        "label": "HOME",
-        "sub": "INDEX & TELEMETRY",
-        "desc": "Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.",
-        "href": "/",
-        "visible": True,
-    },
-    {
-        "num": "02",
-        "label": "PROJECTS",
-        "sub": "CASE ARCHIVE",
-        "desc": "Arsip lengkap audit data nasional dan aplikasi web full-stack.",
-        "href": "/projects",
-        "visible": True,
-    },
-    {
-        "num": "03",
-        "label": "ABOUT",
-        "sub": "PROFILE & METHOD",
-        "desc": "Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.",
-        "href": "/about",
-        "visible": True,
-    },
-    {
-        "num": "04",
-        "label": "CV",
-        "sub": "CURRICULUM VITAE",
-        "desc": "Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.",
-        "href": "/cv",
-        "visible": True,
-    },
-    {
-        "num": "05",
-        "label": "CONTACT",
-        "sub": "START A BRIEF",
-        "desc": "Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.",
-        "href": "/contact",
-        "visible": True,
-    },
-]
-
-
-DEFAULT_PEDIGREE: list[dict[str, Any]] = [
-    {
-        "id": "ped-1",
-        "year": "2026  | TELEMETRY",
-        "title": "National Distribution & Waste Audit",
-        "detail": "Analisis 13.000+ baris operasional lintas 38 provinsi menggunakan Python, SciPy, dan korelasi non-parametrik.",
-    },
-    {
-        "id": "ped-2",
-        "year": "2026  | FULL-STACK",
-        "title": "Interactive ML & Web Applications",
-        "detail": "Deployment aplikasi prediktif & portal PostgreSQL/Supabase dengan arsitektur Reflex dan Next.js.",
-    },
-    {
-        "id": "ped-3",
-        "year": "EDUCATION | GPA 3.86",
-        "title": "Sarjana Filsafat — UIN Syarif Hidayatullah Jakarta",
-        "detail": "Lulusan terbaik program studi pada wisuda ke-132 dengan fokus logika formal dan epistemologi.",
-    },
-]
-
 
 DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
     {
@@ -554,6 +605,7 @@ def _default_cms_payload() -> dict[str, Any]:
         "nav_items": DEFAULT_NAV_ITEMS,
         "projects": DEFAULT_PROJECTS,
         "pedigree_items": DEFAULT_PEDIGREE,
+        "capabilities": DEFAULT_CAPABILITIES,
         "cv_projects": DEFAULT_CV_PROJECTS,
         "cv_education": DEFAULT_CV_EDUCATION,
         "contact_messages": [],
@@ -566,6 +618,14 @@ def _read_cms_from_disk() -> dict[str, Any]:
         if CMS_STORAGE_PATH.exists():
             raw = json.loads(CMS_STORAGE_PATH.read_text(encoding="utf-8"))
             merged_site = {**default_data["site_config"], **raw.get("site_config", {})}
+
+            raw_caps = []
+            for c in raw.get("capabilities", default_data["capabilities"]):
+                c_copy = dict(c)
+                if "items" in c_copy and "bullets" not in c_copy:
+                    c_copy["bullets"] = c_copy.pop("items")
+                raw_caps.append(c_copy)
+
             return {
                 "admin_passcode": raw.get(
                     "admin_passcode", default_data["admin_passcode"]
@@ -576,6 +636,7 @@ def _read_cms_from_disk() -> dict[str, Any]:
                 "pedigree_items": raw.get(
                     "pedigree_items", default_data["pedigree_items"]
                 ),
+                "capabilities": raw_caps,
                 "cv_projects": raw.get("cv_projects", default_data["cv_projects"]),
                 "cv_education": raw.get("cv_education", default_data["cv_education"]),
                 "contact_messages": raw.get("contact_messages", []),
@@ -611,6 +672,9 @@ class PortfolioState(rx.State):
     ]
     pedigree_items: list[PedigreeItem] = [
         PedigreeItem(**item) for item in _INITIAL_CMS["pedigree_items"]
+    ]
+    capabilities: list[CapabilityItem] = [
+        CapabilityItem(**item) for item in _INITIAL_CMS["capabilities"]
     ]
     cv_projects: list[CvEntryItem] = [
         CvEntryItem(**item) for item in _INITIAL_CMS["cv_projects"]
@@ -688,6 +752,7 @@ class PortfolioState(rx.State):
             "nav_items": [asdict(n) for n in self.nav_items],
             "projects": [asdict(p) for p in self.projects],
             "pedigree_items": [asdict(p) for p in self.pedigree_items],
+            "capabilities": [asdict(c) for c in self.capabilities],
             "cv_projects": [asdict(c) for c in self.cv_projects],
             "cv_education": [asdict(c) for c in self.cv_education],
             "contact_messages": [asdict(m) for m in self.contact_messages],
@@ -702,6 +767,7 @@ class PortfolioState(rx.State):
         self.nav_items = [NavMenuItem(**i) for i in data["nav_items"]]
         self.projects = [ProjectItem(**i) for i in data["projects"]]
         self.pedigree_items = [PedigreeItem(**i) for i in data["pedigree_items"]]
+        self.capabilities = [CapabilityItem(**i) for i in data["capabilities"]]
         self.cv_projects = [CvEntryItem(**i) for i in data["cv_projects"]]
         self.cv_education = [CvEntryItem(**i) for i in data["cv_education"]]
         self.contact_messages = [
@@ -1129,6 +1195,71 @@ class PortfolioState(rx.State):
         self.admin_toast = "Rekam jejak About dihapus."
 
     @rx.event
+    def update_capability_field(self, idx: int, field: str, value: str):
+        items = list(self.capabilities)
+        if 0 <= idx < len(items):
+            setattr(items[idx], field, value)
+            self.capabilities = items
+
+    @rx.event
+    def update_capability_items(self, idx: int, raw_text: str):
+        items = list(self.capabilities)
+        if 0 <= idx < len(items):
+            items[idx].items = [
+                line.strip() for line in raw_text.splitlines() if line.strip()
+            ]
+            self.capabilities = items
+
+    @rx.event
+    def add_capability_item(self):
+        next_num = len(self.capabilities) + 1
+        new_cap = CapabilityItem(
+            id=f"cap-{int(datetime.now().timestamp())}",
+            num=f"{next_num:02d}",
+            tag="NEW DOMAIN",
+            title="New Capability",
+            italic_sub="Subtitle",
+            bullets=["Item 01"],
+        )
+        self.capabilities = list(self.capabilities) + [new_cap]
+        self._persist_all()
+        self.admin_toast = "Kartu capability baru ditambahkan."
+
+    @rx.event
+    def delete_capability_item(self, cap_id: str):
+        self.capabilities = [c for c in self.capabilities if c.id != cap_id]
+        self._persist_all()
+        self.admin_toast = "Kartu capability dihapus."
+
+    @rx.event
+    def move_capability_item(self, idx: int, direction: int):
+        items = list(self.capabilities)
+        new_idx = idx + direction
+        if 0 <= idx < len(items) and 0 <= new_idx < len(items):
+            items[idx], items[new_idx] = items[new_idx], items[idx]
+            for i, c in enumerate(items):
+                c.num = f"{i + 1:02d}"
+            self.capabilities = items
+            self._persist_all()
+            self.admin_toast = "Urutan kartu capability diperbarui."
+
+    @rx.event
+    def update_capability_field(self, idx: int, field: str, value: str):
+        items = list(self.capabilities)
+        if 0 <= idx < len(items):
+            setattr(items[idx], field, value)
+            self.capabilities = items
+
+    @rx.event
+    def update_capability_bullets(self, idx: int, raw_text: str):
+        items = list(self.capabilities)
+        if 0 <= idx < len(items):
+            items[idx].bullets = [
+                line.strip() for line in raw_text.splitlines() if line.strip()
+            ]
+            self.capabilities = items
+
+    @rx.event
     def set_cv_entry_field(self, field: str, value: str):
         setattr(self, f"cv_{field}", value)
 
@@ -1295,3 +1426,94 @@ class PortfolioState(rx.State):
     @rx.var
     def mbg_high_risk_count(self) -> int:
         return sum(1 for r in self.filtered_mbg_data if r["spoilage_index"] >= 50.0)
+
+    # --- Admin Color Studio Events & Computed Vars ---
+
+    # Tambahkan di dalam class PortfolioState(rx.State):
+    # State Color Studio (default selaras dengan #D94E28)
+    accent_hue: int = 13
+    accent_sat: int = 81
+    accent_val: int = 85
+    accent_alpha: int = 100
+    proj_form_demo_label: str = ""
+
+    @rx.var
+    def accent_hex_solid(self) -> str:
+        r, g, b = colorsys.hsv_to_rgb(
+            self.accent_hue / 360.0,
+            self.accent_sat / 100.0,
+            self.accent_val / 100.0,
+        )
+        return f"#{int(round(r * 255)):02X}{int(round(g * 255)):02X}{int(round(b * 255)):02X}"
+
+    def _sync_accent_from_hsva(self):
+        solid = self.accent_hex_solid
+        if self.accent_alpha >= 100:
+            self.site_config.accent_color = solid
+        else:
+            alpha_byte = int(round((self.accent_alpha / 100.0) * 255))
+            self.site_config.accent_color = f"{solid}{alpha_byte:02X}"
+
+    @rx.event
+    def set_accent_hue(self, val):
+        self.accent_hue = int(val[0] if isinstance(val, list) else val)
+        self._sync_accent_from_hsva()
+
+    @rx.event
+    def set_accent_sat(self, val):
+        self.accent_sat = int(val[0] if isinstance(val, list) else val)
+        self._sync_accent_from_hsva()
+
+    @rx.event
+    def set_accent_val(self, val):
+        self.accent_val = int(val[0] if isinstance(val, list) else val)
+        self._sync_accent_from_hsva()
+
+    @rx.event
+    def set_accent_alpha(self, val):
+        self.accent_alpha = int(val[0] if isinstance(val, list) else val)
+        self._sync_accent_from_hsva()
+
+    @rx.event
+    def set_accent_from_hex(self, raw_hex: str):
+        cleaned = raw_hex.strip()
+        if not cleaned.startswith("#"):
+            cleaned = f"#{cleaned}"
+        self.site_config.accent_color = cleaned
+        hex_body = cleaned.lstrip("#")
+        if len(hex_body) in (6, 8):
+            try:
+                r = int(hex_body[0:2], 16) / 255.0
+                g = int(hex_body[2:4], 16) / 255.0
+                b = int(hex_body[4:6], 16) / 255.0
+                h, s, v = colorsys.rgb_to_hsv(r, g, b)
+                self.accent_hue = int(round(h * 360))
+                self.accent_sat = int(round(s * 100))
+                self.accent_val = int(round(v * 100))
+                if len(hex_body) == 8:
+                    self.accent_alpha = int(
+                        round((int(hex_body[6:8], 16) / 255.0) * 100)
+                    )
+                else:
+                    self.accent_alpha = 100
+            except ValueError:
+                pass
+
+    @rx.event
+    def update_pedigree_field(self, idx: int, field: str, value: str):
+        if 0 <= idx < len(self.pedigree_items):
+            setattr(self.pedigree_items[idx], field, value)
+
+    @rx.event
+    def update_cv_item_field(self, group: str, idx: int, field: str, value: str):
+        target = self.cv_projects if group == "project" else self.cv_education
+        if 0 <= idx < len(target):
+            setattr(target[idx], field, value)
+
+    @rx.event
+    def update_cv_item_bullets(self, group: str, idx: int, raw_text: str):
+        target = self.cv_projects if group == "project" else self.cv_education
+        if 0 <= idx < len(target):
+            target[idx].bullets = [
+                line.strip() for line in raw_text.splitlines() if line.strip()
+            ]

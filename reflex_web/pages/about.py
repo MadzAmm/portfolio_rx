@@ -1,5 +1,5 @@
 import reflex as rx
-from reflex_web.state import PortfolioState, PedigreeItem
+from reflex_web.state import PortfolioState, PedigreeItem, CapabilityItem
 from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL, SERIF_ACCENT
 from reflex_web.components.navbar import navbar
 from reflex_web.components.motion import (
@@ -14,9 +14,10 @@ from reflex_web.components.motion import (
 
 
 def pedigree_row(ped: PedigreeItem) -> rx.Component:
+    cfg = PortfolioState.site_config
     return rx.box(
         rx.grid(
-            rx.text(ped.year, style={**MONO_LABEL, "color": COLORS["accent"]}),
+            rx.text(ped.year, color=cfg.accent_color, style=MONO_LABEL),
             rx.heading(ped.title, size="5", letter_spacing="-0.02em", weight="bold"),
             rx.text(ped.detail, color=COLORS["muted"], font_size="0.95rem"),
             columns=rx.breakpoints(initial="1", md="0.9fr 2fr 2.4fr"),
@@ -29,24 +30,44 @@ def pedigree_row(ped: PedigreeItem) -> rx.Component:
     )
 
 
-def awwwards_capability_box(
-    num: str,
-    tag: str,
-    title: str,
-    italic_sub: str,
-    items: list[str],
-) -> rx.Component:
+def capability_bullet_row(item: rx.Var[str], idx: rx.Var[int]) -> rx.Component:
+    cfg = PortfolioState.site_config
+    return rx.flex(
+        rx.text(
+            f"0{idx + 1}",
+            color=cfg.accent_color,
+            style={
+                **MONO_LABEL,
+                "font_size": "0.65rem",
+            },
+        ),
+        rx.text(
+            item,
+            color=COLORS["ink"],
+            font_size="0.92rem",
+            line_height="1.45",
+        ),
+        align="baseline",
+        gap="10px",
+        width="100%",
+        padding_y="9px",
+        border_bottom=f"1px solid {COLORS['border']}",
+    )
+
+
+def awwwards_capability_box(cap: rx.Var[CapabilityItem]) -> rx.Component:
+    cfg = PortfolioState.site_config
     return rx.box(
         rx.flex(
             rx.text(
-                num,
+                cap.num,
+                color=cfg.accent_color,
                 style={
                     **MONO_LABEL,
-                    "color": COLORS["accent"],
                     "font_weight": "700",
                 },
             ),
-            rx.text(tag, style=MONO_LABEL),
+            rx.text(cap.tag, style=MONO_LABEL),
             justify="between",
             align="center",
             padding_bottom="14px",
@@ -54,14 +75,14 @@ def awwwards_capability_box(
         ),
         rx.box(
             rx.heading(
-                title,
+                cap.title,
                 size="6",
                 weight="bold",
                 letter_spacing="-0.03em",
                 margin_top="18px",
             ),
             rx.text(
-                italic_sub,
+                cap.italic_sub,
                 style={
                     **SERIF_ACCENT,
                     "font_size": "1.65rem",
@@ -71,30 +92,7 @@ def awwwards_capability_box(
             ),
         ),
         rx.vstack(
-            *[
-                rx.flex(
-                    rx.text(
-                        f"0{idx + 1}",
-                        style={
-                            **MONO_LABEL,
-                            "font_size": "0.65rem",
-                            "color": COLORS["accent"],
-                        },
-                    ),
-                    rx.text(
-                        item,
-                        color=COLORS["ink"],
-                        font_size="0.92rem",
-                        line_height="1.45",
-                    ),
-                    align="baseline",
-                    gap="10px",
-                    width="100%",
-                    padding_y="9px",
-                    border_bottom=f"1px solid {COLORS['border']}",
-                )
-                for idx, item in enumerate(items)
-            ],
+            rx.foreach(cap.bullets, capability_bullet_row),
             align="start",
             spacing="0",
             margin_top="20px",
@@ -127,7 +125,7 @@ def about_page() -> rx.Component:
                                 rolling_link(
                                     "OPEN CURRICULUM VITAE",
                                     href="/cv",
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     cursor_label="VIEW CV",
                                     style={
                                         **MONO_LABEL,
@@ -150,8 +148,8 @@ def about_page() -> rx.Component:
                                     cfg.about_headline_1,
                                     cfg.about_headline_2,
                                 ],
-                                accent_word="rekayasa",
-                                accent_color=COLORS["accent"],
+                                accent_word=cfg.about_accent_word,
+                                accent_color=cfg.accent_color,
                                 delay=0.14,
                                 interactive=True,
                             ),
@@ -209,41 +207,9 @@ def about_page() -> rx.Component:
                             margin_bottom="20px",
                         ),
                         rx.grid(
-                            awwwards_capability_box(
-                                "01",
-                                "DATA & ANALYTICS",
-                                "Statistical Modeling",
-                                "Inference & Telemetry",
-                                [
-                                    "Python (Pandas, SciPy, Pingouin, Statsmodels)",
-                                    "Scikit-learn & Feature Engineering",
-                                    "EDA & Non-Parametric Hypothesis Testing",
-                                    "Looker Studio & Matplotlib OO",
-                                ],
-                            ),
-                            awwwards_capability_box(
-                                "02",
-                                "BACKEND & AUTOMATION",
-                                "Systems & APIs",
-                                "Architecture & Pipelines",
-                                [
-                                    "Reflex & FastAPI Full-Stack",
-                                    "PostgreSQL & Supabase Cloud",
-                                    "Selenium Automated Extraction",
-                                    "Ubuntu Shell & CLI Automation",
-                                ],
-                            ),
-                            awwwards_capability_box(
-                                "03",
-                                "FRONTEND & MOTION",
-                                "Interactive Interfaces",
-                                "Editorial Choreography",
-                                [
-                                    "React / Next.js Component Bridge",
-                                    "Framer Motion, GSAP & Lenis",
-                                    "Editorial Grid & Design Systems",
-                                    "GitHub Actions & Vercel CI/CD",
-                                ],
+                            rx.foreach(
+                                PortfolioState.capabilities,
+                                awwwards_capability_box,
                             ),
                             columns=rx.breakpoints(initial="1", md="3"),
                             gap="24px",
@@ -252,7 +218,7 @@ def about_page() -> rx.Component:
                             rolling_link(
                                 "Lihat Studi Kasus",
                                 href="/projects",
-                                hover_color=COLORS["accent"],
+                                hover_color=cfg.accent_color,
                                 style={
                                     **MONO_LABEL,
                                     "color": COLORS["ink"],
@@ -262,10 +228,10 @@ def about_page() -> rx.Component:
                             rolling_link(
                                 "Buka Curriculum Vitae",
                                 href="/cv",
-                                hover_color=COLORS["accent"],
+                                color=cfg.accent_color,
+                                hover_color=cfg.accent_color,
                                 style={
                                     **MONO_LABEL,
-                                    "color": COLORS["accent"],
                                     "font_weight": "700",
                                 },
                             ),

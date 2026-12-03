@@ -11,6 +11,8 @@ from reflex_web.components.motion import (
     rolling_link,
 )
 
+cfg = PortfolioState.site_config
+
 
 def ledger_field(num: str, label: str, control: rx.Component) -> rx.Component:
     return rx.box(
@@ -19,7 +21,7 @@ def ledger_field(num: str, label: str, control: rx.Component) -> rx.Component:
                 num,
                 style={
                     **MONO_LABEL,
-                    "color": COLORS["accent"],
+                    "color": cfg.accent_color,
                     "font_weight": "700",
                 },
             ),
@@ -61,9 +63,9 @@ def contact_page() -> rx.Component:
                             ),
                             rx.box(
                                 wave_text_reveal(
-                                    lines=["Drop me a line."],
-                                    accent_word="line.",
-                                    accent_color="#D94E28",
+                                    lines=[cfg.contact_headline],
+                                    accent_word=cfg.contact_accent_word,
+                                    accent_color=cfg.accent_color,
                                     delay=0.14,
                                     interactive=True,
                                 ),
@@ -84,7 +86,7 @@ def contact_page() -> rx.Component:
                                         style={
                                             **SERIF_ACCENT,
                                             "font_size": "1.65rem",
-                                            "color": COLORS["ink"],
+                                            "color": cfg.accent_color,
                                         },
                                     ),
                                     magnetic_element(
@@ -129,7 +131,7 @@ def contact_page() -> rx.Component:
                                     f"{cfg.github_handle}",
                                     href=cfg.github_url,
                                     is_external=True,
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         **MONO_LABEL,
                                         "color": COLORS["ink"],
@@ -139,10 +141,10 @@ def contact_page() -> rx.Component:
                                 rolling_link(
                                     "CURRICULUM VITAE",
                                     href="/cv",
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         **MONO_LABEL,
-                                        "color": COLORS["accent"],
+                                        "color": cfg.accent_color,
                                         "font_weight": "600",
                                     },
                                 ),
@@ -163,7 +165,7 @@ def contact_page() -> rx.Component:
                                     "/03 FILLED",
                                     style={
                                         **MONO_LABEL,
-                                        "color": COLORS["accent"],
+                                        "color": cfg.accent_color,
                                         "font_weight": "700",
                                     },
                                 ),
@@ -277,7 +279,7 @@ def contact_page() -> rx.Component:
                                             **MONO_LABEL,
                                             "color": rx.cond(
                                                 PortfolioState.form_status == "error",
-                                                COLORS["accent"],
+                                                cfg.accent_color,
                                                 "#16A34A",
                                             ),
                                         },

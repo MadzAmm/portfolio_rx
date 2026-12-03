@@ -12,6 +12,8 @@ from reflex_web.components.motion import (
     magnetic_element,
 )
 
+cfg = PortfolioState.site_config
+
 
 def cv_section_header(num: str, title: str) -> rx.Component:
     return rx.box(
@@ -20,7 +22,7 @@ def cv_section_header(num: str, title: str) -> rx.Component:
                 num,
                 style={
                     **MONO_LABEL,
-                    "color": COLORS["accent"],
+                    "color": cfg.accent_color,
                     "font_weight": "700",
                 },
             ),
@@ -61,7 +63,7 @@ def cv_entry_row(entry: CvEntryItem) -> rx.Component:
                 style={
                     **SERIF_ACCENT,
                     "font_size": "1.35rem",
-                    "color": COLORS["accent"],
+                    "color": cfg.accent_color,
                     "margin_top": "2px",
                 },
             ),
@@ -122,7 +124,7 @@ def cv_page() -> rx.Component:
                                 rolling_link(
                                     "CONTACT",
                                     href="/contact",
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         **MONO_LABEL,
                                         "padding": "9px 16px",
@@ -143,7 +145,7 @@ def cv_page() -> rx.Component:
                             wave_text_reveal(
                                 lines=[cfg.cv_full_name],
                                 accent_word="",
-                                accent_color=COLORS["accent"],
+                                accent_color=cfg.accent_color,
                                 delay=0.12,
                                 interactive=True,
                             ),
@@ -182,7 +184,7 @@ def cv_page() -> rx.Component:
                                     cfg.github_handle,
                                     href=cfg.github_url,
                                     is_external=True,
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         "font_weight": "500",
                                         "color": COLORS["ink"],

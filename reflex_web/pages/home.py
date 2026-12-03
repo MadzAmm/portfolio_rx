@@ -85,8 +85,8 @@ def index() -> rx.Component:
                                 rx.flex(
                                     magnetic_element(
                                         rolling_link(
-                                            cfg.nav_cta_label,
-                                            href=cfg.nav_cta_href,
+                                            "Projects",
+                                            href="/projects",
                                             hover_color=cfg.accent_color,
                                             cursor_label="PROJECTS",
                                             style={
@@ -101,9 +101,9 @@ def index() -> rx.Component:
                                     ),
                                     magnetic_element(
                                         rolling_link(
-                                            "Curriculum Vitae",
-                                            href="/cv",
-                                            hover_color=COLORS["accent"],
+                                            cfg.nav_cta_label,
+                                            href=cfg.nav_cta_href,
+                                            hover_color=cfg.accent_color,
                                             cursor_label="OPEN CV",
                                             style={
                                                 "background_color": COLORS["bg"],

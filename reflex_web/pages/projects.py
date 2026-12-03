@@ -14,9 +14,11 @@ from reflex_web.components.motion import (
 )
 
 CATEGORIES = ["All", "Web App", "Data & Systems"]
+cfg = PortfolioState.site_config
 
 
 def filter_chip(category: str) -> rx.Component:
+
     is_selected = PortfolioState.selected_category == category
     return interactive_button(
         category,
@@ -43,7 +45,7 @@ def view_mode_toggle() -> rx.Component:
                 **MONO_LABEL,
                 "padding": "9px 14px",
                 "cursor": "pointer",
-                "background_color": rx.cond(is_desc, COLORS["accent"], "transparent"),
+                "background_color": rx.cond(is_desc, cfg.accent_color, "transparent"),
                 "color": rx.cond(is_desc, COLORS["bg"], COLORS["ink"]),
                 "border": f"1px solid {COLORS['ink']}",
                 "border_radius": "0px",
@@ -56,7 +58,7 @@ def view_mode_toggle() -> rx.Component:
                 **MONO_LABEL,
                 "padding": "9px 14px",
                 "cursor": "pointer",
-                "background_color": rx.cond(~is_desc, COLORS["accent"], "transparent"),
+                "background_color": rx.cond(~is_desc, cfg.accent_color, "transparent"),
                 "color": rx.cond(~is_desc, COLORS["bg"], COLORS["ink"]),
                 "border": f"1px solid {COLORS['ink']}",
                 "border_left": "none",
@@ -77,7 +79,7 @@ def _project_launch_action(project: ProjectItem) -> rx.Component:
                 "Launch App ↗",
                 href=project.demo_url,
                 is_external=True,
-                hover_color=COLORS["accent"],
+                hover_color=cfg.accent_color,
                 style={
                     **MONO_LABEL,
                     "color": COLORS["ink"],
@@ -88,7 +90,7 @@ def _project_launch_action(project: ProjectItem) -> rx.Component:
                 "Interactive View →",
                 href=project.demo_url,
                 is_external=False,
-                hover_color=COLORS["accent"],
+                hover_color=cfg.accent_color,
                 style={
                     **MONO_LABEL,
                     "color": COLORS["ink"],
@@ -107,7 +109,7 @@ def descriptive_project_card(project: ProjectItem) -> rx.Component:
                     project_visual_artwork(
                         project_id=project.id,
                         index=project.index,
-                        accent_color=COLORS["accent"],
+                        accent_color=cfg.accent_color,
                     ),
                     height="220px",
                     border_bottom=f"1px solid {COLORS['ink']}",
@@ -165,7 +167,7 @@ def descriptive_project_card(project: ProjectItem) -> rx.Component:
                         on_click=PortfolioState.open_project(project.id),
                         style={
                             **MONO_LABEL,
-                            "color": COLORS["accent"],
+                            "color": cfg.accent_color,
                             "font_weight": "700",
                             "background_color": "transparent",
                             "border": "none",
@@ -219,7 +221,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                     project_visual_artwork(
                         project_id=project.id,
                         index=project.index,
-                        accent_color=COLORS["accent"],
+                        accent_color=cfg.accent_color,
                     ),
                     height="100%",
                     width="100%",
@@ -248,7 +250,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                             "padding": "0",
                         },
                         _hover={
-                            "background_color": COLORS["accent"],
+                            "background_color": cfg.accent_color,
                             "color": "#F4F3EF",
                         },
                         custom_attrs={"data-cursor": "DETAIL"},
@@ -263,7 +265,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                                 is_external=True,
                                 aria_label="Launch External Application",
                                 style=tile_link_style,
-                                _hover={"background_color": COLORS["accent"]},
+                                _hover={"background_color": cfg.accent_color},
                                 custom_attrs={"data-cursor": "LAUNCH"},
                             ),
                             rx.link(
@@ -272,7 +274,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                                 is_external=False,
                                 aria_label="Open Interactive Dashboard",
                                 style=tile_link_style,
-                                _hover={"background_color": COLORS["accent"]},
+                                _hover={"background_color": cfg.accent_color},
                                 custom_attrs={"data-cursor": "LAUNCH"},
                             ),
                         ),
@@ -328,7 +330,7 @@ def case_study_modal() -> rx.Component:
                         f"CASE DOSSIER // {p.index} — {p.category}",
                         style={
                             **MONO_LABEL,
-                            "color": COLORS["accent"],
+                            "color": cfg.accent_color,
                             "font_weight": "700",
                         },
                     ),
@@ -361,7 +363,7 @@ def case_study_modal() -> rx.Component:
                     p.metric_badge,
                     style={
                         **MONO_LABEL,
-                        "color": COLORS["accent"],
+                        "color": cfg.accent_color,
                         "margin_top": "6px",
                     },
                 ),
@@ -432,10 +434,10 @@ def case_study_modal() -> rx.Component:
                                     "LIVE APP ↗",
                                     href=p.demo_url,
                                     is_external=True,
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         **MONO_LABEL,
-                                        "color": COLORS["accent"],
+                                        "color": cfg.accent_color,
                                         "font_weight": "700",
                                     },
                                 ),
@@ -443,10 +445,10 @@ def case_study_modal() -> rx.Component:
                                     "INTERACTIVE VIEW →",
                                     href=p.demo_url,
                                     is_external=False,
-                                    hover_color=COLORS["accent"],
+                                    hover_color=cfg.accent_color,
                                     style={
                                         **MONO_LABEL,
-                                        "color": COLORS["accent"],
+                                        "color": cfg.accent_color,
                                         "font_weight": "700",
                                     },
                                 ),
@@ -456,7 +458,7 @@ def case_study_modal() -> rx.Component:
                             "SOURCE REPOSITORY",
                             href=p.repo_url,
                             is_external=True,
-                            hover_color=COLORS["accent"],
+                            hover_color=cfg.accent_color,
                             style={
                                 **MONO_LABEL,
                                 "color": COLORS["ink"],
@@ -509,7 +511,7 @@ def projects_page() -> rx.Component:
                         wave_text_reveal(
                             lines=["Selected Projects & Audits"],
                             accent_word="Projects",
-                            accent_color=COLORS["accent"],
+                            accent_color=cfg.accent_color,
                             delay=0.14,
                         ),
                         margin_top="10px",

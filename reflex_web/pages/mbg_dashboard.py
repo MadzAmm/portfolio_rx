@@ -18,6 +18,8 @@ CLUSTERS = [
     "Eastern Indonesia",
 ]
 
+cfg = PortfolioState.site_config
+
 
 def _kpi_tile(
     label: str, value: rx.Var | str, sub: str, accent: bool = False
@@ -28,7 +30,7 @@ def _kpi_tile(
             value,
             size="7",
             letter_spacing="-0.03em",
-            color=COLORS["accent"] if accent else COLORS["ink"],
+            color=cfg.accent_color if accent else COLORS["ink"],
             margin_top="10px",
         ),
         rx.text(
@@ -70,7 +72,7 @@ def _x_metric_button(label: str, value: str) -> rx.Component:
             **MONO_LABEL,
             "padding": "7px 12px",
             "cursor": "pointer",
-            "background_color": rx.cond(active, COLORS["accent"], "transparent"),
+            "background_color": rx.cond(active, cfg.accent_color, "transparent"),
             "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
             "border": f"1px solid {COLORS['ink']}",
             "border_radius": "0px",
@@ -120,8 +122,8 @@ def _primary_xy_chart() -> rx.Component:
             rx.recharts.area(
                 data_key="spoilage_index",
                 name="Spoilage Risk Index",
-                stroke=COLORS["accent"],
-                fill=COLORS["accent"],
+                stroke=cfg.accent_color,
+                fill=cfg.accent_color,
                 fill_opacity=0.16,
                 type_="monotone",
             ),
@@ -151,7 +153,7 @@ def _primary_xy_chart() -> rx.Component:
             rx.recharts.bar(
                 data_key="spoilage_index",
                 name="Spoilage Risk Index",
-                fill=COLORS["accent"],
+                fill=cfg.accent_color,
             ),
             *common_children,
             data=PortfolioState.filtered_mbg_data,
@@ -166,8 +168,8 @@ def _primary_xy_chart() -> rx.Component:
             rx.recharts.area(
                 data_key="spoilage_index",
                 name="Spoilage Risk Index",
-                stroke=COLORS["accent"],
-                fill=COLORS["accent"],
+                stroke=cfg.accent_color,
+                fill=cfg.accent_color,
                 fill_opacity=0.22,
                 type_="monotone",
             ),
@@ -219,7 +221,7 @@ def _cluster_xy_chart() -> rx.Component:
             rx.recharts.bar(
                 data_key="avg_waste",
                 name="Mean Waste (%)",
-                fill=COLORS["accent"],
+                fill=cfg.accent_color,
             ),
             rx.recharts.bar(
                 data_key="avg_cost_k",
@@ -251,7 +253,7 @@ def _audit_row(row: dict) -> rx.Component:
         rx.table.cell(
             rx.text(
                 f"{row['plate_waste_pct']}%",
-                style={**MONO_LABEL, "color": COLORS["accent"], "font_weight": "700"},
+                style={**MONO_LABEL, "color": cfg.accent_color, "font_weight": "700"},
             ),
         ),
         rx.table.cell(
@@ -272,7 +274,7 @@ def mbg_dashboard_page() -> rx.Component:
                             "← BACK TO PROJECTS",
                             href="/projects",
                             is_external=False,
-                            hover_color=COLORS["accent"],
+                            hover_color=cfg.accent_color,
                             style={
                                 **MONO_LABEL,
                                 "color": COLORS["ink"],
@@ -283,7 +285,7 @@ def mbg_dashboard_page() -> rx.Component:
                             "SOURCE REPOSITORY ↗",
                             href=PortfolioState.site_config.github_url,
                             is_external=True,
-                            hover_color=COLORS["accent"],
+                            hover_color=cfg.accent_color,
                             style={
                                 **MONO_LABEL,
                                 "color": COLORS["muted"],
@@ -301,7 +303,7 @@ def mbg_dashboard_page() -> rx.Component:
                             "CASE STUDY 01 | INTERACTIVE REFLEX XY TELEMETRY LAB",
                             style={
                                 **MONO_LABEL,
-                                "color": COLORS["accent"],
+                                "color": cfg.accent_color,
                                 "font_weight": "700",
                             },
                         ),
@@ -309,7 +311,7 @@ def mbg_dashboard_page() -> rx.Component:
                             wave_text_reveal(
                                 lines=["MBG 2026 Distribution & Waste Telemetry"],
                                 accent_word="Telemetry",
-                                accent_color=COLORS["accent"],
+                                accent_color=cfg.accent_color,
                                 delay=0.12,
                             ),
                             margin_top="10px",
@@ -390,7 +392,7 @@ def mbg_dashboard_page() -> rx.Component:
                                         f"≤ {PortfolioState.mbg_max_transit} min",
                                         style={
                                             **MONO_LABEL,
-                                            "color": COLORS["accent"],
+                                            "color": cfg.accent_color,
                                             "font_weight": "700",
                                         },
                                     ),
@@ -415,7 +417,7 @@ def mbg_dashboard_page() -> rx.Component:
                                         f"≥ {PortfolioState.mbg_min_temp}°C",
                                         style={
                                             **MONO_LABEL,
-                                            "color": COLORS["accent"],
+                                            "color": cfg.accent_color,
                                             "font_weight": "700",
                                         },
                                     ),
@@ -478,7 +480,7 @@ def mbg_dashboard_page() -> rx.Component:
                                 "SPEARMAN RHO = +0.94 (p < 0.001)",
                                 style={
                                     **MONO_LABEL,
-                                    "color": COLORS["accent"],
+                                    "color": cfg.accent_color,
                                     "font_weight": "700",
                                 },
                             ),

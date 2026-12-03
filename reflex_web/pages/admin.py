@@ -1,6 +1,7 @@
 import reflex as rx
 from reflex_web.state import (
     PortfolioState,
+    CapabilityItem,
     ProjectItem,
     NavMenuItem,
     PedigreeItem,
@@ -8,36 +9,231 @@ from reflex_web.state import (
     ContactMessageItem,
 )
 from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL
-from reflex_web.components.motion import interactive_button, rolling_link
+
+# Di bagian import atas admin.py:
+from reflex_web.components.motion import interactive_button, rolling_link, smooth_scroll
+
+# Warna aksen reaktif mengikuti perubahan di Color Studio
+ACCENT = PortfolioState.site_config.accent_color
 
 
 def _input_style() -> dict:
     return {
         "width": "100%",
-        "padding": "10px 12px",
+        "min_width": "0",
+        "min_height": "44px",
+        "padding": "10px 14px",
         "border": f"1px solid {COLORS['ink']}",
         "border_radius": "0px",
         "background_color": COLORS["bg"],
         "color": COLORS["ink"],
-        "font_size": "0.9rem",
+        "font_size": "0.95rem",
+        "line_height": "1.5",
         "outline": "none",
+        "transition": "border-color 0.18s ease, box-shadow 0.18s ease",
+        "_focus": {
+            "border_color": ACCENT,
+            "box_shadow": f"3px 3px 0px {ACCENT}",
+        },
     }
 
 
-def _textarea_style(min_h: str = "84px") -> dict:
+def _textarea_style(min_h: str = "108px") -> dict:
     return {
         **_input_style(),
         "min_height": min_h,
-        "line_height": "1.55",
+        "padding": "12px 14px",
+        "line_height": "1.65",
+        "resize": "vertical",
     }
 
 
-def _field_block(label: str, control: rx.Component) -> rx.Component:
+def _text_input(
+    value,
+    on_change,
+    placeholder: str = "",
+    input_type: str = "text",
+) -> rx.Component:
+    return rx.input(
+        type=input_type,
+        size="3",
+        placeholder=placeholder,
+        value=value,
+        on_change=on_change,
+        style=_input_style(),
+    )
+
+
+def _text_area(
+    value,
+    on_change,
+    placeholder: str = "",
+    min_h: str = "108px",
+) -> rx.Component:
+    return rx.text_area(
+        size="3",
+        placeholder=placeholder,
+        value=value,
+        on_change=on_change,
+        style=_textarea_style(min_h),
+    )
+
+
+def _select_input(items: list[str], value, on_change) -> rx.Component:
+    return rx.select(
+        items,
+        size="3",
+        value=value,
+        on_change=on_change,
+        width="100%",
+        style={
+            "width": "100%",
+            "min_height": "44px",
+            "background_color": COLORS["bg"],
+            "color": COLORS["ink"],
+            "border": f"1px solid {COLORS['ink']}",
+            "border_radius": "0px",
+        },
+    )
+
+
+def _section_card(
+    index_label: str,
+    title: str,
+    *children,
+    subtitle: str = "",
+    margin_top: str = "0px",
+) -> rx.Component:
     return rx.box(
-        rx.text(label, style={**MONO_LABEL, "margin_bottom": "6px"}),
-        control,
+        rx.box(
+            rx.text(
+                index_label,
+                style={
+                    **MONO_LABEL,
+                    "color": ACCENT,
+                    "font_weight": "700",
+                },
+            ),
+            rx.heading(
+                title,
+                size="5",
+                color=COLORS["ink"],
+                letter_spacing="-0.02em",
+                margin_top="4px",
+            ),
+            rx.cond(
+                subtitle != "",
+                rx.text(
+                    subtitle,
+                    font_size="0.88rem",
+                    color=COLORS["muted"],
+                    margin_top="4px",
+                    line_height="1.55",
+                ),
+            ),
+            padding_bottom="16px",
+            border_bottom=f"1px solid {COLORS['border']}",
+            margin_bottom="20px",
+        ),
+        *children,
+        padding="26px",
+        background_color=COLORS["bg"],
+        color=COLORS["ink"],
+        border=f"1px solid {COLORS['ink']}",
+        margin_top=margin_top,
         width="100%",
     )
+
+
+# def _select_input(items: list[str], value, on_change) -> rx.Component:
+#     return rx.select(
+#         items,
+#         size="3",
+#         value=value,
+#         on_change=on_change,
+#         width="100%",
+#     )
+
+
+def _field_block(
+    label: str,
+    control: rx.Component,
+    hint: str = "",
+) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(
+                label,
+                style={
+                    **MONO_LABEL,
+                    "font_weight": "700",
+                    "letter_spacing": "0.08em",
+                },
+            ),
+            rx.cond(
+                hint != "",
+                rx.text(
+                    hint,
+                    font_size="0.76rem",
+                    color=COLORS["muted"],
+                ),
+            ),
+            justify="between",
+            align="baseline",
+            wrap="wrap",
+            gap="6px",
+            margin_bottom="7px",
+        ),
+        control,
+        width="100%",
+        min_width="0",
+    )
+
+
+# def _section_card(
+#     index_label: str,
+#     title: str,
+#     *children,
+#     subtitle: str = "",
+#     margin_top: str = "0px",
+# ) -> rx.Component:
+#     return rx.box(
+#         rx.box(
+#             rx.text(
+#                 index_label,
+#                 style={
+#                     **MONO_LABEL,
+#                     "color": ACCENT,
+#                     "font_weight": "700",
+#                 },
+#             ),
+#             rx.heading(
+#                 title,
+#                 size="5",
+#                 letter_spacing="-0.02em",
+#                 margin_top="4px",
+#             ),
+#             rx.cond(
+#                 subtitle != "",
+#                 rx.text(
+#                     subtitle,
+#                     font_size="0.88rem",
+#                     color=COLORS["muted"],
+#                     margin_top="4px",
+#                     line_height="1.55",
+#                 ),
+#             ),
+#             padding_bottom="16px",
+#             border_bottom=f"1px solid {COLORS['border']}",
+#             margin_bottom="20px",
+#         ),
+#         *children,
+#         padding="26px",
+#         background_color=COLORS["bg"],
+#         border=f"1px solid {COLORS['ink']}",
+#         margin_top=margin_top,
+#         width="100%",
+#     )
 
 
 def _admin_tab_button(label: str, tab_key: str) -> rx.Component:
@@ -47,12 +243,14 @@ def _admin_tab_button(label: str, tab_key: str) -> rx.Component:
         on_click=PortfolioState.set_admin_tab(tab_key),
         style={
             **MONO_LABEL,
-            "padding": "10px 14px",
+            "padding": "10px 15px",
             "cursor": "pointer",
-            "background_color": rx.cond(active, COLORS["ink"], "transparent"),
+            "background_color": rx.cond(active, COLORS["ink"], COLORS["bg"]),
             "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
             "border": f"1px solid {COLORS['ink']}",
+            "box_shadow": rx.cond(active, f"3px 3px 0px {ACCENT}", "none"),
             "border_radius": "0px",
+            "font_weight": rx.cond(active, "700", "500"),
         },
     )
 
@@ -64,7 +262,7 @@ def _admin_login_gate() -> rx.Component:
                 "RESTRICTED CONSOLE | CMS GATEWAY",
                 style={
                     **MONO_LABEL,
-                    "color": COLORS["accent"],
+                    "color": ACCENT,
                     "font_weight": "700",
                 },
             ),
@@ -75,32 +273,31 @@ def _admin_login_gate() -> rx.Component:
                 margin_top="10px",
             ),
             rx.text(
-                "Masukkan passcode administrator untuk mengelola arsip projek, struktur menu navigasi, "
-                "konten halaman, CV, dan kotak masuk pengunjung.",
+                "Masukkan passcode administrator untuk mengelola identitas visual, arsip projek, "
+                "navigasi, konten halaman, CV, dan kotak masuk pengunjung.",
                 color=COLORS["muted"],
-                font_size="0.92rem",
-                line_height="1.6",
+                font_size="0.94rem",
+                line_height="1.65",
                 margin_top="10px",
             ),
             rx.box(
                 _field_block(
                     "ADMIN PASSCODE",
-                    rx.input(
-                        type="password",
-                        placeholder="Masukkan passcode...",
+                    _text_input(
                         value=PortfolioState.admin_passcode_input,
                         on_change=PortfolioState.set_admin_passcode_input,
-                        style=_input_style(),
+                        placeholder="Masukkan passcode...",
+                        input_type="password",
                     ),
                 ),
-                margin_top="22px",
+                margin_top="24px",
             ),
             rx.cond(
                 PortfolioState.admin_auth_error != "",
                 rx.text(
                     PortfolioState.admin_auth_error,
-                    color=COLORS["accent"],
-                    font_size="0.85rem",
+                    color=ACCENT,
+                    font_size="0.86rem",
                     font_weight="600",
                     margin_top="10px",
                 ),
@@ -111,8 +308,8 @@ def _admin_login_gate() -> rx.Component:
                     on_click=PortfolioState.admin_login,
                     style={
                         **MONO_LABEL,
-                        "padding": "12px 20px",
-                        "background_color": COLORS["accent"],
+                        "padding": "12px 22px",
+                        "background_color": ACCENT,
                         "color": "#F4F3EF",
                         "border": f"1px solid {COLORS['ink']}",
                         "border_radius": "0px",
@@ -124,17 +321,18 @@ def _admin_login_gate() -> rx.Component:
                     "← PUBLIC SITE",
                     href="/",
                     is_external=False,
-                    hover_color=COLORS["accent"],
+                    hover_color=ACCENT,
                     style={**MONO_LABEL, "color": COLORS["ink"]},
                 ),
                 justify="between",
                 align="center",
-                margin_top="24px",
+                margin_top="26px",
             ),
-            max_width="460px",
+            max_width="480px",
             width="100%",
-            padding="36px",
+            padding="38px",
             background_color=COLORS["bg"],
+            color=COLORS["ink"],
             border=f"1px solid {COLORS['ink']}",
         ),
         min_height="100vh",
@@ -143,10 +341,473 @@ def _admin_login_gate() -> rx.Component:
         justify_content="center",
         padding="24px",
         background_color=COLORS["surface"],
+        color=COLORS["ink"],
     )
 
 
-# --- TAB 01: PROJECTS CRUD ---
+# ==============================================================================
+# TAB 01: IDENTITY, COLOR STUDIO & EXPERIENCE SWITCHES
+# ==============================================================================
+def _color_swatch_chip(label: str, hex_code: str) -> rx.Component:
+    return rx.button(
+        rx.box(
+            width="14px",
+            height="14px",
+            background_color=hex_code,
+            border=f"1px solid {COLORS['ink']}",
+            flex_shrink="0",
+        ),
+        rx.text(
+            label, style={**MONO_LABEL, "font_size": "0.72rem", "color": COLORS["ink"]}
+        ),
+        on_click=PortfolioState.set_accent_from_hex(hex_code),
+        type="button",
+        style={
+            "display": "inline-flex",
+            "align_items": "center",
+            "gap": "8px",
+            "padding": "7px 11px",
+            "background_color": COLORS["surface"],
+            "border": f"1px solid {COLORS['ink']}",
+            "border_radius": "0px",
+            "cursor": "pointer",
+            "color": COLORS["ink"],
+        },
+    )
+
+
+def _accent_color_studio() -> rx.Component:
+    return rx.box(
+        rx.grid(
+            # Kolom Kiri: 2D Saturation/Value Box + EyeDropper + Live Preview
+            rx.box(
+                rx.text(
+                    "2D SATURATION × BRIGHTNESS MATRIX",
+                    style={**MONO_LABEL, "margin_bottom": "8px"},
+                ),
+                rx.box(
+                    # Layer 1: Hue murni
+                    rx.box(
+                        position="absolute",
+                        inset="0",
+                        background=f"hsl({PortfolioState.accent_hue}, 100%, 50%)",
+                    ),
+                    # Layer 2: Gradien putih ke transparan (Saturation)
+                    rx.box(
+                        position="absolute",
+                        inset="0",
+                        background="linear-gradient(to right, #FFFFFF, rgba(255,255,255,0))",
+                    ),
+                    # Layer 3: Gradien hitam ke transparan (Brightness/Value)
+                    rx.box(
+                        position="absolute",
+                        inset="0",
+                        background="linear-gradient(to top, #000000, rgba(0,0,0,0))",
+                    ),
+                    # Indikator Titik Aktif
+                    rx.box(
+                        position="absolute",
+                        left=f"{PortfolioState.accent_sat}%",
+                        bottom=f"{PortfolioState.accent_val}%",
+                        transform="translate(-50%, 50%)",
+                        width="16px",
+                        height="16px",
+                        border_radius="999px",
+                        border="2px solid #FFFFFF",
+                        box_shadow="0 0 0 1.5px #111111",
+                        pointer_events="none",
+                    ),
+                    position="relative",
+                    width="100%",
+                    height="190px",
+                    border=f"1px solid {COLORS['ink']}",
+                    overflow="hidden",
+                ),
+                # Native EyeDropper / OS Color Picker Box + Live Swatch
+                rx.flex(
+                    rx.box(
+                        rx.el.label(
+                            rx.flex(
+                                rx.el.input(
+                                    type="color",
+                                    value=PortfolioState.accent_hex_solid,
+                                    on_change=PortfolioState.set_accent_from_hex,
+                                    style={
+                                        "width": "34px",
+                                        "height": "34px",
+                                        "border": f"1px solid {COLORS['ink']}",
+                                        "padding": "0",
+                                        "background": "transparent",
+                                        "cursor": "pointer",
+                                    },
+                                ),
+                                rx.box(
+                                    rx.text(
+                                        "EYEDROPPER & OS PICKER",
+                                        style={
+                                            **MONO_LABEL,
+                                            "font_weight": "700",
+                                            "font_size": "0.74rem",
+                                        },
+                                    ),
+                                    rx.text(
+                                        "Klik kotak warna untuk pipet layar",
+                                        font_size="0.75rem",
+                                        color=COLORS["muted"],
+                                    ),
+                                ),
+                                align="center",
+                                gap="10px",
+                                cursor="pointer",
+                            ),
+                        ),
+                        padding="8px 12px",
+                        background_color=COLORS["surface"],
+                        border=f"1px solid {COLORS['ink']}",
+                        flex="1",
+                    ),
+                    # Preview dengan Checkerboard Alpha
+                    rx.box(
+                        rx.box(
+                            width="100%",
+                            height="100%",
+                            background_color=ACCENT,
+                        ),
+                        width="54px",
+                        height="54px",
+                        border=f"1px solid {COLORS['ink']}",
+                        background_image=(
+                            "linear-gradient(45deg, #ccc 25%, transparent 25%), "
+                            "linear-gradient(-45deg, #ccc 25%, transparent 25%), "
+                            "linear-gradient(45deg, transparent 75%, #ccc 75%), "
+                            "linear-gradient(-45deg, transparent 75%, #ccc 75%)"
+                        ),
+                        background_size="12px 12px",
+                        background_position="0 0, 0 6px, 6px -6px, -6px 0px",
+                        flex_shrink="0",
+                    ),
+                    gap="10px",
+                    align="stretch",
+                    margin_top="12px",
+                ),
+            ),
+            # Kolom Kanan: Hue, Saturation, Value, Alpha Sliders & HEX Input
+            rx.flex(
+                # Hue Slider
+                rx.box(
+                    rx.flex(
+                        rx.text("HUE SPECTRUM", style=MONO_LABEL),
+                        rx.text(f"{PortfolioState.accent_hue}°", style=MONO_LABEL),
+                        justify="between",
+                        margin_bottom="6px",
+                    ),
+                    rx.box(
+                        height="12px",
+                        width="100%",
+                        border=f"1px solid {COLORS['ink']}",
+                        margin_bottom="8px",
+                        background=(
+                            "linear-gradient(to right, "
+                            "#ff0000 0%, #ffff00 17%, #00ff00 33%, "
+                            "#00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)"
+                        ),
+                    ),
+                    rx.slider(
+                        min=0,
+                        max=360,
+                        value=[PortfolioState.accent_hue],
+                        on_change=PortfolioState.set_accent_hue,
+                        width="100%",
+                    ),
+                ),
+                # Saturation & Brightness Sliders
+                rx.grid(
+                    rx.box(
+                        rx.flex(
+                            rx.text("SATURATION", style=MONO_LABEL),
+                            rx.text(f"{PortfolioState.accent_sat}%", style=MONO_LABEL),
+                            justify="between",
+                            margin_bottom="6px",
+                        ),
+                        rx.slider(
+                            min=0,
+                            max=100,
+                            value=[PortfolioState.accent_sat],
+                            on_change=PortfolioState.set_accent_sat,
+                            width="100%",
+                        ),
+                    ),
+                    rx.box(
+                        rx.flex(
+                            rx.text("BRIGHTNESS", style=MONO_LABEL),
+                            rx.text(f"{PortfolioState.accent_val}%", style=MONO_LABEL),
+                            justify="between",
+                            margin_bottom="6px",
+                        ),
+                        rx.slider(
+                            min=0,
+                            max=100,
+                            value=[PortfolioState.accent_val],
+                            on_change=PortfolioState.set_accent_val,
+                            width="100%",
+                        ),
+                    ),
+                    columns=rx.breakpoints(initial="1", sm="2"),
+                    gap="14px",
+                ),
+                # Alpha Slider
+                rx.box(
+                    rx.flex(
+                        rx.text("ALPHA OPACITY", style=MONO_LABEL),
+                        rx.text(f"{PortfolioState.accent_alpha}%", style=MONO_LABEL),
+                        justify="between",
+                        margin_bottom="6px",
+                    ),
+                    rx.box(
+                        rx.box(
+                            width="100%",
+                            height="100%",
+                            background=f"linear-gradient(to right, transparent, {PortfolioState.accent_hex_solid})",
+                        ),
+                        height="12px",
+                        width="100%",
+                        border=f"1px solid {COLORS['ink']}",
+                        margin_bottom="8px",
+                        background_image=(
+                            "linear-gradient(45deg, #ccc 25%, transparent 25%), "
+                            "linear-gradient(-45deg, #ccc 25%, transparent 25%), "
+                            "linear-gradient(45deg, transparent 75%, #ccc 75%), "
+                            "linear-gradient(-45deg, transparent 75%, #ccc 75%)"
+                        ),
+                        background_size="10px 10px",
+                    ),
+                    rx.slider(
+                        min=0,
+                        max=100,
+                        value=[PortfolioState.accent_alpha],
+                        on_change=PortfolioState.set_accent_alpha,
+                        width="100%",
+                    ),
+                ),
+                # Manual HEX / RGBA Input + Live UI Preview
+                rx.grid(
+                    _field_block(
+                        "HEX / HEXA VALUE",
+                        _text_input(
+                            value=PortfolioState.site_config.accent_color,
+                            on_change=PortfolioState.set_accent_from_hex,
+                            placeholder="#D94E28",
+                        ),
+                    ),
+                    rx.box(
+                        rx.text(
+                            "LIVE UI CONTRAST PREVIEW",
+                            style={**MONO_LABEL, "margin_bottom": "7px"},
+                        ),
+                        rx.flex(
+                            rx.box(
+                                "PRIMARY CTA",
+                                style={
+                                    **MONO_LABEL,
+                                    "padding": "10px 14px",
+                                    "background_color": ACCENT,
+                                    "color": "#F4F3EF",
+                                    "border": f"1px solid {COLORS['ink']}",
+                                    "font_weight": "700",
+                                },
+                            ),
+                            rx.text(
+                                "● SIGNAL ACTIVE",
+                                style={
+                                    **MONO_LABEL,
+                                    "color": ACCENT,
+                                    "font_weight": "700",
+                                },
+                            ),
+                            align="center",
+                            gap="12px",
+                            wrap="wrap",
+                        ),
+                    ),
+                    columns=rx.breakpoints(initial="1", sm="2"),
+                    gap="14px",
+                    align_items="end",
+                ),
+                direction="column",
+                gap="16px",
+            ),
+            columns=rx.breakpoints(initial="1", lg="2"),
+            gap="24px",
+        ),
+        # Preset Swatches Bar
+        rx.box(
+            rx.text(
+                "EDITORIAL ACCENT PRESETS",
+                style={**MONO_LABEL, "margin_bottom": "8px"},
+            ),
+            rx.flex(
+                _color_swatch_chip("INTERNATIONAL ORANGE", "#D94E28"),
+                _color_swatch_chip("VERMILION INK", "#E63946"),
+                _color_swatch_chip("COBALT TELEMETRY", "#2563EB"),
+                _color_swatch_chip("EMERALD AUDIT", "#059669"),
+                _color_swatch_chip("AMBER SIGNAL", "#D97706"),
+                _color_swatch_chip("CRIMSON ARCHIVE", "#991B1B"),
+                wrap="wrap",
+                gap="8px",
+            ),
+            margin_top="18px",
+            padding_top="16px",
+            border_top=f"1px solid {COLORS['border']}",
+        ),
+    )
+
+
+def _toggle_row(
+    title: str,
+    description: str,
+    checked,
+    on_change,
+) -> rx.Component:
+    return rx.flex(
+        rx.box(
+            rx.text(title, font_weight="700", font_size="0.95rem", color=COLORS["ink"]),
+            rx.text(
+                description,
+                font_size="0.84rem",
+                color=COLORS["muted"],
+                margin_top="3px",
+                line_height="1.5",
+            ),
+        ),
+        rx.switch(
+            size="3",
+            checked=checked,
+            on_change=on_change,
+        ),
+        justify="between",
+        align="center",
+        gap="16px",
+        padding="16px 18px",
+        color=COLORS["ink"],
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+def _tab_identity_theme() -> rx.Component:
+    cfg = PortfolioState.site_config
+    return rx.box(
+        rx.flex(
+            rx.box(
+                rx.text("BRAND SYSTEM & VISUAL TOKENS", style=MONO_LABEL),
+                rx.heading(
+                    "Identitas Situs, Warna Aksen & Efek", size="6", margin_top="4px"
+                ),
+            ),
+            interactive_button(
+                "SIMPAN IDENTITAS & TEMA",
+                on_click=PortfolioState.save_site_config,
+                style={
+                    **MONO_LABEL,
+                    "padding": "12px 20px",
+                    "background_color": ACCENT,
+                    "color": "#F4F3EF",
+                    "border": f"1px solid {COLORS['ink']}",
+                    "border_radius": "0px",
+                    "cursor": "pointer",
+                    "font_weight": "700",
+                },
+            ),
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="14px",
+            margin_bottom="22px",
+        ),
+        _section_card(
+            "01 | BRAND & HEADER TELEMETRY",
+            "Identitas Utama & Tombol CTA Navbar",
+            rx.grid(
+                _field_block(
+                    "BRAND MONOGRAM",
+                    _text_input(
+                        value=cfg.brand_name,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "brand_name", v
+                        ),
+                    ),
+                    hint="Tampil di pojok kiri atas navbar",
+                ),
+                _field_block(
+                    "LOCATION TELEMETRY CODE",
+                    _text_input(
+                        value=cfg.location_code,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "location_code", v
+                        ),
+                    ),
+                    hint="Kode kota di samping jam live",
+                ),
+                _field_block(
+                    "NAVBAR CTA LABEL",
+                    _text_input(
+                        value=cfg.nav_cta_label,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "nav_cta_label", v
+                        ),
+                    ),
+                    hint="Teks tombol kanan atas",
+                ),
+                _field_block(
+                    "NAVBAR CTA ROUTE / URL",
+                    _text_input(
+                        value=cfg.nav_cta_href,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "nav_cta_href", v
+                        ),
+                    ),
+                    hint="Tujuan klik tombol CTA (mis. /cv)",
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
+            ),
+        ),
+        _section_card(
+            "02 | ACCENT COLOR STUDIO",
+            "Kustomisasi Warna Aksen Utama",
+            _accent_color_studio(),
+            subtitle="Gunakan Color Matrix, Hue/Alpha Slider, EyeDropper, atau preset editorial untuk mengatur warna aksen seluruh situs.",
+            margin_top="20px",
+        ),
+        _section_card(
+            "03 | INTERACTION & MOTION EXPERIENCE",
+            "Kontrol Animasi Layar & Kursor",
+            rx.grid(
+                _toggle_row(
+                    "Editorial Preloader Screen",
+                    "Menampilkan layar pembuka progres saat pertama kali membuka situs.",
+                    cfg.enable_preloader,
+                    lambda v: PortfolioState.update_site_field("enable_preloader", v),
+                ),
+                _toggle_row(
+                    "Interactive Cursor Trail",
+                    "Menampilkan jejak kursor halus pada perangkat desktop.",
+                    cfg.enable_cursor_trail,
+                    lambda v: PortfolioState.update_site_field(
+                        "enable_cursor_trail", v
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="16px",
+            ),
+            margin_top="20px",
+        ),
+    )
+
+
+# ==============================================================================
+# TAB 02: PROJECTS & CASE STUDIES CRUD
+# ==============================================================================
 def _project_editor_panel() -> rx.Component:
     return rx.cond(
         PortfolioState.editing_project_id != "",
@@ -156,22 +817,22 @@ def _project_editor_panel() -> rx.Component:
                     rx.cond(
                         PortfolioState.editing_project_id == "__NEW__",
                         "CREATE NEW PROJECT DOSSIER",
-                        f"EDITING | {PortfolioState.editing_project_id}",
+                        f"EDITING DOSSIER | {PortfolioState.editing_project_id}",
                     ),
                     style={
                         **MONO_LABEL,
-                        "color": COLORS["accent"],
+                        "color": ACCENT,
                         "font_weight": "700",
                     },
                 ),
                 interactive_button(
-                    "BATAL",
+                    "TUTUP EDITOR",
                     on_click=PortfolioState.cancel_edit_project,
                     style={
                         **MONO_LABEL,
-                        "padding": "6px 12px",
+                        "padding": "7px 14px",
                         "border": f"1px solid {COLORS['ink']}",
-                        "background_color": "transparent",
+                        "background_color": COLORS["bg"],
                         "color": COLORS["ink"],
                         "cursor": "pointer",
                         "border_radius": "0px",
@@ -184,26 +845,26 @@ def _project_editor_panel() -> rx.Component:
             ),
             rx.grid(
                 _field_block(
-                    "INDEX (01, 02...)",
-                    rx.input(
+                    "INDEX URUTAN",
+                    _text_input(
                         value=PortfolioState.proj_form_index,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "index", v
                         ),
-                        style=_input_style(),
+                        placeholder="01",
                     ),
                 ),
                 _field_block(
                     "UNIQUE SLUG / ID",
-                    rx.input(
+                    _text_input(
                         value=PortfolioState.proj_form_id,
                         on_change=lambda v: PortfolioState.set_proj_form_field("id", v),
-                        style=_input_style(),
+                        placeholder="proj-nama-unik",
                     ),
                 ),
                 _field_block(
-                    "CATEGORY",
-                    rx.select(
+                    "KATEGORI PROJEK",
+                    _select_input(
                         ["Data & Systems", "Web App"],
                         value=PortfolioState.proj_form_category,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
@@ -212,147 +873,166 @@ def _project_editor_panel() -> rx.Component:
                     ),
                 ),
                 _field_block(
-                    "YEAR",
-                    rx.input(
+                    "TAHUN RILIS",
+                    _text_input(
                         value=PortfolioState.proj_form_year,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "year", v
                         ),
-                        style=_input_style(),
+                        placeholder="2026",
                     ),
                 ),
                 columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-                gap="14px",
+                gap="16px",
                 margin_top="18px",
             ),
             rx.grid(
                 _field_block(
-                    "PROJECT TITLE",
-                    rx.input(
+                    "JUDUL PROJEK",
+                    _text_input(
                         value=PortfolioState.proj_form_title,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "title", v
                         ),
-                        style=_input_style(),
                     ),
                 ),
                 _field_block(
                     "METRIC BADGE",
-                    rx.input(
+                    _text_input(
                         value=PortfolioState.proj_form_metric,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "metric", v
                         ),
-                        style=_input_style(),
+                        placeholder="13,000+ Operational Rows | 38 Provinces",
                     ),
                 ),
                 columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-                margin_top="14px",
+                gap="16px",
+                margin_top="16px",
             ),
             rx.grid(
                 _field_block(
-                    "INTERACTIVE | DEMO URL (OPSIONAL)",
-                    rx.input(
-                        placeholder="/projects/mbg-telemetry atau https://...",
+                    "DEMO / INTERACTIVE URL (OPSIONAL)",
+                    _text_input(
                         value=PortfolioState.proj_form_demo_url,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "demo_url", v
                         ),
-                        style=_input_style(),
+                        placeholder="/projects/mbg-telemetry atau https://...",
+                    ),
+                ),
+                _field_block(
+                    "LABEL TOMBOL DEMO",
+                    _text_input(
+                        value=PortfolioState.proj_form_demo_label,
+                        on_change=lambda v: PortfolioState.set_proj_form_field(
+                            "demo_label", v
+                        ),
+                        placeholder="Interactive Dashboard / Live Simulator",
                     ),
                 ),
                 _field_block(
                     "GITHUB REPOSITORY URL",
-                    rx.input(
+                    _text_input(
                         value=PortfolioState.proj_form_repo_url,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "repo_url", v
                         ),
-                        style=_input_style(),
+                        placeholder="https://github.com/MadzAmm/...",
                     ),
                 ),
-                _field_block(
-                    "MASONRY COL SPAN (1-3)",
-                    rx.select(
-                        ["1", "2", "3"],
-                        value=PortfolioState.proj_form_col_span,
-                        on_change=lambda v: PortfolioState.set_proj_form_field(
-                            "col_span", v
-                        ),
-                    ),
-                ),
-                _field_block(
-                    "MASONRY ROW SPAN (1-3)",
-                    rx.select(
-                        ["1", "2", "3"],
-                        value=PortfolioState.proj_form_row_span,
-                        on_change=lambda v: PortfolioState.set_proj_form_field(
-                            "row_span", v
-                        ),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-                gap="14px",
-                margin_top="14px",
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="16px",
+                margin_top="16px",
             ),
-            rx.box(
+            # Masonry Layout Controls + Tech Stack
+            rx.grid(
+                rx.box(
+                    rx.text(
+                        "UKURAN KARTU MASONRY (COL × ROW SPAN)",
+                        style={
+                            **MONO_LABEL,
+                            "font_weight": "700",
+                            "margin_bottom": "7px",
+                        },
+                    ),
+                    rx.grid(
+                        _select_input(
+                            ["1", "2", "3"],
+                            value=PortfolioState.proj_form_col_span,
+                            on_change=lambda v: PortfolioState.set_proj_form_field(
+                                "col_span", v
+                            ),
+                        ),
+                        _select_input(
+                            ["1", "2", "3"],
+                            value=PortfolioState.proj_form_row_span,
+                            on_change=lambda v: PortfolioState.set_proj_form_field(
+                                "row_span", v
+                            ),
+                        ),
+                        columns="2",
+                        gap="10px",
+                    ),
+                ),
                 _field_block(
                     "TECH STACK (PISAHKAN DENGAN KOMA)",
-                    rx.input(
+                    _text_input(
                         value=PortfolioState.proj_form_stack_csv,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "stack_csv", v
                         ),
-                        style=_input_style(),
+                        placeholder="Python, Pandas, SciPy, Reflex",
                     ),
                 ),
-                margin_top="14px",
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="16px",
+                margin_top="16px",
             ),
             rx.grid(
                 _field_block(
                     "RINGKASAN EKSEKUTIF",
-                    rx.text_area(
+                    _text_area(
                         value=PortfolioState.proj_form_summary,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "summary", v
                         ),
-                        style=_textarea_style("78px"),
+                        min_h="104px",
                     ),
                 ),
                 _field_block(
                     "01 | MASALAH (CASE STUDY)",
-                    rx.text_area(
+                    _text_area(
                         value=PortfolioState.proj_form_problem,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "problem", v
                         ),
-                        style=_textarea_style("78px"),
+                        min_h="104px",
                     ),
                 ),
                 _field_block(
                     "02 | ARSITEKTUR (CASE STUDY)",
-                    rx.text_area(
+                    _text_area(
                         value=PortfolioState.proj_form_architecture,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "architecture", v
                         ),
-                        style=_textarea_style("78px"),
+                        min_h="104px",
                     ),
                 ),
                 _field_block(
                     "03 | HASIL TERUKUR",
-                    rx.text_area(
+                    _text_area(
                         value=PortfolioState.proj_form_impact,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "impact", v
                         ),
-                        style=_textarea_style("78px"),
+                        min_h="104px",
                     ),
                 ),
                 columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-                margin_top="14px",
+                gap="16px",
+                margin_top="16px",
             ),
             rx.flex(
                 interactive_button(
@@ -361,7 +1041,7 @@ def _project_editor_panel() -> rx.Component:
                     style={
                         **MONO_LABEL,
                         "padding": "12px 22px",
-                        "background_color": COLORS["accent"],
+                        "background_color": ACCENT,
                         "color": "#F4F3EF",
                         "border": f"1px solid {COLORS['ink']}",
                         "border_radius": "0px",
@@ -369,12 +1049,13 @@ def _project_editor_panel() -> rx.Component:
                         "font_weight": "700",
                     },
                 ),
-                margin_top="20px",
+                margin_top="22px",
             ),
-            padding="24px",
-            background_color=COLORS["surface"],
+            padding="26px",
+            background_color=COLORS["bg"],
             border=f"1px solid {COLORS['ink']}",
-            margin_bottom="24px",
+            box_shadow=f"4px 4px 0px {ACCENT}",
+            margin_bottom="26px",
         ),
     )
 
@@ -385,22 +1066,29 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
             rx.flex(
                 rx.text(
                     f"{proj.index} | {proj.category} · {proj.year}",
-                    style={**MONO_LABEL, "color": COLORS["accent"]},
+                    style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                ),
+                rx.text(
+                    f"GRID {proj.col_span}×{proj.row_span}",
+                    style=MONO_LABEL,
                 ),
                 rx.cond(
                     proj.demo_url != "",
-                    rx.text(f"DEMO: {proj.demo_url}", style=MONO_LABEL),
+                    rx.text(f"DEMO: {proj.demo_label}", style=MONO_LABEL),
                 ),
                 gap="14px",
                 wrap="wrap",
             ),
-            rx.heading(proj.title, size="4", margin_top="4px"),
+            rx.heading(proj.title, size="4", margin_top="6px"),
             rx.text(
                 proj.summary,
-                font_size="0.86rem",
+                font_size="0.88rem",
                 color=COLORS["muted"],
                 margin_top="4px",
+                line_height="1.55",
             ),
+            flex="1",
+            min_width="240px",
         ),
         rx.flex(
             interactive_button(
@@ -408,7 +1096,7 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 on_click=PortfolioState.move_project(idx, -1),
                 style={
                     **MONO_LABEL,
-                    "padding": "6px 10px",
+                    "padding": "7px 11px",
                     "border": f"1px solid {COLORS['ink']}",
                     "background_color": COLORS["bg"],
                     "color": COLORS["ink"],
@@ -421,7 +1109,7 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 on_click=PortfolioState.move_project(idx, 1),
                 style={
                     **MONO_LABEL,
-                    "padding": "6px 10px",
+                    "padding": "7px 11px",
                     "border": f"1px solid {COLORS['ink']}",
                     "background_color": COLORS["bg"],
                     "color": COLORS["ink"],
@@ -434,7 +1122,7 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 on_click=PortfolioState.select_edit_project(proj.id),
                 style={
                     **MONO_LABEL,
-                    "padding": "6px 12px",
+                    "padding": "7px 14px",
                     "border": f"1px solid {COLORS['ink']}",
                     "background_color": COLORS["ink"],
                     "color": COLORS["bg"],
@@ -447,10 +1135,10 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 on_click=PortfolioState.delete_project(proj.id),
                 style={
                     **MONO_LABEL,
-                    "padding": "6px 12px",
-                    "border": f"1px solid {COLORS['accent']}",
+                    "padding": "7px 14px",
+                    "border": f"1px solid {ACCENT}",
                     "background_color": "transparent",
-                    "color": COLORS["accent"],
+                    "color": ACCENT,
                     "cursor": "pointer",
                     "border_radius": "0px",
                 },
@@ -463,7 +1151,7 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
         align="center",
         wrap="wrap",
         gap="16px",
-        padding="18px",
+        padding="20px",
         background_color=COLORS["bg"],
         border=f"1px solid {COLORS['ink']}",
     )
@@ -481,7 +1169,7 @@ def _tab_projects() -> rx.Component:
                 on_click=PortfolioState.start_new_project,
                 style={
                     **MONO_LABEL,
-                    "padding": "10px 18px",
+                    "padding": "11px 18px",
                     "background_color": COLORS["ink"],
                     "color": COLORS["bg"],
                     "border": f"1px solid {COLORS['ink']}",
@@ -494,7 +1182,7 @@ def _tab_projects() -> rx.Component:
             align="center",
             wrap="wrap",
             gap="14px",
-            margin_bottom="20px",
+            margin_bottom="22px",
         ),
         _project_editor_panel(),
         rx.flex(
@@ -505,7 +1193,9 @@ def _tab_projects() -> rx.Component:
     )
 
 
-# --- TAB 02: MENU & NAVIGATION ---
+# ==============================================================================
+# TAB 03: MENU & NAVIGATION DRAWER
+# ==============================================================================
 def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
     return rx.box(
         rx.flex(
@@ -514,12 +1204,12 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
                     f"{item.num} | {item.href}",
                     style={
                         **MONO_LABEL,
-                        "color": COLORS["accent"],
+                        "color": ACCENT,
                         "font_weight": "700",
                     },
                 ),
                 rx.text(
-                    rx.cond(item.visible, "STATUS: VISIBLE", "STATUS: HIDDEN"),
+                    rx.cond(item.visible, "● VISIBLE IN HUD", "○ HIDDEN"),
                     style=MONO_LABEL,
                 ),
                 gap="16px",
@@ -531,7 +1221,7 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
                     on_click=PortfolioState.move_nav_item(idx, -1),
                     style={
                         **MONO_LABEL,
-                        "padding": "5px 10px",
+                        "padding": "6px 11px",
                         "border": f"1px solid {COLORS['ink']}",
                         "background_color": COLORS["bg"],
                         "color": COLORS["ink"],
@@ -544,7 +1234,7 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
                     on_click=PortfolioState.move_nav_item(idx, 1),
                     style={
                         **MONO_LABEL,
-                        "padding": "5px 10px",
+                        "padding": "6px 11px",
                         "border": f"1px solid {COLORS['ink']}",
                         "background_color": COLORS["bg"],
                         "color": COLORS["ink"],
@@ -557,10 +1247,10 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
                     on_click=PortfolioState.toggle_nav_visible(idx),
                     style={
                         **MONO_LABEL,
-                        "padding": "5px 12px",
+                        "padding": "6px 13px",
                         "border": f"1px solid {COLORS['ink']}",
                         "background_color": rx.cond(
-                            item.visible, COLORS["ink"], COLORS["accent"]
+                            item.visible, COLORS["ink"], ACCENT
                         ),
                         "color": "#F4F3EF",
                         "cursor": "pointer",
@@ -576,36 +1266,51 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
         ),
         rx.grid(
             _field_block(
+                "NOMOR INDEX",
+                _text_input(
+                    value=item.num,
+                    on_change=lambda v: PortfolioState.update_nav_field(idx, "num", v),
+                ),
+            ),
+            _field_block(
                 "MENU LABEL",
-                rx.input(
+                _text_input(
                     value=item.label,
                     on_change=lambda v: PortfolioState.update_nav_field(
                         idx, "label", v
                     ),
-                    style=_input_style(),
                 ),
             ),
             _field_block(
                 "SUB-LABEL",
-                rx.input(
+                _text_input(
                     value=item.sub,
                     on_change=lambda v: PortfolioState.update_nav_field(idx, "sub", v),
-                    style=_input_style(),
                 ),
             ),
             _field_block(
                 "ROUTE HREF",
-                rx.input(
+                _text_input(
                     value=item.href,
                     on_change=lambda v: PortfolioState.update_nav_field(idx, "href", v),
-                    style=_input_style(),
                 ),
             ),
-            columns=rx.breakpoints(initial="1", md="3"),
-            gap="12px",
+            columns=rx.breakpoints(initial="1", sm="2", lg="4"),
+            gap="14px",
+            margin_top="16px",
+        ),
+        rx.box(
+            _field_block(
+                "DESKRIPSI DRAWER NAVIGASI",
+                _text_input(
+                    value=item.desc,
+                    on_change=lambda v: PortfolioState.update_nav_field(idx, "desc", v),
+                ),
+                hint="Tampil di kartu menu layar penuh saat ikon Menu dibuka",
+            ),
             margin_top="14px",
         ),
-        padding="18px",
+        padding="22px",
         background_color=COLORS["bg"],
         border=f"1px solid {COLORS['ink']}",
     )
@@ -613,95 +1318,20 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
 
 def _tab_navigation() -> rx.Component:
     return rx.box(
-        rx.text("HUD NAVBAR & DRAWER ORCHESTRATION", style=MONO_LABEL),
-        rx.heading("Struktur Menu & Identitas Header", size="6", margin_top="4px"),
-        rx.grid(
-            _field_block(
-                "BRAND MONOGRAM",
-                rx.input(
-                    value=PortfolioState.site_config.brand_name,
-                    on_change=lambda v: PortfolioState.update_site_field(
-                        "brand_name", v
-                    ),
-                    style=_input_style(),
-                ),
-            ),
-            _field_block(
-                "LOCATION TELEMETRY CODE",
-                rx.input(
-                    value=PortfolioState.site_config.location_code,
-                    on_change=lambda v: PortfolioState.update_site_field(
-                        "location_code", v
-                    ),
-                    style=_input_style(),
-                ),
-            ),
-            _field_block(
-                "NAV CTA LABEL",
-                rx.input(
-                    value=PortfolioState.site_config.nav_cta_label,
-                    on_change=lambda v: PortfolioState.update_site_field(
-                        "nav_cta_label", v
-                    ),
-                    style=_input_style(),
-                ),
-            ),
-            _field_block(
-                "NAV CTA HREF",
-                rx.input(
-                    value=PortfolioState.site_config.nav_cta_href,
-                    on_change=lambda v: PortfolioState.update_site_field(
-                        "nav_cta_href", v
-                    ),
-                    style=_input_style(),
-                ),
-            ),
-            columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-            gap="14px",
-            margin_top="18px",
-        ),
-        rx.flex(
-            interactive_button(
-                "SIMPAN KONFIGURASI HEADER",
-                on_click=PortfolioState.save_site_config,
-                style={
-                    **MONO_LABEL,
-                    "padding": "10px 18px",
-                    "background_color": COLORS["accent"],
-                    "color": "#F4F3EF",
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_radius": "0px",
-                    "cursor": "pointer",
-                    "font_weight": "700",
-                },
-            ),
-            margin_top="16px",
-            margin_bottom="24px",
-        ),
-        rx.flex(
-            rx.foreach(PortfolioState.nav_items, _nav_item_row),
-            direction="column",
-            gap="12px",
-        ),
-    )
-
-
-# --- TAB 03: PAGE COPY & CONTACT ---
-def _tab_pages_copy() -> rx.Component:
-    cfg = PortfolioState.site_config
-    return rx.box(
         rx.flex(
             rx.box(
-                rx.text("EDITORIAL COPY & GLOBAL METADATA", style=MONO_LABEL),
-                rx.heading("Konten Home, About & Kontak", size="6", margin_top="4px"),
+                rx.text("HUD NAVBAR & FULLSCREEN DRAWER", style=MONO_LABEL),
+                rx.heading(
+                    "Struktur Menu & Deskripsi Navigasi", size="6", margin_top="4px"
+                ),
             ),
             interactive_button(
-                "SIMPAN SEMUA TEKS HALAMAN",
+                "SIMPAN KONFIGURASI MENU",
                 on_click=PortfolioState.save_site_config,
                 style={
                     **MONO_LABEL,
-                    "padding": "11px 20px",
-                    "background_color": COLORS["accent"],
+                    "padding": "12px 20px",
+                    "background_color": ACCENT,
                     "color": "#F4F3EF",
                     "border": f"1px solid {COLORS['ink']}",
                     "border_radius": "0px",
@@ -713,265 +1343,38 @@ def _tab_pages_copy() -> rx.Component:
             align="center",
             wrap="wrap",
             gap="14px",
-            margin_bottom="20px",
+            margin_bottom="22px",
         ),
-        rx.box(
-            rx.text(
-                "01 | HOME HERO & TICKER",
-                style={**MONO_LABEL, "color": COLORS["accent"]},
-            ),
-            rx.grid(
-                _field_block(
-                    "HERO KICKER",
-                    rx.input(
-                        value=cfg.hero_kicker,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_kicker", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "HERO STATUS BADGE",
-                    rx.input(
-                        value=cfg.hero_status,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_status", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "HERO DISPLAY LINE 1",
-                    rx.input(
-                        value=cfg.hero_line_1,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_line_1", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "HERO DISPLAY LINE 2",
-                    rx.input(
-                        value=cfg.hero_line_2,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_line_2", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-                margin_top="14px",
-            ),
-            rx.box(
-                _field_block(
-                    "MARQUEE TICKER TEXT",
-                    rx.input(
-                        value=cfg.marquee_text,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "marquee_text", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                margin_top="14px",
-            ),
-            padding="22px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-        ),
-        rx.box(
-            rx.text(
-                "02 | ABOUT NARRATIVE", style={**MONO_LABEL, "color": COLORS["accent"]}
-            ),
-            rx.grid(
-                _field_block(
-                    "ABOUT HEADLINE LINE 1",
-                    rx.input(
-                        value=cfg.about_headline_1,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "about_headline_1", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "ABOUT HEADLINE LINE 2",
-                    rx.input(
-                        value=cfg.about_headline_2,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "about_headline_2", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-                margin_top="14px",
-            ),
-            rx.grid(
-                _field_block(
-                    "PARAGRAF UTAMA 1",
-                    rx.text_area(
-                        value=cfg.about_p1,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "about_p1", v
-                        ),
-                        style=_textarea_style("90px"),
-                    ),
-                ),
-                _field_block(
-                    "PARAGRAF UTAMA 2",
-                    rx.text_area(
-                        value=cfg.about_p2,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "about_p2", v
-                        ),
-                        style=_textarea_style("90px"),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-                margin_top="14px",
-            ),
-            padding="22px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-            margin_top="18px",
-        ),
-        rx.box(
-            rx.text(
-                "03 | CONTACT & SOCIAL ENDPOINTS",
-                style={**MONO_LABEL, "color": COLORS["accent"]},
-            ),
-            rx.grid(
-                _field_block(
-                    "EMAIL ADDRESS",
-                    rx.input(
-                        value=cfg.email_address,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "email_address", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "AVAILABILITY BADGE",
-                    rx.input(
-                        value=cfg.availability_badge,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "availability_badge", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "GITHUB HANDLE LABEL",
-                    rx.input(
-                        value=cfg.github_handle,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "github_handle", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "GITHUB PROFILE URL",
-                    rx.input(
-                        value=cfg.github_url,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "github_url", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-                gap="14px",
-                margin_top="14px",
-            ),
-            padding="22px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-            margin_top="18px",
+        rx.flex(
+            rx.foreach(PortfolioState.nav_items, _nav_item_row),
+            direction="column",
+            gap="14px",
         ),
     )
 
 
-# --- TAB 04: ABOUT PEDIGREE & CV ---
-def _tab_cv_about() -> rx.Component:
+# ==============================================================================
+# TAB 04: HOME HERO, KINETIC STATEMENT & FOOTER CTA
+# ==============================================================================
+def _tab_home_copy() -> rx.Component:
     cfg = PortfolioState.site_config
     return rx.box(
-        rx.text("CURRICULUM VITAE & PEDIGREE MANAGER", style=MONO_LABEL),
-        rx.heading("Entri CV & Rekam Jejak Akademik", size="6", margin_top="4px"),
-        # CV Header & Stacks
-        rx.box(
-            rx.grid(
-                _field_block(
-                    "CV FULL NAME",
-                    rx.input(
-                        value=cfg.cv_full_name,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "cv_full_name", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "CV SUBTITLE",
-                    rx.input(
-                        value=cfg.cv_subtitle,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "cv_subtitle", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "DATA & ANALYTICS STACK",
-                    rx.input(
-                        value=cfg.cv_stack_data,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "cv_stack_data", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "WEB & INFRASTRUCTURE STACK",
-                    rx.input(
-                        value=cfg.cv_stack_web,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "cv_stack_web", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", md="2"),
-                gap="14px",
-            ),
+        rx.flex(
             rx.box(
-                _field_block(
-                    "EXECUTIVE SUMMARY (CV)",
-                    rx.text_area(
-                        value=cfg.cv_summary,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "cv_summary", v
-                        ),
-                        style=_textarea_style("80px"),
-                    ),
+                rx.text("LANDING PAGE & GLOBAL FOOTER", style=MONO_LABEL),
+                rx.heading(
+                    "Konten Home, Kinetic Typography & Footer",
+                    size="6",
+                    margin_top="4px",
                 ),
-                margin_top="14px",
             ),
             interactive_button(
-                "SIMPAN HEADER & STACK CV",
+                "SIMPAN KONTEN HOME & FOOTER",
                 on_click=PortfolioState.save_site_config,
                 style={
                     **MONO_LABEL,
-                    "margin_top": "14px",
-                    "padding": "10px 18px",
-                    "background_color": COLORS["accent"],
+                    "padding": "12px 20px",
+                    "background_color": ACCENT,
                     "color": "#F4F3EF",
                     "border": f"1px solid {COLORS['ink']}",
                     "border_radius": "0px",
@@ -979,278 +1382,289 @@ def _tab_cv_about() -> rx.Component:
                     "font_weight": "700",
                 },
             ),
-            padding="22px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-            margin_top="18px",
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="14px",
+            margin_bottom="22px",
         ),
-        # Quick-Add New CV Entry
-        rx.box(
-            rx.text(
-                "TAMBAH ENTRI CV BARU", style={**MONO_LABEL, "color": COLORS["accent"]}
+        _section_card(
+            "01 | HERO HEADLINE & STATUS",
+            "Tipografi Pembuka Utama",
+            rx.grid(
+                _field_block(
+                    "HERO KICKER (ROLE)",
+                    _text_input(
+                        value=cfg.hero_kicker,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_kicker", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "HERO STATUS BADGE",
+                    _text_input(
+                        value=cfg.hero_status,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_status", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
             ),
             rx.grid(
                 _field_block(
-                    "TIPE ENTRI",
-                    rx.select(
-                        ["project", "education"],
-                        value=PortfolioState.cv_entry_type,
-                        on_change=lambda v: PortfolioState.set_cv_entry_field(
-                            "entry_type", v
+                    "HERO DISPLAY BARIS 1",
+                    _text_input(
+                        value=cfg.hero_line_1,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_line_1", v
                         ),
                     ),
                 ),
                 _field_block(
-                    "PERIODE / TAHUN",
-                    rx.input(
-                        value=PortfolioState.cv_period,
-                        on_change=lambda v: PortfolioState.set_cv_entry_field(
-                            "period", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "PERAN / GELAR / JUDUL PROJEK",
-                    rx.input(
-                        value=PortfolioState.cv_role,
-                        on_change=lambda v: PortfolioState.set_cv_entry_field(
-                            "role", v
-                        ),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "INSTITUSI / TECH STACK",
-                    rx.input(
-                        value=PortfolioState.cv_org,
-                        on_change=lambda v: PortfolioState.set_cv_entry_field("org", v),
-                        style=_input_style(),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-                gap="12px",
-                margin_top="12px",
-            ),
-            rx.box(
-                _field_block(
-                    "POIN PENCAPAIAN (1 BARIS PER POIN)",
-                    rx.text_area(
-                        value=PortfolioState.cv_bullets_raw,
-                        on_change=lambda v: PortfolioState.set_cv_entry_field(
-                            "bullets_raw", v
-                        ),
-                        style=_textarea_style("72px"),
-                    ),
-                ),
-                margin_top="12px",
-            ),
-            interactive_button(
-                "+ TAMBAHKAN KE CV",
-                on_click=PortfolioState.add_cv_entry,
-                style={
-                    **MONO_LABEL,
-                    "margin_top": "12px",
-                    "padding": "10px 18px",
-                    "background_color": COLORS["ink"],
-                    "color": COLORS["bg"],
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_radius": "0px",
-                    "cursor": "pointer",
-                },
-            ),
-            padding="22px",
-            background_color=COLORS["surface"],
-            border=f"1px solid {COLORS['ink']}",
-            margin_top="18px",
-        ),
-        # Existing CV Entries List
-        rx.grid(
-            rx.box(
-                rx.text("DAFTAR PROJEK DI CV", style=MONO_LABEL),
-                rx.flex(
-                    rx.foreach(
-                        PortfolioState.cv_projects,
-                        lambda item: rx.flex(
-                            rx.box(
-                                rx.text(item.period, style=MONO_LABEL),
-                                rx.text(
-                                    item.role, font_weight="600", font_size="0.9rem"
-                                ),
-                            ),
-                            interactive_button(
-                                "HAPUS",
-                                on_click=PortfolioState.delete_cv_project(item.id),
-                                style={
-                                    **MONO_LABEL,
-                                    "padding": "4px 10px",
-                                    "border": f"1px solid {COLORS['accent']}",
-                                    "color": COLORS["accent"],
-                                    "background_color": "transparent",
-                                    "cursor": "pointer",
-                                    "border_radius": "0px",
-                                },
-                            ),
-                            justify="between",
-                            align="center",
-                            padding="12px",
-                            border=f"1px solid {COLORS['border']}",
-                            background_color=COLORS["bg"],
+                    "HERO DISPLAY BARIS 2",
+                    _text_input(
+                        value=cfg.hero_line_2,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_line_2", v
                         ),
                     ),
-                    direction="column",
-                    gap="10px",
-                    margin_top="10px",
                 ),
-            ),
-            rx.box(
-                rx.text("DAFTAR PENDIDIKAN DI CV", style=MONO_LABEL),
-                rx.flex(
-                    rx.foreach(
-                        PortfolioState.cv_education,
-                        lambda item: rx.flex(
-                            rx.box(
-                                rx.text(item.period, style=MONO_LABEL),
-                                rx.text(
-                                    item.role, font_weight="600", font_size="0.9rem"
-                                ),
-                            ),
-                            interactive_button(
-                                "HAPUS",
-                                on_click=PortfolioState.delete_cv_education(item.id),
-                                style={
-                                    **MONO_LABEL,
-                                    "padding": "4px 10px",
-                                    "border": f"1px solid {COLORS['accent']}",
-                                    "color": COLORS["accent"],
-                                    "background_color": "transparent",
-                                    "cursor": "pointer",
-                                    "border_radius": "0px",
-                                },
-                            ),
-                            justify="between",
-                            align="center",
-                            padding="12px",
-                            border=f"1px solid {COLORS['border']}",
-                            background_color=COLORS["bg"],
+                _field_block(
+                    "HERO ACCENT WORD",
+                    _text_input(
+                        value=cfg.hero_accent_word,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_accent_word", v
                         ),
                     ),
-                    direction="column",
-                    gap="10px",
-                    margin_top="10px",
-                ),
-            ),
-            columns=rx.breakpoints(initial="1", md="2"),
-            gap="18px",
-            margin_top="18px",
-        ),
-        # Pedigree Items (About Page)
-        rx.box(
-            rx.text("REKAM JEJAK HALAMAN ABOUT (PEDIGREE)", style=MONO_LABEL),
-            rx.grid(
-                _field_block(
-                    "LABEL TAHUN | KATEGORI",
-                    rx.input(
-                        placeholder="2026 | RESEARCH",
-                        value=PortfolioState.ped_year,
-                        on_change=lambda v: PortfolioState.set_ped_field("year", v),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "JUDUL MILESTONE",
-                    rx.input(
-                        value=PortfolioState.ped_title,
-                        on_change=lambda v: PortfolioState.set_ped_field("title", v),
-                        style=_input_style(),
-                    ),
-                ),
-                _field_block(
-                    "DESKRIPSI SINGKAT",
-                    rx.input(
-                        value=PortfolioState.ped_detail,
-                        on_change=lambda v: PortfolioState.set_ped_field("detail", v),
-                        style=_input_style(),
-                    ),
+                    hint="Kata pada Hero yang diwarnai aksen",
                 ),
                 columns=rx.breakpoints(initial="1", md="3"),
-                gap="12px",
-                margin_top="12px",
-            ),
-            interactive_button(
-                "+ TAMBAH MILESTONE ABOUT",
-                on_click=PortfolioState.add_pedigree_item,
-                style={
-                    **MONO_LABEL,
-                    "margin_top": "12px",
-                    "padding": "9px 16px",
-                    "background_color": COLORS["ink"],
-                    "color": COLORS["bg"],
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_radius": "0px",
-                    "cursor": "pointer",
-                },
+                gap="18px",
+                margin_top="18px",
             ),
             rx.flex(
-                rx.foreach(
-                    PortfolioState.pedigree_items,
-                    lambda ped: rx.flex(
-                        rx.box(
-                            rx.text(ped.year, style=MONO_LABEL),
-                            rx.text(ped.title, font_weight="600", font_size="0.9rem"),
+                _field_block(
+                    "HERO SUBTITLE — BARIS 1",
+                    _text_input(
+                        value=cfg.hero_desc_1,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_desc_1", v
                         ),
-                        interactive_button(
-                            "HAPUS",
-                            on_click=PortfolioState.delete_pedigree_item(ped.id),
-                            style={
-                                **MONO_LABEL,
-                                "padding": "4px 10px",
-                                "border": f"1px solid {COLORS['accent']}",
-                                "color": COLORS["accent"],
-                                "background_color": "transparent",
-                                "cursor": "pointer",
-                                "border_radius": "0px",
-                            },
+                    ),
+                ),
+                _field_block(
+                    "HERO SUBTITLE — BARIS 2",
+                    _text_input(
+                        value=cfg.hero_desc_2,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_desc_2", v
                         ),
-                        justify="between",
-                        align="center",
-                        padding="12px",
-                        border=f"1px solid {COLORS['border']}",
-                        background_color=COLORS["bg"],
+                    ),
+                ),
+                _field_block(
+                    "HERO SUBTITLE — BARIS 3",
+                    _text_input(
+                        value=cfg.hero_desc_3,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "hero_desc_3", v
+                        ),
                     ),
                 ),
                 direction="column",
-                gap="8px",
-                margin_top="14px",
+                gap="14px",
+                margin_top="18px",
             ),
-            padding="22px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-            margin_top="22px",
+        ),
+        _section_card(
+            "02 | MARQUEE & KINETIC STATEMENT",
+            "Teks Berjalan & Blok Pernyataan 3 Baris",
+            _field_block(
+                "MARQUEE TICKER TEXT",
+                _text_input(
+                    value=cfg.marquee_text,
+                    on_change=lambda v: PortfolioState.update_site_field(
+                        "marquee_text", v
+                    ),
+                ),
+            ),
+            rx.grid(
+                _field_block(
+                    "KINETIC LINE 1",
+                    _text_input(
+                        value=cfg.kinetic_line_1,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "kinetic_line_1", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "KINETIC LINE 2",
+                    _text_input(
+                        value=cfg.kinetic_line_2,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "kinetic_line_2", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "KINETIC LINE 3",
+                    _text_input(
+                        value=cfg.kinetic_line_3,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "kinetic_line_3", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="18px",
+                margin_top="18px",
+            ),
+            margin_top="20px",
+        ),
+        _section_card(
+            "03 | GLOBAL FOOTER CALL-TO-ACTION",
+            "Penutup Halaman & Tombol Ajak Kolaborasi",
+            rx.grid(
+                _field_block(
+                    "FOOTER KICKER",
+                    _text_input(
+                        value=cfg.footer_kicker,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "footer_kicker", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "FOOTER CTA BUTTON LABEL",
+                    _text_input(
+                        value=cfg.footer_cta_label,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "footer_cta_label", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "FOOTER HEADING UTAMA",
+                    _text_input(
+                        value=cfg.footer_heading,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "footer_heading", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "FOOTER ACCENT WORD",
+                    _text_input(
+                        value=cfg.footer_accent,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "footer_accent", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
+            ),
+            margin_top="20px",
         ),
     )
 
 
-# --- TAB 05: INBOX MESSAGES ---
-def _message_card(msg: ContactMessageItem) -> rx.Component:
+# ==============================================================================
+# TAB 05: ABOUT NARRATIVE, PEDIGREE & CONTACT ENDPOINTS
+# ==============================================================================
+def _pedigree_edit_card(ped: PedigreeItem, idx: int) -> rx.Component:
     return rx.box(
         rx.flex(
-            rx.flex(
-                rx.text(
-                    rx.cond(msg.read, "READ", "● NEW BRIEF"),
-                    style={
-                        **MONO_LABEL,
-                        "color": rx.cond(msg.read, COLORS["muted"], COLORS["accent"]),
-                        "font_weight": "700",
-                    },
+            rx.text(
+                f"MILESTONE #{idx + 1}",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            interactive_button(
+                "HAPUS",
+                on_click=PortfolioState.delete_pedigree_item(ped.id),
+                style={
+                    **MONO_LABEL,
+                    "padding": "5px 12px",
+                    "border": f"1px solid {ACCENT}",
+                    "color": ACCENT,
+                    "background_color": "transparent",
+                    "cursor": "pointer",
+                    "border_radius": "0px",
+                },
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="12px",
+        ),
+        rx.grid(
+            _field_block(
+                "LABEL TAHUN | KATEGORI",
+                _text_input(
+                    value=ped.year,
+                    on_change=lambda v: PortfolioState.update_pedigree_field(
+                        idx, "year", v
+                    ),
                 ),
-                rx.text(msg.timestamp, style=MONO_LABEL),
-                gap="14px",
+            ),
+            _field_block(
+                "JUDUL MILESTONE",
+                _text_input(
+                    value=ped.title,
+                    on_change=lambda v: PortfolioState.update_pedigree_field(
+                        idx, "title", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="14px",
+        ),
+        rx.box(
+            _field_block(
+                "DESKRIPSI MILESTONE",
+                _text_area(
+                    value=ped.detail,
+                    on_change=lambda v: PortfolioState.update_pedigree_field(
+                        idx, "detail", v
+                    ),
+                    min_h="76px",
+                ),
+            ),
+            margin_top="12px",
+        ),
+        padding="18px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+def _capability_edit_card(cap: CapabilityItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(
+                f"CAPABILITY #{cap.num} · {cap.title}",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
             ),
             rx.flex(
                 interactive_button(
-                    rx.cond(msg.read, "TANDAI BELUM DIBACA", "TANDAI DIBACA"),
-                    on_click=PortfolioState.toggle_message_read(msg.id),
+                    "↑",
+                    on_click=PortfolioState.move_capability_item(idx, -1),
+                    style={
+                        **MONO_LABEL,
+                        "padding": "5px 10px",
+                        "border": f"1px solid {COLORS['ink']}",
+                        "background_color": COLORS["bg"],
+                        "color": COLORS["ink"],
+                        "cursor": "pointer",
+                        "border_radius": "0px",
+                    },
+                ),
+                interactive_button(
+                    "↓",
+                    on_click=PortfolioState.move_capability_item(idx, 1),
                     style={
                         **MONO_LABEL,
                         "padding": "5px 10px",
@@ -1263,13 +1677,710 @@ def _message_card(msg: ContactMessageItem) -> rx.Component:
                 ),
                 interactive_button(
                     "HAPUS",
+                    on_click=PortfolioState.delete_capability_item(cap.id),
+                    style={
+                        **MONO_LABEL,
+                        "padding": "5px 12px",
+                        "border": f"1px solid {ACCENT}",
+                        "color": ACCENT,
+                        "background_color": "transparent",
+                        "cursor": "pointer",
+                        "border_radius": "0px",
+                    },
+                ),
+                gap="8px",
+                align="center",
+            ),
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="10px",
+            margin_bottom="14px",
+        ),
+        rx.grid(
+            _field_block(
+                "NOMOR (01, 02...)",
+                _text_input(
+                    value=cap.num,
+                    on_change=lambda v: PortfolioState.update_capability_field(
+                        idx, "num", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DOMAIN TAG",
+                _text_input(
+                    value=cap.tag,
+                    on_change=lambda v: PortfolioState.update_capability_field(
+                        idx, "tag", v
+                    ),
+                    placeholder="DATA & ANALYTICS",
+                ),
+            ),
+            _field_block(
+                "JUDUL UTAMA",
+                _text_input(
+                    value=cap.title,
+                    on_change=lambda v: PortfolioState.update_capability_field(
+                        idx, "title", v
+                    ),
+                    placeholder="Statistical Modeling",
+                ),
+            ),
+            _field_block(
+                "SUB-JUDUL SERIF ITALIC",
+                _text_input(
+                    value=cap.italic_sub,
+                    on_change=lambda v: PortfolioState.update_capability_field(
+                        idx, "italic_sub", v
+                    ),
+                    placeholder="Inference & Telemetry",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", sm="2", lg="4"),
+            gap="14px",
+        ),
+        rx.box(
+            _field_block(
+                "DAFTAR KEAHLIAN / BULLETS (1 BARIS PER ITEM)",
+                _text_area(
+                    value=cap.bullets.join("\n"),
+                    on_change=lambda v: PortfolioState.update_capability_bullets(
+                        idx, v
+                    ),
+                    min_h="104px",
+                ),
+            ),
+            margin_top="14px",
+        ),
+        padding="20px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+def _tab_about_contact() -> rx.Component:
+    cfg = PortfolioState.site_config
+    return rx.box(
+        rx.flex(
+            rx.box(
+                rx.text("PROFILE STORYTELLING & DIRECT CHANNELS", style=MONO_LABEL),
+                rx.heading(
+                    "Halaman About, Pedigree & Kontak", size="6", margin_top="4px"
+                ),
+            ),
+            interactive_button(
+                "SIMPAN ABOUT & KONTAK",
+                on_click=PortfolioState.save_site_config,
+                style={
+                    **MONO_LABEL,
+                    "padding": "12px 20px",
+                    "background_color": ACCENT,
+                    "color": "#F4F3EF",
+                    "border": f"1px solid {COLORS['ink']}",
+                    "border_radius": "0px",
+                    "cursor": "pointer",
+                    "font_weight": "700",
+                },
+            ),
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="14px",
+            margin_bottom="22px",
+        ),
+        _section_card(
+            "01 | ABOUT NARRATIVE",
+            "Headline & Paragraf Profil",
+            rx.grid(
+                _field_block(
+                    "ABOUT HEADLINE BARIS 1",
+                    _text_input(
+                        value=cfg.about_headline_1,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "about_headline_1", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "ABOUT HEADLINE BARIS 2",
+                    _text_input(
+                        value=cfg.about_headline_2,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "about_headline_2", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "ABOUT ACCENT WORD",
+                    _text_input(
+                        value=cfg.about_accent_word,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "about_accent_word", v
+                        ),
+                    ),
+                    hint="Kata pada headline About yang diberi warna aksen",
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="18px",
+            ),
+            rx.grid(
+                _field_block(
+                    "PARAGRAF PROFIL 1",
+                    _text_area(
+                        value=cfg.about_p1,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "about_p1", v
+                        ),
+                        min_h="120px",
+                    ),
+                ),
+                _field_block(
+                    "PARAGRAF PROFIL 2",
+                    _text_area(
+                        value=cfg.about_p2,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "about_p2", v
+                        ),
+                        min_h="120px",
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
+                margin_top="18px",
+            ),
+        ),
+        _section_card(
+            "02 | ABOUT PEDIGREE TIMELINE",
+            "Rekam Jejak & Milestone Halaman About",
+            rx.box(
+                rx.text(
+                    "TAMBAH MILESTONE BARU",
+                    style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                ),
+                rx.grid(
+                    _field_block(
+                        "LABEL TAHUN | KATEGORI",
+                        _text_input(
+                            value=PortfolioState.ped_year,
+                            on_change=lambda v: PortfolioState.set_ped_field("year", v),
+                            placeholder="2026 | RESEARCH",
+                        ),
+                    ),
+                    _field_block(
+                        "JUDUL MILESTONE",
+                        _text_input(
+                            value=PortfolioState.ped_title,
+                            on_change=lambda v: PortfolioState.set_ped_field(
+                                "title", v
+                            ),
+                        ),
+                    ),
+                    columns=rx.breakpoints(initial="1", md="2"),
+                    gap="14px",
+                    margin_top="12px",
+                ),
+                rx.box(
+                    _field_block(
+                        "DESKRIPSI SINGKAT",
+                        _text_area(
+                            value=PortfolioState.ped_detail,
+                            on_change=lambda v: PortfolioState.set_ped_field(
+                                "detail", v
+                            ),
+                            min_h="76px",
+                        ),
+                    ),
+                    margin_top="12px",
+                ),
+                interactive_button(
+                    "+ TAMBAH MILESTONE",
+                    on_click=PortfolioState.add_pedigree_item,
+                    style={
+                        **MONO_LABEL,
+                        "margin_top": "14px",
+                        "padding": "10px 18px",
+                        "background_color": COLORS["ink"],
+                        "color": COLORS["bg"],
+                        "border": f"1px solid {COLORS['ink']}",
+                        "border_radius": "0px",
+                        "cursor": "pointer",
+                    },
+                ),
+                padding="20px",
+                background_color=COLORS["surface"],
+                border=f"1px solid {COLORS['ink']}",
+            ),
+            rx.flex(
+                rx.foreach(PortfolioState.pedigree_items, _pedigree_edit_card),
+                direction="column",
+                gap="14px",
+                margin_top="18px",
+            ),
+            margin_top="20px",
+        ),
+        _section_card(
+            "03 | TECHNICAL CAPABILITIES (ABOUT CARDS)",
+            "Kartu Kapabilitas Teknis Halaman About",
+            rx.flex(
+                rx.text(
+                    "Kelola 3 kartu kapabilitas utama yang tampil di bagian bawah halaman /about.",
+                    font_size="0.88rem",
+                    color=COLORS["muted"],
+                ),
+                interactive_button(
+                    "+ TAMBAH KARTU CAPABILITY",
+                    on_click=PortfolioState.add_capability_item,
+                    style={
+                        **MONO_LABEL,
+                        "padding": "10px 18px",
+                        "background_color": COLORS["ink"],
+                        "color": COLORS["bg"],
+                        "border": f"1px solid {COLORS['ink']}",
+                        "border_radius": "0px",
+                        "cursor": "pointer",
+                        "font_weight": "700",
+                    },
+                ),
+                justify="between",
+                align="center",
+                wrap="wrap",
+                gap="12px",
+                margin_bottom="18px",
+            ),
+            rx.flex(
+                rx.foreach(PortfolioState.capabilities, _capability_edit_card),
+                direction="column",
+                gap="16px",
+            ),
+            margin_top="20px",
+        ),
+        _section_card(
+            "04 | CONTACT PAGE & SOCIAL ENDPOINTS",
+            "Teks Halaman Kontak, Email & Tautan GitHub",
+            rx.grid(
+                _field_block(
+                    "CONTACT HEADLINE",
+                    _text_input(
+                        value=cfg.contact_headline,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "contact_headline", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "AVAILABILITY BADGE",
+                    _text_input(
+                        value=cfg.availability_badge,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "availability_badge", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "CONTACT ACCENT WORD",
+                    _text_input(
+                        value=cfg.contact_accent_word,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "contact_accent_word", v
+                        ),
+                    ),
+                    hint="Kata pada headline Contact yang diberi warna aksen",
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="18px",
+            ),
+            rx.box(
+                _field_block(
+                    "CONTACT INTRO PARAGRAPH",
+                    _text_area(
+                        value=cfg.contact_intro,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "contact_intro", v
+                        ),
+                        min_h="88px",
+                    ),
+                ),
+                margin_top="16px",
+            ),
+            rx.grid(
+                _field_block(
+                    "EMAIL ADDRESS",
+                    _text_input(
+                        value=cfg.email_address,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "email_address", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "GITHUB HANDLE LABEL",
+                    _text_input(
+                        value=cfg.github_handle,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "github_handle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "GITHUB PROFILE URL",
+                    _text_input(
+                        value=cfg.github_url,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "github_url", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="18px",
+                margin_top="16px",
+            ),
+            margin_top="20px",
+        ),
+    )
+
+
+# ==============================================================================
+# TAB 06: CURRICULUM VITAE & CREDENTIALS
+# ==============================================================================
+def _cv_entry_edit_card(item: CvEntryItem, idx: int, entry_group: str) -> rx.Component:
+    delete_handler = (
+        PortfolioState.delete_cv_project(item.id)
+        if entry_group == "project"
+        else PortfolioState.delete_cv_education(item.id)
+    )
+    return rx.box(
+        rx.flex(
+            rx.text(
+                f"{item.period} · {item.role}",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            interactive_button(
+                "HAPUS",
+                on_click=delete_handler,
+                style={
+                    **MONO_LABEL,
+                    "padding": "5px 11px",
+                    "border": f"1px solid {ACCENT}",
+                    "color": ACCENT,
+                    "background_color": "transparent",
+                    "cursor": "pointer",
+                    "border_radius": "0px",
+                },
+            ),
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="10px",
+            margin_bottom="12px",
+        ),
+        rx.grid(
+            _field_block(
+                "PERIODE",
+                _text_input(
+                    value=item.period,
+                    on_change=lambda v: PortfolioState.update_cv_item_field(
+                        entry_group, idx, "period", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "PERAN / GELAR",
+                _text_input(
+                    value=item.role,
+                    on_change=lambda v: PortfolioState.update_cv_item_field(
+                        entry_group, idx, "role", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="12px",
+        ),
+        rx.box(
+            _field_block(
+                "INSTITUSI / TECH STACK",
+                _text_input(
+                    value=item.organization,
+                    on_change=lambda v: PortfolioState.update_cv_item_field(
+                        entry_group, idx, "organization", v
+                    ),
+                ),
+            ),
+            margin_top="12px",
+        ),
+        rx.box(
+            _field_block(
+                "POIN PENCAPAIAN (1 BARIS PER POIN)",
+                _text_area(
+                    value=item.bullets.join("\n"),
+                    on_change=lambda v: PortfolioState.update_cv_item_bullets(
+                        entry_group, idx, v
+                    ),
+                    min_h="92px",
+                ),
+            ),
+            margin_top="12px",
+        ),
+        padding="18px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+def _tab_cv() -> rx.Component:
+    cfg = PortfolioState.site_config
+    return rx.box(
+        rx.flex(
+            rx.box(
+                rx.text("CURRICULUM VITAE DOCUMENT MANAGER", style=MONO_LABEL),
+                rx.heading(
+                    "Identitas CV, Ringkasan & Riwayat", size="6", margin_top="4px"
+                ),
+            ),
+            interactive_button(
+                "SIMPAN DOKUMEN CV",
+                on_click=PortfolioState.save_site_config,
+                style={
+                    **MONO_LABEL,
+                    "padding": "12px 20px",
+                    "background_color": ACCENT,
+                    "color": "#F4F3EF",
+                    "border": f"1px solid {COLORS['ink']}",
+                    "border_radius": "0px",
+                    "cursor": "pointer",
+                    "font_weight": "700",
+                },
+            ),
+            justify="between",
+            align="center",
+            wrap="wrap",
+            gap="14px",
+            margin_bottom="22px",
+        ),
+        _section_card(
+            "01 | CV HEADER & TECHNICAL STACKS",
+            "Informasi Pribadi & Keahlian Utama",
+            rx.grid(
+                _field_block(
+                    "CV EDITION LABEL",
+                    _text_input(
+                        value=cfg.cv_edition,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_edition", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "CV FULL NAME",
+                    _text_input(
+                        value=cfg.cv_full_name,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_full_name", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "CV SUBTITLE / TAGLINE",
+                    _text_input(
+                        value=cfg.cv_subtitle,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_subtitle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "CV LOCATION",
+                    _text_input(
+                        value=cfg.cv_location,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_location", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
+            ),
+            rx.box(
+                _field_block(
+                    "EXECUTIVE SUMMARY (CV)",
+                    _text_area(
+                        value=cfg.cv_summary,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_summary", v
+                        ),
+                        min_h="112px",
+                    ),
+                ),
+                margin_top="18px",
+            ),
+            rx.grid(
+                _field_block(
+                    "DATA & ANALYTICS STACK",
+                    _text_area(
+                        value=cfg.cv_stack_data,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_stack_data", v
+                        ),
+                        min_h="84px",
+                    ),
+                ),
+                _field_block(
+                    "WEB & INFRASTRUCTURE STACK",
+                    _text_area(
+                        value=cfg.cv_stack_web,
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "cv_stack_web", v
+                        ),
+                        min_h="84px",
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="18px",
+                margin_top="18px",
+            ),
+        ),
+        _section_card(
+            "02 | TAMBAH ENTRI CV BARU",
+            "Tambahkan Pengalaman Projek atau Pendidikan",
+            rx.grid(
+                _field_block(
+                    "TIPE ENTRI",
+                    _select_input(
+                        ["project", "education"],
+                        value=PortfolioState.cv_entry_type,
+                        on_change=lambda v: PortfolioState.set_cv_entry_field(
+                            "entry_type", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "PERIODE / TAHUN",
+                    _text_input(
+                        value=PortfolioState.cv_period,
+                        on_change=lambda v: PortfolioState.set_cv_entry_field(
+                            "period", v
+                        ),
+                        placeholder="2026 atau GRADUATED",
+                    ),
+                ),
+                _field_block(
+                    "PERAN / GELAR / JUDUL PROJEK",
+                    _text_input(
+                        value=PortfolioState.cv_role,
+                        on_change=lambda v: PortfolioState.set_cv_entry_field(
+                            "role", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "INSTITUSI / TECH STACK",
+                    _text_input(
+                        value=PortfolioState.cv_org,
+                        on_change=lambda v: PortfolioState.set_cv_entry_field("org", v),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
+                gap="16px",
+            ),
+            rx.box(
+                _field_block(
+                    "POIN PENCAPAIAN (1 BARIS PER POIN)",
+                    _text_area(
+                        value=PortfolioState.cv_bullets_raw,
+                        on_change=lambda v: PortfolioState.set_cv_entry_field(
+                            "bullets_raw", v
+                        ),
+                        min_h="96px",
+                    ),
+                ),
+                margin_top="16px",
+            ),
+            interactive_button(
+                "+ TAMBAHKAN KE CV",
+                on_click=PortfolioState.add_cv_entry,
+                style={
+                    **MONO_LABEL,
+                    "margin_top": "16px",
+                    "padding": "11px 18px",
+                    "background_color": COLORS["ink"],
+                    "color": COLORS["bg"],
+                    "border": f"1px solid {COLORS['ink']}",
+                    "border_radius": "0px",
+                    "cursor": "pointer",
+                },
+            ),
+            margin_top="20px",
+        ),
+        _section_card(
+            "03 | EDIT ENTRI PROJEK CV",
+            "Daftar Projek di Dokumen CV",
+            rx.flex(
+                rx.foreach(
+                    PortfolioState.cv_projects,
+                    lambda item, idx: _cv_entry_edit_card(item, idx, "project"),
+                ),
+                direction="column",
+                gap="14px",
+            ),
+            margin_top="20px",
+        ),
+        _section_card(
+            "04 | EDIT ENTRI PENDIDIKAN & SERTIFIKASI CV",
+            "Daftar Riwayat Akademik & Kredensial",
+            rx.flex(
+                rx.foreach(
+                    PortfolioState.cv_education,
+                    lambda item, idx: _cv_entry_edit_card(item, idx, "education"),
+                ),
+                direction="column",
+                gap="14px",
+            ),
+            margin_top="20px",
+        ),
+    )
+
+
+# ==============================================================================
+# TAB 07: INBOX & SYSTEM SECURITY
+# ==============================================================================
+def _message_card(msg: ContactMessageItem) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.flex(
+                rx.text(
+                    rx.cond(msg.read, "READ", "● NEW BRIEF"),
+                    style={
+                        **MONO_LABEL,
+                        "color": rx.cond(msg.read, COLORS["muted"], ACCENT),
+                        "font_weight": "700",
+                    },
+                ),
+                rx.text(msg.timestamp, style=MONO_LABEL),
+                gap="14px",
+            ),
+            rx.flex(
+                interactive_button(
+                    rx.cond(msg.read, "TANDAI BELUM DIBACA", "TANDAI DIBACA"),
+                    on_click=PortfolioState.toggle_message_read(msg.id),
+                    style={
+                        **MONO_LABEL,
+                        "padding": "6px 11px",
+                        "border": f"1px solid {COLORS['ink']}",
+                        "background_color": COLORS["bg"],
+                        "color": COLORS["ink"],
+                        "cursor": "pointer",
+                        "border_radius": "0px",
+                    },
+                ),
+                interactive_button(
+                    "HAPUS",
                     on_click=PortfolioState.delete_message(msg.id),
                     style={
                         **MONO_LABEL,
-                        "padding": "5px 10px",
-                        "border": f"1px solid {COLORS['accent']}",
+                        "padding": "6px 11px",
+                        "border": f"1px solid {ACCENT}",
                         "background_color": "transparent",
-                        "color": COLORS["accent"],
+                        "color": ACCENT,
                         "cursor": "pointer",
                         "border_radius": "0px",
                     },
@@ -1291,15 +2402,15 @@ def _message_card(msg: ContactMessageItem) -> rx.Component:
             msg.message,
             margin_top="8px",
             line_height="1.65",
-            font_size="0.94rem",
+            font_size="0.95rem",
         ),
-        padding="20px",
+        padding="22px",
         background_color=COLORS["bg"],
         border=f"1px solid {COLORS['ink']}",
     )
 
 
-def _tab_inbox() -> rx.Component:
+def _tab_inbox_system() -> rx.Component:
     return rx.box(
         rx.text("INCOMING COLLABORATION BRIEFS", style=MONO_LABEL),
         rx.heading(
@@ -1315,8 +2426,8 @@ def _tab_inbox() -> rx.Component:
                     "Belum ada pesan masuk dari halaman /contact.",
                     color=COLORS["muted"],
                 ),
-                padding="32px",
-                border=f"1px solid {COLORS['border']}",
+                padding="28px",
+                border=f"1px solid {COLORS['ink']}",
                 background_color=COLORS["bg"],
             ),
             rx.flex(
@@ -1325,105 +2436,170 @@ def _tab_inbox() -> rx.Component:
                 gap="14px",
             ),
         ),
-    )
-
-
-# --- TAB 06: SECURITY & SYSTEM ---
-def _tab_security() -> rx.Component:
-    return rx.grid(
-        rx.box(
-            rx.text("AUTHENTICATION CREDENTIALS", style=MONO_LABEL),
-            rx.heading("Ubah Passcode Admin", size="5", margin_top="6px"),
+        rx.grid(
             rx.box(
-                _field_block(
-                    "PASSCODE BARU (MIN. 6 KARAKTER)",
-                    rx.input(
-                        type="password",
-                        value=PortfolioState.admin_new_passcode,
-                        on_change=PortfolioState.set_admin_new_passcode,
-                        style=_input_style(),
+                rx.text("AUTHENTICATION CREDENTIALS", style=MONO_LABEL),
+                rx.heading("Ubah Passcode Admin", size="5", margin_top="6px"),
+                rx.box(
+                    _field_block(
+                        "PASSCODE BARU (MIN. 6 KARAKTER)",
+                        _text_input(
+                            value=PortfolioState.admin_new_passcode,
+                            on_change=PortfolioState.set_admin_new_passcode,
+                            placeholder="Masukkan passcode baru...",
+                            input_type="password",
+                        ),
                     ),
+                    margin_top="16px",
                 ),
-                margin_top="16px",
+                interactive_button(
+                    "PERBARUI PASSCODE",
+                    on_click=PortfolioState.update_admin_passcode,
+                    style={
+                        **MONO_LABEL,
+                        "margin_top": "16px",
+                        "padding": "11px 18px",
+                        "background_color": COLORS["ink"],
+                        "color": COLORS["bg"],
+                        "border": f"1px solid {COLORS['ink']}",
+                        "border_radius": "0px",
+                        "cursor": "pointer",
+                    },
+                ),
+                padding="26px",
+                background_color=COLORS["bg"],
+                border=f"1px solid {COLORS['ink']}",
             ),
-            interactive_button(
-                "PERBARUI PASSCODE",
-                on_click=PortfolioState.update_admin_passcode,
-                style={
-                    **MONO_LABEL,
-                    "margin_top": "14px",
-                    "padding": "10px 18px",
-                    "background_color": COLORS["ink"],
-                    "color": COLORS["bg"],
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_radius": "0px",
-                    "cursor": "pointer",
-                },
+            rx.box(
+                rx.text("STORAGE & RECOVERY", style=MONO_LABEL),
+                rx.heading("Reset Konten ke Bawaan", size="5", margin_top="6px"),
+                rx.text(
+                    "Mengembalikan konfigurasi halaman, warna, menu navigasi, dan daftar projek ke bawaan "
+                    "(pesan inbox dan passcode tetap dipertahankan).",
+                    color=COLORS["muted"],
+                    font_size="0.92rem",
+                    line_height="1.65",
+                    margin_top="10px",
+                ),
+                interactive_button(
+                    "RESTORE FACTORY CONTENT",
+                    on_click=PortfolioState.reset_all_cms,
+                    style={
+                        **MONO_LABEL,
+                        "margin_top": "20px",
+                        "padding": "11px 18px",
+                        "background_color": "transparent",
+                        "color": ACCENT,
+                        "border": f"1px solid {ACCENT}",
+                        "border_radius": "0px",
+                        "cursor": "pointer",
+                        "font_weight": "700",
+                    },
+                ),
+                padding="26px",
+                background_color=COLORS["bg"],
+                border=f"1px solid {COLORS['ink']}",
             ),
-            padding="24px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="20px",
+            margin_top="28px",
         ),
-        rx.box(
-            rx.text("STORAGE & RECOVERY", style=MONO_LABEL),
-            rx.heading("Reset Konten ke Bawaan", size="5", margin_top="6px"),
-            rx.text(
-                "Mengembalikan daftar projek, struktur menu navigasi, dan teks halaman ke konfigurasi awal "
-                "(pesan inbox dan passcode tetap dipertahankan).",
-                color=COLORS["muted"],
-                font_size="0.9rem",
-                line_height="1.6",
-                margin_top="10px",
-            ),
-            interactive_button(
-                "RESTORE FACTORY CONTENT",
-                on_click=PortfolioState.reset_all_cms,
-                style={
-                    **MONO_LABEL,
-                    "margin_top": "18px",
-                    "padding": "10px 18px",
-                    "background_color": "transparent",
-                    "color": COLORS["accent"],
-                    "border": f"1px solid {COLORS['accent']}",
-                    "border_radius": "0px",
-                    "cursor": "pointer",
-                    "font_weight": "700",
-                },
-            ),
-            padding="24px",
-            background_color=COLORS["bg"],
-            border=f"1px solid {COLORS['ink']}",
-        ),
-        columns=rx.breakpoints(initial="1", md="2"),
-        gap="20px",
     )
 
 
+# ==============================================================================
+# WORKSPACE SHELL
+# ==============================================================================
 def _admin_workspace() -> rx.Component:
     return rx.box(
-        # Top Console Header
+        # Sticky Top Console Header
         rx.box(
             rx.flex(
                 rx.flex(
                     rx.text(
-                        "CMS CONSOLE | PORTFOLIOMANAGER",
+                        "CMS STUDIO | PORTFOLIO MANAGER",
                         style={
                             **MONO_LABEL,
-                            "color": COLORS["accent"],
+                            "color": ACCENT,
                             "font_weight": "700",
                         },
                     ),
-                    rx.text("PERSISTENT JSON SYNC: ACTIVE", style=MONO_LABEL),
-                    gap="12px",
+                    rx.text("JSON SYNC: ACTIVE", style=MONO_LABEL),
+                    gap="14px",
                     align="center",
                     wrap="wrap",
                 ),
+                # rx.flex(
+                #     rolling_link(
+                #         "VIEW LIVE SITE ↗",
+                #         href="/",
+                #         is_external=False,
+                #         hover_color=ACCENT,
+                #         style={
+                #             **MONO_LABEL,
+                #             "color": COLORS["ink"],
+                #             "font_weight": "700",
+                #         },
+                #     ),
+                #     interactive_button(
+                #         "LOCK SESSION",
+                #         on_click=PortfolioState.admin_logout,
+                #         style={
+                #             **MONO_LABEL,
+                #             "padding": "8px 15px",
+                #             "border": f"1px solid {COLORS['ink']}",
+                #             "background_color": COLORS["ink"],
+                #             "color": COLORS["bg"],
+                #             "cursor": "pointer",
+                #             "border_radius": "0px",
+                #         },
+                #     ),
+                #     gap="14px",
+                #     align="center",
+                #     wrap="wrap",
+                # ),
                 rx.flex(
+                    rx.el.button(
+                        "◐ LIGHT / DARK",
+                        type="button",
+                        on_click=rx.call_script("""
+                                            (function() {
+                                              var cur = Number(localStorage.getItem('mhd_theme_intensity') || 0);
+                                              var next = cur >= 50 ? 0 : 100;
+                                              localStorage.setItem('mhd_theme_intensity', String(next));
+                                              var t = next / 100;
+                                              var easeBg = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                                              var bgL = 95.5 - easeBg * 88.0;
+                                              var surfL = 91.2 - easeBg * 79.2;
+                                              var bgS = 15 * (1 - t) + 4 * t;
+                                              var inkL = t < 0.48 ? 7.0 + (t / 0.48) * 10.0 : 84.0 + ((t - 0.48) / 0.52) * 11.0;
+                                              var mutedL = t < 0.48 ? 36.0 + (t / 0.48) * 10.0 : 56.0 + ((t - 0.48) / 0.52) * 10.0;
+                                              var borderL = 82.0 - easeBg * 62.0;
+                                              var r = document.documentElement;
+                                              r.style.setProperty('--theme-intensity', String(next));
+                                              r.style.setProperty('--theme-bg', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%)');
+                                              r.style.setProperty('--theme-surface', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + surfL.toFixed(1) + '%)');
+                                              r.style.setProperty('--theme-ink', 'hsl(44, 6%, ' + inkL.toFixed(1) + '%)');
+                                              r.style.setProperty('--theme-muted', 'hsl(44, 5%, ' + mutedL.toFixed(1) + '%)');
+                                              r.style.setProperty('--theme-border', 'hsl(44, 8%, ' + borderL.toFixed(1) + '%)');
+                                            })();
+                                            """),
+                        style={
+                            **MONO_LABEL,
+                            "padding": "8px 13px",
+                            "border": f"1px solid {COLORS['ink']}",
+                            "background_color": COLORS["surface"],
+                            "color": COLORS["ink"],
+                            "cursor": "pointer",
+                            "border_radius": "0px",
+                            "font_weight": "700",
+                        },
+                    ),
                     rolling_link(
                         "VIEW LIVE SITE ↗",
                         href="/",
                         is_external=False,
-                        hover_color=COLORS["accent"],
+                        hover_color=ACCENT,
                         style={
                             **MONO_LABEL,
                             "color": COLORS["ink"],
@@ -1435,7 +2611,7 @@ def _admin_workspace() -> rx.Component:
                         on_click=PortfolioState.admin_logout,
                         style={
                             **MONO_LABEL,
-                            "padding": "7px 14px",
+                            "padding": "8px 15px",
                             "border": f"1px solid {COLORS['ink']}",
                             "background_color": COLORS["ink"],
                             "color": COLORS["bg"],
@@ -1443,7 +2619,7 @@ def _admin_workspace() -> rx.Component:
                             "border_radius": "0px",
                         },
                     ),
-                    gap="12px",
+                    gap="14px",
                     align="center",
                     wrap="wrap",
                 ),
@@ -1461,7 +2637,7 @@ def _admin_workspace() -> rx.Component:
             z_index="40",
         ),
         rx.box(
-            # Toast Banner
+            # Toast Notification Banner
             rx.cond(
                 PortfolioState.admin_toast != "",
                 rx.box(
@@ -1469,50 +2645,56 @@ def _admin_workspace() -> rx.Component:
                         f"● {PortfolioState.admin_toast}",
                         style={
                             **MONO_LABEL,
-                            "color": COLORS["accent"],
+                            "color": ACCENT,
                             "font_weight": "700",
                         },
                     ),
-                    padding="12px 16px",
+                    padding="14px 18px",
                     background_color=COLORS["bg"],
-                    border=f"1px solid {COLORS['accent']}",
-                    margin_bottom="20px",
+                    border=f"1px solid {ACCENT}",
+                    box_shadow=f"3px 3px 0px {ACCENT}",
+                    margin_bottom="22px",
                 ),
             ),
-            # Module Switcher Bar
+            # 7-Module Navigation Bar
             rx.flex(
-                _admin_tab_button("01 | PROJECTS", "projects"),
-                _admin_tab_button("02 | MENU & NAV", "navigation"),
-                _admin_tab_button("03 | PAGE COPY", "pages"),
-                _admin_tab_button("04 | ABOUT & CV", "cv_about"),
+                _admin_tab_button("01 | IDENTITY & THEME", "identity"),
+                _admin_tab_button("02 | PROJECTS", "projects"),
+                _admin_tab_button("03 | NAVIGATION", "navigation"),
+                _admin_tab_button("04 | HOME & FOOTER", "home"),
+                _admin_tab_button("05 | ABOUT & CONTACT", "about_contact"),
+                _admin_tab_button("06 | CV & CREDENTIALS", "cv"),
                 _admin_tab_button(
-                    f"05 | INBOX ({PortfolioState.unread_messages_count})",
-                    "inbox",
+                    f"07 | INBOX ({PortfolioState.unread_messages_count}) & SYSTEM",
+                    "inbox_system",
                 ),
-                _admin_tab_button("06 | SECURITY", "security"),
                 wrap="wrap",
-                gap="8px",
-                padding_bottom="20px",
+                gap="10px",
+                padding_bottom="22px",
                 border_bottom=f"1px solid {COLORS['border']}",
                 margin_bottom="28px",
             ),
-            # Active Module View
+            # Active Tab Router
             rx.cond(
-                PortfolioState.admin_active_tab == "navigation",
-                _tab_navigation(),
+                PortfolioState.admin_active_tab == "identity",
+                _tab_identity_theme(),
                 rx.cond(
-                    PortfolioState.admin_active_tab == "pages",
-                    _tab_pages_copy(),
+                    PortfolioState.admin_active_tab == "navigation",
+                    _tab_navigation(),
                     rx.cond(
-                        PortfolioState.admin_active_tab == "cv_about",
-                        _tab_cv_about(),
+                        PortfolioState.admin_active_tab == "home",
+                        _tab_home_copy(),
                         rx.cond(
-                            PortfolioState.admin_active_tab == "inbox",
-                            _tab_inbox(),
+                            PortfolioState.admin_active_tab == "about_contact",
+                            _tab_about_contact(),
                             rx.cond(
-                                PortfolioState.admin_active_tab == "security",
-                                _tab_security(),
-                                _tab_projects(),
+                                PortfolioState.admin_active_tab == "cv",
+                                _tab_cv(),
+                                rx.cond(
+                                    PortfolioState.admin_active_tab == "inbox_system",
+                                    _tab_inbox_system(),
+                                    _tab_projects(),
+                                ),
                             ),
                         ),
                     ),
@@ -1523,12 +2705,15 @@ def _admin_workspace() -> rx.Component:
         ),
         min_height="100vh",
         background_color=COLORS["surface"],
+        color=COLORS["ink"],
     )
 
 
 def admin_page() -> rx.Component:
-    return rx.cond(
-        PortfolioState.admin_authenticated,
-        _admin_workspace(),
-        _admin_login_gate(),
+    return smooth_scroll(
+        rx.cond(
+            PortfolioState.admin_authenticated,
+            _admin_workspace(),
+            _admin_login_gate(),
+        )
     )

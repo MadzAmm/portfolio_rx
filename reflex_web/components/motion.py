@@ -1,4 +1,5 @@
 import reflex as rx
+from reflex_web.state import PortfolioState
 
 
 class MotionBridgeBase(rx.Component):
@@ -12,18 +13,19 @@ class SmoothScrollProvider(MotionBridgeBase):
 
 class PixelPreloader(MotionBridgeBase):
     tag = "PixelPreloader"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class CursorHeatTrail(MotionBridgeBase):
     tag = "CursorHeatTrail"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class RollingLink(MotionBridgeBase):
     tag = "RollingLink"
     href: rx.Var[str] = "#"
     is_external: rx.Var[bool] = False
+    color: rx.Var[str] = ""
     hover_color: rx.Var[str] = "var(--theme-accent, #D94E28)"
     cursor_label: rx.Var[str] = ""
 
@@ -36,7 +38,7 @@ class HudNavbar(MotionBridgeBase):
     location_code: rx.Var[str] = "JKT"
     cta_label: rx.Var[str] = "CURRICULUM VITAE"
     cta_href: rx.Var[str] = "/cv"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     page_index: rx.Var[str] = "01"
     page_title: rx.Var[str] = "HOME"
 
@@ -66,30 +68,18 @@ class LineBlurWaveText(MotionBridgeBase):
     max_width: rx.Var[str] = "640px"
 
 
-# class LineBlurWaveText(MotionBridgeBase):
-#     tag = "LineBlurWaveText"
-#     lines: rx.Var[list[str]]
-#     trigger_mode: rx.Var[str] = "mount"
-#     delay: rx.Var[float] = 0.25
-#     font_size: rx.Var[str] = "1.08rem"
-#     line_height: rx.Var[float] = 1.65
-#     color: rx.Var[str] = "var(--theme-muted, #5A5A54)"
-#     letter_spacing: rx.Var[str] = "normal"
-#     max_width: rx.Var[str] = "640px"
-
-
 class JumboPixelHero(MotionBridgeBase):
     tag = "JumboPixelHero"
     lines: rx.Var[list[str]]
     accent_word: rx.Var[str] = "AUDE"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class WaveTextReveal(MotionBridgeBase):
     tag = "WaveTextReveal"
     lines: rx.Var[list[str]]
     accent_word: rx.Var[str] = ""
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     delay: rx.Var[float] = 0.18
     interactive: rx.Var[bool] = True
 
@@ -98,7 +88,7 @@ class ProjectVisualArtwork(MotionBridgeBase):
     tag = "ProjectVisualArtwork"
     project_id: rx.Var[str] = "proj-mbg-telemetry"
     index: rx.Var[str] = "01"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     compact: rx.Var[bool] = False
 
 
@@ -108,18 +98,18 @@ class SplitScreenDeck(MotionBridgeBase):
     marquee_text: rx.Var[str] = (
         "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *"
     )
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class CoverflowStage(MotionBridgeBase):
     tag = "CoverflowStage"
     items: rx.Var[list[dict[str, str]]]
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class PinnedPipelineSequence(MotionBridgeBase):
     tag = "PinnedPipelineSequence"
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class MagneticElement(MotionBridgeBase):
@@ -142,7 +132,7 @@ class KineticStatement(MotionBridgeBase):
     tag = "KineticStatement"
     lines: rx.Var[list[str]]
     accent_index: rx.Var[int] = 1
-    accent_color: rx.Var[str] = "#D94E28"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class ClipRevealFrame(MotionBridgeBase):

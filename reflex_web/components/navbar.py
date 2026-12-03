@@ -1,5 +1,5 @@
 import reflex as rx
-from reflex_web.styles import COLORS, GRAIN_OVERLAY
+from reflex_web.styles import GRAIN_OVERLAY
 from reflex_web.components.motion import (
     cursor_heat_trail,
     hud_navbar,
@@ -9,10 +9,11 @@ from reflex_web.state import PortfolioState
 
 
 def navbar(active_path: str = "/") -> rx.Component:
+    cfg = PortfolioState.site_config
     return rx.fragment(
-        pixel_preloader(accent_color=COLORS["accent"]),
+        pixel_preloader(accent_color=cfg.accent_color),
         rx.box(style=GRAIN_OVERLAY),
-        cursor_heat_trail(accent_color=COLORS["accent"]),
+        cursor_heat_trail(accent_color=cfg.accent_color),
         hud_navbar(
             active_path=active_path,
             items=PortfolioState.visible_nav_items,
@@ -20,6 +21,6 @@ def navbar(active_path: str = "/") -> rx.Component:
             location_code=PortfolioState.site_config.location_code,
             cta_label=PortfolioState.site_config.nav_cta_label,
             cta_href=PortfolioState.site_config.nav_cta_href,
-            accent_color=COLORS["accent"],
+            accent_color=cfg.accent_color,
         ),
     )

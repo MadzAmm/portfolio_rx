@@ -3,6 +3,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useLayoutEffect,
   useState,
 } from 'react';
 import {
@@ -27,26 +28,29 @@ const EDITORIAL_EASE = [0.16, 1, 0.3, 1];
  * PERCEPTUAL LIGHT-TO-DARK INTENSITY ENGINE (0 = Warm Paper, 100 = Deep Obsidian)
  * Uses a high-contrast sigmoid ink crossover around 48% so text never turns muddy gray in the middle.
  */
-function computePerceptualTheme(intensity) {
+
+let currentCmsAccent = '#D94E28';
+
+function computePerceptualTheme(intensity, accentColor = currentCmsAccent) {
   const t = Math.max(0, Math.min(100, Number(intensity) || 0)) / 100;
 
-  // Smooth ease-in-out curve for background lightness (95.5% -> 7.5%)
   const easeBg = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const bgL = 95.5 - easeBg * 88.0; // 95.5% -> 7.5%
-  const bgS = 15 * (1 - t) + 4 * t; // Warm stone tint in light -> clean charcoal in dark
+  const bgL = 95.5 - easeBg * 88.0;
+  const bgS = 15 * (1 - t) + 4 * t;
   const bgH = 44;
 
-  // Surface is slightly darker in light mode, slightly lighter in dark mode
   const surfL = t < 0.48 ? bgL - 4.2 : bgL + 4.5;
   const borderL = t < 0.48 ? bgL - 12.5 : bgL + 12.5;
 
-  // Sigmoid crossover for Ink so contrast stays >7:1 across the entire range
   const sigmoid = 1 / (1 + Math.exp(-26 * (t - 0.48)));
-  const inkL = 7.5 + sigmoid * 87.5; // 7.5% (#131312) -> 95% (#F4F3EF)
-  const mutedL = 34.0 + sigmoid * 32.0; // 34% -> 66%
+  const inkL = 7.5 + sigmoid * 87.5;
+  const mutedL = 34.0 + sigmoid * 32.0;
 
-  // Terracotta accent shifts slightly brighter on dark backgrounds
-  const accentHex = t >= 0.48 ? '#F0643B' : '#D94E28';
+  // Gunakan warna aksen dari CMS; jika masih default terracotta, cerahkan sedikit saat mode gelap
+  const normalizedAccent = (accentColor || '#D94E28').trim();
+  const isDefaultTerracotta = normalizedAccent.toUpperCase() === '#D94E28';
+  const accentHex =
+    isDefaultTerracotta && t >= 0.48 ? '#F0643B' : normalizedAccent;
 
   const bg = `hsl(${bgH}, ${bgS.toFixed(1)}%, ${bgL.toFixed(1)}%)`;
   const surface = `hsl(${bgH}, ${bgS.toFixed(1)}%, ${surfL.toFixed(1)}%)`;
@@ -69,9 +73,14 @@ function computePerceptualTheme(intensity) {
   };
 }
 
-function applyThemeIntensity(intensity) {
-  if (typeof document === 'undefined') return computePerceptualTheme(0);
-  const theme = computePerceptualTheme(intensity);
+function applyThemeIntensity(intensity, accentColor = currentCmsAccent) {
+  if (accentColor) {
+    currentCmsAccent = accentColor;
+  }
+  if (typeof document === 'undefined') {
+    return computePerceptualTheme(0, currentCmsAccent);
+  }
+  const theme = computePerceptualTheme(intensity, currentCmsAccent);
   const root = document.documentElement;
   root.style.setProperty('--theme-bg', theme.bg);
   root.style.setProperty('--theme-surface', theme.surface);
@@ -88,7 +97,35 @@ function applyThemeIntensity(intensity) {
 }
 
 /**
- * 1. LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME BOOTSTRAP
+- SHARED SPA NAVIGATION HELPER (TANPA HARD RELOAD & TANPA VIEW-TRANSITION FLICKER)
+ */
+function isInternalPath(href) {
+  return (
+    typeof href === 'string' &&
+    href.startsWith('/') &&
+    !href.startsWith('//') &&
+    !href.startsWith('/#')
+  );
+}
+
+function navigateSpa(href, onBeforeNavigate) {
+  if (typeof window === 'undefined') return;
+  if (onBeforeNavigate) onBeforeNavigate();
+
+  if (window.location.pathname !== href) {
+    window.history.pushState({}, '', href);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
+  if (window.__mhdLenis) {
+    window.__mhdLenis.scrollTo(0, { immediate: true });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+/**
+- 1. LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
  */
 export function SmoothScrollProvider({ children }) {
   useEffect(() => {
@@ -96,56 +133,149 @@ export function SmoothScrollProvider({ children }) {
     window.scrollTo(0, 0);
 
     const saved = localStorage.getItem('mhd_theme_intensity');
-    if (saved !== null) {
-      applyThemeIntensity(Number(saved));
-    } else {
-      applyThemeIntensity(0);
-    }
+    applyThemeIntensity(saved !== null ? Number(saved) : 0);
 
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    window.__mhdLenis = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
     const updateTicker = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    const handleRouteSync = () => {
+      lenis.start();
+      lenis.scrollTo(0, { immediate: true });
+      requestAnimationFrame(() => {
+        setTimeout(() => ScrollTrigger.refresh(), 160);
+      });
+    };
+    window.addEventListener('popstate', handleRouteSync);
+
+    const handleGlobalAnchorClick = (e) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.shiftKey
+      ) {
+        return;
+      }
+      const anchor = e.target.closest('a[href]');
+      if (!anchor) return;
+      if (
+        anchor.target === '_blank' ||
+        anchor.hasAttribute('download') ||
+        anchor.hasAttribute('data-no-spa')
+      ) {
+        return;
+      }
+      const rawHref = anchor.getAttribute('href');
+      if (!isInternalPath(rawHref)) return;
+
+      e.preventDefault();
+      navigateSpa(rawHref);
+    };
+    document.addEventListener('click', handleGlobalAnchorClick);
+
     const refreshId = setTimeout(() => ScrollTrigger.refresh(), 240);
 
     return () => {
       clearTimeout(refreshId);
+      window.removeEventListener('popstate', handleRouteSync);
+      document.removeEventListener('click', handleGlobalAnchorClick);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
+      delete window.__mhdLenis;
     };
   }, []);
 
   return <>{children}</>;
 }
+// export function SmoothScrollProvider({ children }) {
+//   useEffect(() => {
+//     if (typeof window === 'undefined') return;
+//     window.scrollTo(0, 0);
+
+//     const saved = localStorage.getItem('mhd_theme_intensity');
+//     if (saved !== null) {
+//       applyThemeIntensity(Number(saved));
+//     } else {
+//       applyThemeIntensity(0);
+//     }
+
+//     const lenis = new Lenis({
+//       duration: 1.15,
+//       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+//       smoothWheel: true,
+//     });
+
+//     lenis.on('scroll', ScrollTrigger.update);
+//     const updateTicker = (time) => lenis.raf(time * 1000);
+//     gsap.ticker.add(updateTicker);
+//     gsap.ticker.lagSmoothing(0);
+
+//     const refreshId = setTimeout(() => ScrollTrigger.refresh(), 240);
+
+//     return () => {
+//       clearTimeout(refreshId);
+//       gsap.ticker.remove(updateTicker);
+//       lenis.destroy();
+//     };
+//   }, []);
+
+//   return <>{children}</>;
+// }
 
 /**
  * 2. PIXEL MATRIX PRELOADER (000 / 100 + CURTAIN LIFT)
  */
 export function PixelPreloader({ accentColor = '#D94E28' }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    if (sessionStorage.getItem('mhd_preloader_done')) return false;
+    window.__mhdPreloaderActive = true;
+    return true;
+  });
   const [percent, setPercent] = useState(0);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!sessionStorage.getItem('mhd_preloader_done')) {
+      window.__mhdPreloaderActive = true;
+      setVisible(true);
+      window.dispatchEvent(new CustomEvent('mhd-preloader-start'));
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (sessionStorage.getItem('mhd_preloader_done')) return;
+    if (sessionStorage.getItem('mhd_preloader_done')) {
+      window.__mhdPreloaderActive = false;
+      return;
+    }
 
+    window.__mhdPreloaderActive = true;
     setVisible(true);
     let current = 0;
+    let finishTimer = null;
+
     const timer = setInterval(() => {
       current += Math.floor(Math.random() * 15) + 10;
       if (current >= 100) {
         current = 100;
         setPercent(100);
         clearInterval(timer);
-        setTimeout(() => {
+        finishTimer = setTimeout(() => {
           sessionStorage.setItem('mhd_preloader_done', '1');
+          window.__mhdPreloaderActive = false;
+          window.dispatchEvent(new CustomEvent('mhd-preloader-done'));
           setVisible(false);
         }, 280);
       } else {
@@ -153,7 +283,10 @@ export function PixelPreloader({ accentColor = '#D94E28' }) {
       }
     }, 48);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (finishTimer) clearTimeout(finishTimer);
+    };
   }, []);
 
   const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -226,6 +359,7 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
   const [cursorLabel, setCursorLabel] = useState('');
   const [isVisible, setIsVisible] = useState(false);
   const [isPointerFine, setIsPointerFine] = useState(false);
+  const visibleRef = useRef(false);
 
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
@@ -245,13 +379,19 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
     const onMove = (e) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setIsVisible(true);
+      }
 
       const target = e.target.closest('[data-cursor]');
       setCursorLabel(target ? target.getAttribute('data-cursor') || '' : '');
     };
 
-    const onLeave = () => setIsVisible(false);
+    const onLeave = () => {
+      visibleRef.current = false;
+      setIsVisible(false);
+    };
 
     window.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
@@ -259,7 +399,7 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };
-  }, [isVisible, mouseX, mouseY]);
+  }, [mouseX, mouseY]);
 
   if (!isPointerFine) return null;
   const hasLabel = cursorLabel.length > 0;
@@ -280,7 +420,7 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
           width: '260px',
           height: '260px',
           borderRadius: '9999px',
-          background: `radial-gradient(circle, var(--theme-accent, ${accentColor}) 0%, rgba(217,78,40,0.14) 42%, transparent 72%)`,
+          background: `radial-gradient(circle, var(--theme-accent, ${accentColor}) 0%, color-mix(in srgb, var(--theme-accent, ${accentColor}) 16%, transparent) 42%, transparent 72%)`,
           filter: 'blur(18px)',
           pointerEvents: 'none',
           zIndex: 5,
@@ -441,16 +581,35 @@ export function RollingLink({
   isExternal = false,
   hoverColor = 'var(--theme-accent, #D94E28)',
   cursorLabel = '',
+  color = '',
   className = '',
   style = {},
 }) {
   const [hovered, setHovered] = useState(false);
+
+  const handleClick = (e) => {
+    if (
+      isExternal ||
+      !isInternalPath(href) ||
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.shiftKey
+    ) {
+      return;
+    }
+    e.preventDefault();
+    navigateSpa(href);
+  };
 
   return (
     <a
       href={href}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
+      onClick={handleClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       data-cursor={cursorLabel || undefined}
@@ -460,6 +619,7 @@ export function RollingLink({
         display: 'inline-flex',
         alignItems: 'center',
         ...style,
+        ...(color ? { color } : {}),
       }}>
       <RollingText
         hovered={hovered}
@@ -469,11 +629,45 @@ export function RollingLink({
     </a>
   );
 }
+// export function RollingLink({
+//   children,
+//   href = '#',
+//   isExternal = false,
+//   hoverColor = 'var(--theme-accent, #D94E28)',
+//   cursorLabel = '',
+//   className = '',
+//   style = {},
+// }) {
+//   const [hovered, setHovered] = useState(false);
+
+//   return (
+//     <a
+//       href={href}
+//       target={isExternal ? '_blank' : undefined}
+//       rel={isExternal ? 'noopener noreferrer' : undefined}
+//       onMouseEnter={() => setHovered(true)}
+//       onMouseLeave={() => setHovered(false)}
+//       data-cursor={cursorLabel || undefined}
+//       className={className}
+//       style={{
+//         textDecoration: 'none',
+//         display: 'inline-flex',
+//         alignItems: 'center',
+//         ...style,
+//       }}>
+//       <RollingText
+//         hovered={hovered}
+//         hoverColor={hoverColor}>
+//         {children}
+//       </RollingText>
+//     </a>
+//   );
+// }
 
 /**
  * 5B. TEXT-FREE CONTINUOUS LIGHT-DARK INTENSITY SLIDER (INSIDE HAMBURGER MENU)
  */
-function AmbientLuminanceSlider({ value, onChange }) {
+function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
   const trackRef = useRef(null);
   const draggingRef = useRef(false);
 
@@ -619,7 +813,7 @@ function AmbientLuminanceSlider({ value, onChange }) {
             transform: 'translate(-50%, -50%)',
             width: '14px',
             height: '22px',
-            backgroundColor: '#D94E28',
+            backgroundColor: accentColor,
             border: '1.5px solid #F4F3EF',
             display: 'flex',
             alignItems: 'center',
@@ -647,7 +841,7 @@ function AmbientLuminanceSlider({ value, onChange }) {
           height: '28px',
           border: 'none',
           backgroundColor: 'transparent',
-          color: value > 65 ? '#D94E28' : '#7A7A72',
+          color: value > 65 ? accentColor : '#7A7A72',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -672,10 +866,6 @@ function AmbientLuminanceSlider({ value, onChange }) {
     </div>
   );
 }
-
-/**
- * 6. HUD TOP NAVBAR + UNIFIED PROGRESS RULER + 5-PAGE CURTAIN MENU
- */
 
 /**
  * 6. HUD TOP NAVBAR + UNIFIED PROGRESS RULER + DYNAMIC CURTAIN MENU
@@ -708,23 +898,39 @@ export function HudNavbar({
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.__mhdLenis) return;
+    if (menuOpen) {
+      window.__mhdLenis.stop();
+    } else {
+      window.__mhdLenis.start();
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    applyThemeIntensity(themeIntensity, accentColor);
+  }, [accentColor, themeIntensity]);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('mhd_theme_intensity');
       if (saved !== null) {
         const val = Number(saved);
         setThemeIntensity(val);
-        applyThemeIntensity(val);
+        applyThemeIntensity(val, accentColor);
       }
     }
-  }, []);
+  }, [accentColor]);
 
-  const handleIntensityChange = useCallback((nextVal) => {
-    setThemeIntensity(nextVal);
-    applyThemeIntensity(nextVal);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('mhd_theme_intensity', String(nextVal));
-    }
-  }, []);
+  const handleIntensityChange = useCallback(
+    (nextVal) => {
+      setThemeIntensity(nextVal);
+      applyThemeIntensity(nextVal, accentColor);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('mhd_theme_intensity', String(nextVal));
+      }
+    },
+    [accentColor],
+  );
 
   useEffect(() => {
     const tick = () => {
@@ -1050,7 +1256,20 @@ export function HudNavbar({
                         className='hud-curtain-row'
                         onMouseEnter={() => setHoveredIdx(idx)}
                         onMouseLeave={() => setHoveredIdx(null)}
-                        onClick={() => setMenuOpen(false)}
+                        onClick={(e) => {
+                          if (isInternalPath(item.href)) {
+                            e.preventDefault();
+                            if (window.location.pathname === item.href) {
+                              setMenuOpen(false);
+                              return;
+                            }
+                            // Jangan tutup menu sebelum rute baru terpasang agar tirai #121212
+                            // langsung disambung oleh PageTransition yang naik ke atas dengan halus
+                            navigateSpa(item.href);
+                          } else {
+                            setMenuOpen(false);
+                          }
+                        }}
                         initial={{ y: '105%', rotateZ: 1.5, opacity: 0 }}
                         animate={{ y: '0%', rotateZ: 0, opacity: 1 }}
                         exit={{ y: '105%', opacity: 0 }}
@@ -1179,6 +1398,7 @@ export function HudNavbar({
                 <AmbientLuminanceSlider
                   value={themeIntensity}
                   onChange={handleIntensityChange}
+                  accentColor={accentColor}
                 />
               </motion.div>
             </div>
@@ -1225,8 +1445,23 @@ export function HudNavbar({
 }
 
 /**
- * 7. OUTER FRAMER: ARCHITECTURAL CURTAIN WIPE + PAGE ENTRANCE
+- 7. OUTER FRAMER: RESPONSIVE SQUARE PIXEL-MATRIX CURTAIN + ANIMATED ROUTE STAMP
  */
+const MINI_PIXEL_SPIRAL = [0, 1, 2, 5, 8, 7, 6, 3, 4];
+
+function getResponsiveSquareGrid() {
+  if (typeof window === 'undefined') {
+    return { cols: 10, rows: 6 };
+  }
+  const w = window.innerWidth || 390;
+  const h = window.innerHeight || 844;
+  const targetTilePx = Math.max(76, Math.min(130, Math.min(w, h) / 5.5));
+  return {
+    cols: Math.max(4, Math.round(w / targetTilePx)),
+    rows: Math.max(4, Math.round(h / targetTilePx)),
+  };
+}
+
 export function PageTransition({
   children,
   pageKey,
@@ -1234,27 +1469,191 @@ export function PageTransition({
   className = '',
   style = {},
 }) {
+  const [grid, setGrid] = useState(() => getResponsiveSquareGrid());
+  const initialPreloadKeyRef = useRef(
+    typeof window !== 'undefined' && window.__mhdPreloaderActive
+      ? pageKey
+      : null,
+  );
+  const [suppressedKey, setSuppressedKey] = useState(
+    () => initialPreloadKeyRef.current,
+  );
+  const [preloaderRunning, setPreloaderRunning] = useState(() =>
+    typeof window !== 'undefined'
+      ? Boolean(window.__mhdPreloaderActive)
+      : false,
+  );
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.__mhdPreloaderActive) {
+      setPreloaderRunning(true);
+      if (initialPreloadKeyRef.current === null) {
+        initialPreloadKeyRef.current = pageKey;
+        setSuppressedKey(pageKey);
+      }
+    } else if (
+      initialPreloadKeyRef.current !== null &&
+      pageKey !== initialPreloadKeyRef.current
+    ) {
+      initialPreloadKeyRef.current = null;
+      setSuppressedKey(null);
+    }
+  }, [pageKey]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const onPreloaderStart = () => {
+      setPreloaderRunning(true);
+      if (initialPreloadKeyRef.current === null) {
+        initialPreloadKeyRef.current = pageKey;
+      }
+      setSuppressedKey(pageKey);
+    };
+    const onPreloaderDone = () => {
+      setPreloaderRunning(false);
+    };
+
+    window.addEventListener('mhd-preloader-start', onPreloaderStart);
+    window.addEventListener('mhd-preloader-done', onPreloaderDone);
+    return () => {
+      window.removeEventListener('mhd-preloader-start', onPreloaderStart);
+      window.removeEventListener('mhd-preloader-done', onPreloaderDone);
+    };
+  }, [pageKey]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncGrid = () => setGrid(getResponsiveSquareGrid());
+    syncGrid();
+    window.addEventListener('resize', syncGrid, { passive: true });
+    window.addEventListener('orientationchange', syncGrid);
+    return () => {
+      window.removeEventListener('resize', syncGrid);
+      window.removeEventListener('orientationchange', syncGrid);
+    };
+  }, []);
+
+  const isPreloadActive =
+    preloaderRunning ||
+    (typeof window !== 'undefined' && Boolean(window.__mhdPreloaderActive));
+  const skipTransition = isPreloadActive || suppressedKey === pageKey;
+
+  const rawRoute = String(pageKey || '').replace(/^\/+|\/+$/g, '');
+  const routeLabel = rawRoute
+    ? rawRoute.split('/').pop().replace(/-/g, ' ').toUpperCase()
+    : 'INDEX';
+
+  const totalCells = grid.cols * grid.rows;
+  const cells = Array.from({ length: totalCells }, (_, idx) => {
+    const row = Math.floor(idx / grid.cols);
+    const col = idx % grid.cols;
+
+    const upwardWave =
+      grid.rows > 1 ? (grid.rows - 1 - row) / (grid.rows - 1) : 0;
+    const centerSpread =
+      grid.cols > 1
+        ? Math.abs(col - (grid.cols - 1) / 2) / ((grid.cols - 1) / 2)
+        : 0;
+
+    const pseudoJitter = ((row * 7 + col * 13) % 11) * 0.015;
+    const delay = 0.05 + upwardWave * 0.24 + centerSpread * 0.06 + pseudoJitter;
+    const isAccentSpark = (row * grid.cols + col) % 13 === 4;
+
+    return { id: idx, delay, isAccentSpark };
+  });
+
   return (
-    <div style={{ position: 'relative' }}>
-      <motion.div
-        key={`curtain-${pageKey}`}
-        initial={{ scaleY: 1 }}
-        animate={{ scaleY: 0 }}
-        transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: curtainColor,
-          transformOrigin: 'top center',
-          zIndex: 90,
-          pointerEvents: 'none',
-        }}
-      />
+    <div
+      style={{
+        position: 'relative',
+        minHeight: '100vh',
+        backgroundColor: 'var(--theme-bg, #F4F3EF)',
+        color: 'var(--theme-ink, #121212)',
+      }}>
+      {/* Hanya tampil saat perpindahan halaman di luar sesi preload */}
+      {!skipTransition && (
+        <div
+          key={`pixel-curtain-${pageKey}`}
+          aria-hidden='true'
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            pointerEvents: 'none',
+            display: 'grid',
+            gridTemplateColumns: `repeat(${grid.cols}, 1fr)`,
+            gridTemplateRows: `repeat(${grid.rows}, 1fr)`,
+            overflow: 'hidden',
+          }}>
+          {cells.map((cell) => (
+            <motion.div
+              key={cell.id}
+              initial={{ scale: 1.05 }}
+              animate={{ scale: 0 }}
+              transition={{
+                duration: 0.44,
+                delay: cell.delay,
+                ease: EDITORIAL_EASE,
+              }}
+              style={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+                backgroundColor: curtainColor,
+                transformOrigin: 'center center',
+                willChange: 'transform',
+              }}>
+              {cell.isAccentSpark && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 1, 1] }}
+                  transition={{
+                    duration: 0.28,
+                    delay: Math.max(0, cell.delay - 0.06),
+                    ease: 'linear',
+                  }}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: 'var(--theme-accent, #D94E28)',
+                  }}
+                />
+              )}
+            </motion.div>
+          ))}
+
+          {/* Animated 3x3 Pixel Loader + Route Telemetry Label */}
+          <motion.div
+            initial={{ opacity: 1, y: 0 }}
+            animate={{ opacity: [1, 1, 0], y: [0, 0, -10] }}
+            transition={{
+              duration: 0.48,
+              times: [0, 0.58, 1],
+              ease: EDITORIAL_EASE,
+            }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              pointerEvents: 'none',
+            }}></motion.div>
+        </div>
+      )}
+
       <motion.main
         key={`content-${pageKey}`}
-        initial={{ opacity: 0, y: 14 }}
+        initial={skipTransition ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.1, ease: EDITORIAL_EASE }}
+        transition={{
+          duration: skipTransition ? 0 : 0.62,
+          delay: skipTransition ? 0 : 0.16,
+          ease: EDITORIAL_EASE,
+        }}
         className={className}
         style={style}>
         {children}
@@ -1539,15 +1938,6 @@ export function LineBlurWaveText({
  * 9. PIXEL-MATRIX 5x7 GLYPH DICTIONARY
  */
 const PIXEL_GLYPHS = {
-  S: [
-    [0, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0],
-    [1, 0, 0, 0, 0],
-    [0, 1, 1, 1, 0],
-    [0, 0, 0, 0, 1],
-    [0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 0],
-  ],
   A: [
     [0, 1, 1, 1, 0],
     [1, 0, 0, 0, 1],
@@ -1557,14 +1947,32 @@ const PIXEL_GLYPHS = {
     [1, 0, 0, 0, 1],
     [1, 0, 0, 0, 1],
   ],
-  P: [
+  B: [
     [1, 1, 1, 1, 0],
     [1, 0, 0, 0, 1],
     [1, 0, 0, 0, 1],
     [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
+  ],
+  C: [
+    [0, 1, 1, 1, 1],
     [1, 0, 0, 0, 0],
     [1, 0, 0, 0, 0],
     [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1],
+  ],
+  D: [
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
   ],
   E: [
     [1, 1, 1, 1, 1],
@@ -1575,6 +1983,114 @@ const PIXEL_GLYPHS = {
     [1, 0, 0, 0, 0],
     [1, 1, 1, 1, 1],
   ],
+  F: [
+    [1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  G: [
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+  ],
+  H: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+  ],
+  I: [
+    [1, 1, 1, 1, 1],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1],
+  ],
+  J: [
+    [0, 0, 1, 1, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [1, 0, 0, 1, 0],
+    [1, 0, 0, 1, 0],
+    [0, 1, 1, 0, 0],
+  ],
+  K: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 1, 0],
+    [1, 0, 1, 0, 0],
+    [1, 1, 0, 0, 0],
+    [1, 0, 1, 0, 0],
+    [1, 0, 0, 1, 0],
+    [1, 0, 0, 0, 1],
+  ],
+  L: [
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1],
+  ],
+  M: [
+    [1, 0, 0, 0, 1],
+    [1, 1, 0, 1, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+  ],
+  N: [
+    [1, 0, 0, 0, 1],
+    [1, 1, 0, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 1, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+  ],
+  O: [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  P: [
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  Q: [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 1, 0],
+    [0, 1, 1, 0, 1],
+  ],
   R: [
     [1, 1, 1, 1, 0],
     [1, 0, 0, 0, 1],
@@ -1584,22 +2100,13 @@ const PIXEL_GLYPHS = {
     [1, 0, 0, 1, 0],
     [1, 0, 0, 0, 1],
   ],
-  U: [
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
+  S: [
+    [0, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0],
     [0, 1, 1, 1, 0],
-  ],
-  D: [
-    [1, 1, 1, 1, 0],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
     [1, 1, 1, 1, 0],
   ],
   T: [
@@ -1611,14 +2118,59 @@ const PIXEL_GLYPHS = {
     [0, 0, 1, 0, 0],
     [0, 0, 1, 0, 0],
   ],
-  '-': [
-    [0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0],
+  U: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  V: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  W: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1],
+    [1, 1, 0, 1, 1],
+    [1, 0, 0, 0, 1],
+  ],
+  X: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+  ],
+  Y: [
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  Z: [
     [1, 1, 1, 1, 1],
-    [0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1],
   ],
   0: [
     [0, 1, 1, 1, 0],
@@ -1627,6 +2179,15 @@ const PIXEL_GLYPHS = {
     [1, 0, 1, 0, 1],
     [1, 1, 0, 0, 1],
     [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  1: [
+    [0, 0, 1, 0, 0],
+    [0, 1, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
     [0, 1, 1, 1, 0],
   ],
   2: [
@@ -1656,7 +2217,207 @@ const PIXEL_GLYPHS = {
     [0, 0, 0, 1, 0],
     [0, 0, 0, 1, 0],
   ],
+  5: [
+    [1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  6: [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  7: [
+    [1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+  ],
+  8: [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  9: [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 1, 0],
+  ],
+  '-': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  '.': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 0, 0],
+    [0, 1, 1, 0, 0],
+  ],
+  '&': [
+    [0, 1, 1, 0, 0],
+    [1, 0, 0, 1, 0],
+    [1, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 1, 0],
+    [0, 1, 1, 0, 1],
+  ],
+  ' ': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
 };
+// const PIXEL_GLYPHS = {
+//   S: [
+//     [0, 1, 1, 1, 1],
+//     [1, 0, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//     [0, 1, 1, 1, 0],
+//     [0, 0, 0, 0, 1],
+//     [0, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 0],
+//   ],
+//   A: [
+//     [0, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//   ],
+//   P: [
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//   ],
+//   E: [
+//     [1, 1, 1, 1, 1],
+//     [1, 0, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 1, 1, 1, 1],
+//   ],
+//   R: [
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 1, 0, 0],
+//     [1, 0, 0, 1, 0],
+//     [1, 0, 0, 0, 1],
+//   ],
+//   U: [
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [0, 1, 1, 1, 0],
+//   ],
+//   D: [
+//     [1, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 0],
+//   ],
+//   T: [
+//     [1, 1, 1, 1, 1],
+//     [0, 0, 1, 0, 0],
+//     [0, 0, 1, 0, 0],
+//     [0, 0, 1, 0, 0],
+//     [0, 0, 1, 0, 0],
+//     [0, 0, 1, 0, 0],
+//     [0, 0, 1, 0, 0],
+//   ],
+//   '-': [
+//     [0, 0, 0, 0, 0],
+//     [0, 0, 0, 0, 0],
+//     [0, 0, 0, 0, 0],
+//     [1, 1, 1, 1, 1],
+//     [0, 0, 0, 0, 0],
+//     [0, 0, 0, 0, 0],
+//     [0, 0, 0, 0, 0],
+//   ],
+//   0: [
+//     [0, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [1, 0, 0, 1, 1],
+//     [1, 0, 1, 0, 1],
+//     [1, 1, 0, 0, 1],
+//     [1, 0, 0, 0, 1],
+//     [0, 1, 1, 1, 0],
+//   ],
+//   2: [
+//     [0, 1, 1, 1, 0],
+//     [1, 0, 0, 0, 1],
+//     [0, 0, 0, 0, 1],
+//     [0, 0, 1, 1, 0],
+//     [0, 1, 0, 0, 0],
+//     [1, 0, 0, 0, 0],
+//     [1, 1, 1, 1, 1],
+//   ],
+//   3: [
+//     [1, 1, 1, 1, 0],
+//     [0, 0, 0, 0, 1],
+//     [0, 0, 0, 0, 1],
+//     [0, 1, 1, 1, 0],
+//     [0, 0, 0, 0, 1],
+//     [0, 0, 0, 0, 1],
+//     [1, 1, 1, 1, 0],
+//   ],
+//   4: [
+//     [0, 0, 0, 1, 0],
+//     [0, 0, 1, 1, 0],
+//     [0, 1, 0, 1, 0],
+//     [1, 0, 0, 1, 0],
+//     [1, 1, 1, 1, 1],
+//     [0, 0, 0, 1, 0],
+//     [0, 0, 0, 1, 0],
+//   ],
+// };
 
 /**
  * 10. HIGH-DENSITY JUMBO PIXEL HERO ("SAPERE AUDE" — 10-PIXEL STROKE THICKNESS + 3D CURSOR WAVE)
@@ -1712,8 +2473,12 @@ export function JumboPixelHero({
 
     let idCounter = 0;
     lines.forEach((word, lineIdx) => {
-      const chars = word.split('');
-      const isAccentLine = word === accentWord;
+      const chars = String(word).toUpperCase().split('');
+      const isAccentLine =
+        String(word).trim().toUpperCase() ===
+        String(accentWord || '')
+          .trim()
+          .toUpperCase();
       const yOffsetUnits = lineIdx * (CHAR_ROWS + LINE_GAP_UNITS);
 
       chars.forEach((ch, charIdx) => {
@@ -2030,9 +2795,9 @@ export function WaveTextReveal({
                       display: 'inline-block',
                       cursor: interactive ? 'default' : 'inherit',
                       color: isHovered
-                        ? `var(--theme-accent, ${accentColor})`
+                        ? accentColor || 'var(--theme-accent, #D94E28)'
                         : isAccent
-                          ? `var(--theme-accent, ${accentColor})`
+                          ? accentColor || 'var(--theme-accent, #D94E28)'
                           : 'var(--theme-ink, #121212)',
                       fontFamily: isAccent
                         ? "'Instrument Serif', Georgia, serif"
@@ -2243,7 +3008,7 @@ export function ProjectVisualArtwork({
           />
           <path
             d='M 36 212 C 110 212, 155 52, 240 52 C 325 52, 370 212, 444 212'
-            fill='rgba(217, 78, 40, 0.14)'
+            fill={accentColor}
             stroke='#121212'
             strokeWidth='2.5'
           />

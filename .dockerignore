@@ -1,6 +1,9 @@
-.web
-.venv
-.git
-__pycache__
+.web/
+.venv/
+venv/
+__pycache__/
 *.pyc
-.states
+.git/
+.gitignore
+.env
+data/

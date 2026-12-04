@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Instal dependensi sistem (curl, unzip untuk Bun, dan caddy sebagai reverse proxy)
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     unzip \
@@ -20,10 +20,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Inisialisasi & kompilasi frontend produksi (memakai reflex.lock/ yang ada)
+ARG API_URL=http://localhost:8000
+ENV API_URL=${API_URL}
+
 RUN reflex init && reflex export --frontend-only --no-zip
 
-# Konfigurasi Caddy untuk melayani frontend statis + meneruskan API/WebSocket ke backend
+
 RUN printf ':10000 {\n\
     encode gzip\n\
     @backend path /_event* /ping /_upload* /api*\n\

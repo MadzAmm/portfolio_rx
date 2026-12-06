@@ -2824,375 +2824,617 @@ export function WaveTextReveal({
 /**
  * 12. BESPOKE ARCHITECTURAL PROJECT VISUAL ARTWORK
  */
-export function ProjectVisualArtwork({
-  projectId = 'proj-mbg-telemetry',
-  index = '01',
+// export function ProjectVisualArtwork({
+//   projectId = 'proj-mbg-telemetry',
+//   index = '01',
+//   accentColor = '#D94E28',
+//   compact = false,
+// }) {
+//   const renderGraphic = () => {
+//     if (projectId === 'proj-predictors') {
+//       return (
+//         <svg
+//           viewBox='0 0 480 260'
+//           style={{ width: '100%', height: '100%', display: 'block' }}>
+//           {[40, 85, 130, 175, 220].map((y) => (
+//             <line
+//               key={y}
+//               x1='28'
+//               y1={y}
+//               x2='452'
+//               y2={y}
+//               stroke='#C5C1B6'
+//               strokeWidth='1'
+//             />
+//           ))}
+//           <path
+//             d='M 32 210 C 120 205, 175 145, 245 122 C 315 98, 375 62, 448 44'
+//             fill='none'
+//             stroke='#121212'
+//             strokeWidth='2.5'
+//           />
+//           <path
+//             d='M 32 225 C 120 218, 175 162, 245 138 C 315 115, 375 80, 448 62'
+//             fill='none'
+//             stroke={accentColor}
+//             strokeWidth='1.5'
+//             strokeDasharray='5 5'
+//           />
+//           {[
+//             [86, 198],
+//             [148, 174],
+//             [205, 136],
+//             [268, 114],
+//             [334, 86],
+//             [402, 56],
+//           ].map(([cx, cy], i) => (
+//             <g key={i}>
+//               <circle
+//                 cx={cx}
+//                 cy={cy}
+//                 r='6'
+//                 fill='#F4F3EF'
+//                 stroke='#121212'
+//                 strokeWidth='2'
+//               />
+//               <circle
+//                 cx={cx}
+//                 cy={cy}
+//                 r='2.5'
+//                 fill={accentColor}
+//               />
+//             </g>
+//           ))}
+//         </svg>
+//       );
+//     }
+
+//     if (projectId === 'proj-scraper-portal') {
+//       return (
+//         <svg
+//           viewBox='0 0 480 260'
+//           style={{ width: '100%', height: '100%', display: 'block' }}>
+//           <rect
+//             x='34'
+//             y='42'
+//             width='116'
+//             height='176'
+//             fill='#F4F3EF'
+//             stroke='#121212'
+//             strokeWidth='1.5'
+//           />
+//           <line
+//             x1='48'
+//             y1='68'
+//             x2='132'
+//             y2='68'
+//             stroke='#121212'
+//             strokeWidth='2'
+//           />
+//           <line
+//             x1='48'
+//             y1='92'
+//             x2='118'
+//             y2='92'
+//             stroke='#8C8C84'
+//             strokeWidth='1.5'
+//           />
+//           <line
+//             x1='48'
+//             y1='112'
+//             x2='126'
+//             y2='112'
+//             stroke='#8C8C84'
+//             strokeWidth='1.5'
+//           />
+//           <line
+//             x1='48'
+//             y1='132'
+//             x2='104'
+//             y2='132'
+//             stroke='#8C8C84'
+//             strokeWidth='1.5'
+//           />
+//           <rect
+//             x='48'
+//             y='160'
+//             width='76'
+//             height='24'
+//             fill={accentColor}
+//           />
+
+//           <path
+//             d='M 150 90 C 210 90, 210 66, 270 66'
+//             fill='none'
+//             stroke='#121212'
+//             strokeWidth='1.5'
+//           />
+//           <path
+//             d='M 150 130 C 210 130, 210 130, 270 130'
+//             fill='none'
+//             stroke={accentColor}
+//             strokeWidth='2'
+//           />
+//           <path
+//             d='M 150 172 C 210 172, 210 194, 270 194'
+//             fill='none'
+//             stroke='#121212'
+//             strokeWidth='1.5'
+//           />
+
+//           {[46, 110, 174].map((y, idx) => (
+//             <g key={idx}>
+//               <rect
+//                 x='270'
+//                 y={y}
+//                 width='176'
+//                 height='40'
+//                 fill={idx === 1 ? '#121212' : '#F4F3EF'}
+//                 stroke='#121212'
+//                 strokeWidth='1.5'
+//               />
+//               <circle
+//                 cx='290'
+//                 cy={y + 20}
+//                 r='4'
+//                 fill={idx === 1 ? accentColor : '#121212'}
+//               />
+//               <line
+//                 x1='306'
+//                 y1={y + 20}
+//                 x2='424'
+//                 y2={y + 20}
+//                 stroke={idx === 1 ? '#F4F3EF' : '#121212'}
+//                 strokeWidth='1.5'
+//               />
+//             </g>
+//           ))}
+//         </svg>
+//       );
+//     }
+
+//     if (projectId === 'proj-eda-engine') {
+//       return (
+//         <svg
+//           viewBox='0 0 480 260'
+//           style={{ width: '100%', height: '100%', display: 'block' }}>
+//           <line
+//             x1='28'
+//             y1='212'
+//             x2='452'
+//             y2='212'
+//             stroke='#121212'
+//             strokeWidth='1.5'
+//           />
+//           <path
+//             d='M 36 212 C 110 212, 155 52, 240 52 C 325 52, 370 212, 444 212'
+//             fill={accentColor}
+//             stroke='#121212'
+//             strokeWidth='2.5'
+//           />
+//           <line
+//             x1='158'
+//             y1='40'
+//             x2='158'
+//             y2='224'
+//             stroke={accentColor}
+//             strokeWidth='1.5'
+//             strokeDasharray='4 4'
+//           />
+//           <line
+//             x1='322'
+//             y1='40'
+//             x2='322'
+//             y2='224'
+//             stroke={accentColor}
+//             strokeWidth='1.5'
+//             strokeDasharray='4 4'
+//           />
+//           <line
+//             x1='240'
+//             y1='36'
+//             x2='240'
+//             y2='224'
+//             stroke='#121212'
+//             strokeWidth='1.5'
+//           />
+//           <rect
+//             x='206'
+//             y='24'
+//             width='68'
+//             height='20'
+//             fill='#121212'
+//           />
+//           <text
+//             x='240'
+//             y='37'
+//             textAnchor='middle'
+//             fill='#F4F3EF'
+//             fontSize='9'
+//             fontFamily='JetBrains Mono, monospace'>
+//             95% CI
+//           </text>
+//         </svg>
+//       );
+//     }
+
+//     if (projectId === 'proj-survey-reconcile') {
+//       return (
+//         <svg
+//           viewBox='0 0 480 260'
+//           style={{ width: '100%', height: '100%', display: 'block' }}>
+//           {[62, 108, 154, 200].map((y, idx) => (
+//             <g key={y}>
+//               <rect
+//                 x='44'
+//                 y={y - 12}
+//                 width={310 - idx * 44}
+//                 height='22'
+//                 fill='#121212'
+//               />
+//               <rect
+//                 x={44 + (310 - idx * 44)}
+//                 y={y - 12}
+//                 width={65 + idx * 14}
+//                 height='22'
+//                 fill={accentColor}
+//               />
+//             </g>
+//           ))}
+//         </svg>
+//       );
+//     }
+
+//     if (projectId === 'proj-cli-suite') {
+//       return (
+//         <svg
+//           viewBox='0 0 480 260'
+//           style={{ width: '100%', height: '100%', display: 'block' }}>
+//           <rect
+//             x='42'
+//             y='42'
+//             width='396'
+//             height='176'
+//             fill='#121212'
+//             stroke='#121212'
+//             strokeWidth='2'
+//           />
+//           <circle
+//             cx='64'
+//             cy='62'
+//             r='4'
+//             fill={accentColor}
+//           />
+//           <circle
+//             cx='78'
+//             cy='62'
+//             r='4'
+//             fill='#5A5A54'
+//           />
+//           <circle
+//             cx='92'
+//             cy='62'
+//             r='4'
+//             fill='#5A5A54'
+//           />
+//           <line
+//             x1='42'
+//             y1='80'
+//             x2='438'
+//             y2='80'
+//             stroke='#2D2D2A'
+//             strokeWidth='1'
+//           />
+//           <text
+//             x='64'
+//             y='112'
+//             fill={accentColor}
+//             fontSize='13'
+//             fontFamily='JetBrains Mono, monospace'>
+//             $ gemini-cli --audit ./telemetry.csv
+//           </text>
+//           <text
+//             x='64'
+//             y='140'
+//             fill='#F4F3EF'
+//             fontSize='12'
+//             fontFamily='JetBrains Mono, monospace'>
+//             [OK] 13,042 rows validated in 18ms
+//           </text>
+//           <text
+//             x='64'
+//             y='168'
+//             fill='#A8A8A2'
+//             fontSize='12'
+//             fontFamily='JetBrains Mono, monospace'>
+//             [OK] Spearman rho = 0.784 (p &lt; 0.001)
+//           </text>
+//         </svg>
+//       );
+//     }
+
+//     const bars = [42, 68, 54, 92, 118, 84, 138, 108, 76, 126, 96, 62];
+//     return (
+//       <svg
+//         viewBox='0 0 480 260'
+//         style={{ width: '100%', height: '100%', display: 'block' }}>
+//         <line
+//           x1='28'
+//           y1='214'
+//           x2='452'
+//           y2='214'
+//           stroke='#121212'
+//           strokeWidth='1.5'
+//         />
+//         <line
+//           x1='28'
+//           y1='118'
+//           x2='452'
+//           y2='118'
+//           stroke={accentColor}
+//           strokeWidth='1.2'
+//           strokeDasharray='5 5'
+//         />
+//         {bars.map((h, i) => {
+//           const x = 38 + i * 34;
+//           const isAlert = h > 110;
+//           return (
+//             <rect
+//               key={i}
+//               x={x}
+//               y={214 - h}
+//               width='20'
+//               height={h}
+//               fill={isAlert ? accentColor : '#121212'}
+//               opacity={isAlert ? 1 : 0.82}
+//             />
+//           );
+//         })}
+//       </svg>
+//     );
+//   };
+
+//   return (
+//     <div
+//       style={{
+//         position: 'relative',
+//         width: '100%',
+//         height: '100%',
+//         backgroundColor: '#EAE7DF',
+//         backgroundImage: 'radial-gradient(#C2BFB5 1px, transparent 1px)',
+//         backgroundSize: '14px 14px',
+//         display: 'flex',
+//         flexDirection: 'column',
+//         justifyContent: 'space-between',
+//         padding: compact ? '12px' : '20px',
+//         color: '#121212',
+//       }}>
+//       <div
+//         style={{
+//           display: 'flex',
+//           justifyContent: 'space-between',
+//           alignItems: 'center',
+//           fontFamily: "'JetBrains Mono', monospace",
+//           fontSize: compact ? '9px' : '10px',
+//           letterSpacing: '0.08em',
+//           color: '#5A5A54',
+//         }}>
+//         <span>FIG.{index} | TELEMETRY CANVAS</span>
+//         <span style={{ color: accentColor, fontWeight: 700 }}>● LIVE SPEC</span>
+//       </div>
+
+//       <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
+//         {renderGraphic()}
+//       </div>
+
+//       {!compact && (
+//         <div
+//           style={{
+//             display: 'flex',
+//             justifyContent: 'space-between',
+//             fontFamily: "'JetBrains Mono', monospace",
+//             fontSize: '9px',
+//             color: '#5A5A54',
+//             borderTop: '1px solid #D6D3C9',
+//             paddingTop: '8px',
+//           }}>
+//           <span>RES | 60FPS VECTOR</span>
+//           <span>AUDIT VERIFIED</span>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+/**
+ * 12C. CASE INSPECTOR MEDIA & INFINITE ANIMATED CHART SUITE
+ * Supports Image, Video (direct file or YouTube/Vimeo), and 8 selectable infinite-loop SVG charts.
+ */
+export const DEFAULT_CHART_PRESETS = [
+  { value: 'telemetry_line', label: '01 | Telemetry Wave & Drift Line' },
+  { value: 'cluster_scatter', label: '02 | Dynamic Cluster Scatter' },
+  { value: 'equalizer_bar', label: '03 | Harmonic Distribution Bars' },
+  { value: 'radar_matrix', label: '04 | 6-Axis Capability Radar' },
+  { value: 'sankey_flow', label: '05 | Pipeline Stream Flow' },
+  { value: 'heatmap_grid', label: '06 | Correlation Heatmap Matrix' },
+  {
+    value: 'candlestick_volatility',
+    label: '07 | Range & Volatility Candles',
+  },
+  { value: 'neural_topology', label: '08 | Layered Inference Graph' },
+];
+
+function resolvePresetKey(item) {
+  const explicit = (item?.chart_preset || '').trim().toLowerCase();
+  if (explicit) return explicit;
+
+  // Backward-compatible fallback based on existing project id/category
+  const hint = `${item?.id || ''} ${item?.category || ''}`.toLowerCase();
+  if (
+    hint.includes('scatter') ||
+    hint.includes('cluster') ||
+    hint.includes('ml')
+  ) {
+    return 'cluster_scatter';
+  }
+  if (
+    hint.includes('bar') ||
+    hint.includes('salary') ||
+    hint.includes('score')
+  ) {
+    return 'equalizer_bar';
+  }
+  if (
+    hint.includes('radar') ||
+    hint.includes('skill') ||
+    hint.includes('audit')
+  ) {
+    return 'radar_matrix';
+  }
+  if (
+    hint.includes('flow') ||
+    hint.includes('pipeline') ||
+    hint.includes('etl')
+  ) {
+    return 'sankey_flow';
+  }
+  if (
+    hint.includes('heat') ||
+    hint.includes('matrix') ||
+    hint.includes('regional')
+  ) {
+    return 'heatmap_grid';
+  }
+  if (
+    hint.includes('candle') ||
+    hint.includes('cost') ||
+    hint.includes('finance')
+  ) {
+    return 'candlestick_volatility';
+  }
+  if (
+    hint.includes('neural') ||
+    hint.includes('graph') ||
+    hint.includes('ai')
+  ) {
+    return 'neural_topology';
+  }
+  return 'telemetry_line';
+}
+
+function getEmbedVideoUrl(url) {
+  if (!url) return null;
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
+  );
+  if (ytMatch) {
+    const id = ytMatch[1];
+    return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&rel=0`;
+  }
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeoMatch) {
+    return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&muted=1&loop=1&background=1`;
+  }
+  return null;
+}
+
+const CHART_KEYFRAMES_CSS = `
+  @keyframes mhdFlowDash {
+    to { stroke-dashoffset: -120; }
+  }
+  @keyframes mhdFlowDashReverse {
+    to { stroke-dashoffset: 120; }
+  }
+  @keyframes mhdScanSweepX {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(268px); }
+  }
+  @keyframes mhdBeaconPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.9; }
+    50% { transform: scale(1.75); opacity: 0.2; }
+  }
+  @keyframes mhdLineFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes mhdScatterOrbitA {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(5px, -6px) scale(1.18); }
+    66% { transform: translate(-4px, 4px) scale(0.92); }
+  }
+  @keyframes mhdScatterOrbitB {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    40% { transform: translate(-6px, -4px) scale(1.22); }
+    75% { transform: translate(4px, 5px) scale(0.9); }
+  }
+  @keyframes mhdSonarRing {
+    0% { transform: scale(0.5); opacity: 0.75; }
+    100% { transform: scale(2.35); opacity: 0; }
+  }
+  @keyframes mhdBarEqualizer {
+    0%, 100% { transform: scaleY(0.42); }
+    35% { transform: scaleY(1.08); }
+    70% { transform: scaleY(0.68); }
+  }
+  @keyframes mhdCapHover {
+    0%, 100% { transform: translateY(0px); }
+    35% { transform: translateY(-18px); }
+    70% { transform: translateY(-7px); }
+  }
+  @keyframes mhdRadarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes mhdPolyBreathe {
+    0%, 100% { transform: scale(0.94); }
+    50% { transform: scale(1.06); }
+  }
+  @keyframes mhdHeatCell {
+    0%, 100% { opacity: 0.16; }
+    50% { opacity: 0.92; }
+  }
+  @keyframes mhdReticleGlide {
+    0% { transform: translate(0px, 0px); }
+    25% { transform: translate(102px, 28px); }
+    50% { transform: translate(170px, 56px); }
+    75% { transform: translate(68px, 84px); }
+    100% { transform: translate(0px, 0px); }
+  }
+  @keyframes mhdCandleStretch {
+    0%, 100% { transform: scaleY(0.76); }
+    50% { transform: scaleY(1.24); }
+  }
+  @keyframes mhdSynapsePulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.35); }
+  }
+
+  .mhd-anim-box {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .mhd-anim-bar {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mhd-chart-svg * {
+      animation: none !important;
+    }
+  }
+`;
+
+const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
+  item,
   accentColor = '#D94E28',
-  compact = false,
+  inkColor = '#F4F3EF',
+  mutedColor = '#9E9E96',
+  borderColor = '#2E2E2B',
+  surfaceColor = '#1B1B19',
 }) {
-  const renderGraphic = () => {
-    if (projectId === 'proj-predictors') {
-      return (
-        <svg
-          viewBox='0 0 480 260'
-          style={{ width: '100%', height: '100%', display: 'block' }}>
-          {[40, 85, 130, 175, 220].map((y) => (
-            <line
-              key={y}
-              x1='28'
-              y1={y}
-              x2='452'
-              y2={y}
-              stroke='#C5C1B6'
-              strokeWidth='1'
-            />
-          ))}
-          <path
-            d='M 32 210 C 120 205, 175 145, 245 122 C 315 98, 375 62, 448 44'
-            fill='none'
-            stroke='#121212'
-            strokeWidth='2.5'
-          />
-          <path
-            d='M 32 225 C 120 218, 175 162, 245 138 C 315 115, 375 80, 448 62'
-            fill='none'
-            stroke={accentColor}
-            strokeWidth='1.5'
-            strokeDasharray='5 5'
-          />
-          {[
-            [86, 198],
-            [148, 174],
-            [205, 136],
-            [268, 114],
-            [334, 86],
-            [402, 56],
-          ].map(([cx, cy], i) => (
-            <g key={i}>
-              <circle
-                cx={cx}
-                cy={cy}
-                r='6'
-                fill='#F4F3EF'
-                stroke='#121212'
-                strokeWidth='2'
-              />
-              <circle
-                cx={cx}
-                cy={cy}
-                r='2.5'
-                fill={accentColor}
-              />
-            </g>
-          ))}
-        </svg>
-      );
-    }
-
-    if (projectId === 'proj-scraper-portal') {
-      return (
-        <svg
-          viewBox='0 0 480 260'
-          style={{ width: '100%', height: '100%', display: 'block' }}>
-          <rect
-            x='34'
-            y='42'
-            width='116'
-            height='176'
-            fill='#F4F3EF'
-            stroke='#121212'
-            strokeWidth='1.5'
-          />
-          <line
-            x1='48'
-            y1='68'
-            x2='132'
-            y2='68'
-            stroke='#121212'
-            strokeWidth='2'
-          />
-          <line
-            x1='48'
-            y1='92'
-            x2='118'
-            y2='92'
-            stroke='#8C8C84'
-            strokeWidth='1.5'
-          />
-          <line
-            x1='48'
-            y1='112'
-            x2='126'
-            y2='112'
-            stroke='#8C8C84'
-            strokeWidth='1.5'
-          />
-          <line
-            x1='48'
-            y1='132'
-            x2='104'
-            y2='132'
-            stroke='#8C8C84'
-            strokeWidth='1.5'
-          />
-          <rect
-            x='48'
-            y='160'
-            width='76'
-            height='24'
-            fill={accentColor}
-          />
-
-          <path
-            d='M 150 90 C 210 90, 210 66, 270 66'
-            fill='none'
-            stroke='#121212'
-            strokeWidth='1.5'
-          />
-          <path
-            d='M 150 130 C 210 130, 210 130, 270 130'
-            fill='none'
-            stroke={accentColor}
-            strokeWidth='2'
-          />
-          <path
-            d='M 150 172 C 210 172, 210 194, 270 194'
-            fill='none'
-            stroke='#121212'
-            strokeWidth='1.5'
-          />
-
-          {[46, 110, 174].map((y, idx) => (
-            <g key={idx}>
-              <rect
-                x='270'
-                y={y}
-                width='176'
-                height='40'
-                fill={idx === 1 ? '#121212' : '#F4F3EF'}
-                stroke='#121212'
-                strokeWidth='1.5'
-              />
-              <circle
-                cx='290'
-                cy={y + 20}
-                r='4'
-                fill={idx === 1 ? accentColor : '#121212'}
-              />
-              <line
-                x1='306'
-                y1={y + 20}
-                x2='424'
-                y2={y + 20}
-                stroke={idx === 1 ? '#F4F3EF' : '#121212'}
-                strokeWidth='1.5'
-              />
-            </g>
-          ))}
-        </svg>
-      );
-    }
-
-    if (projectId === 'proj-eda-engine') {
-      return (
-        <svg
-          viewBox='0 0 480 260'
-          style={{ width: '100%', height: '100%', display: 'block' }}>
-          <line
-            x1='28'
-            y1='212'
-            x2='452'
-            y2='212'
-            stroke='#121212'
-            strokeWidth='1.5'
-          />
-          <path
-            d='M 36 212 C 110 212, 155 52, 240 52 C 325 52, 370 212, 444 212'
-            fill={accentColor}
-            stroke='#121212'
-            strokeWidth='2.5'
-          />
-          <line
-            x1='158'
-            y1='40'
-            x2='158'
-            y2='224'
-            stroke={accentColor}
-            strokeWidth='1.5'
-            strokeDasharray='4 4'
-          />
-          <line
-            x1='322'
-            y1='40'
-            x2='322'
-            y2='224'
-            stroke={accentColor}
-            strokeWidth='1.5'
-            strokeDasharray='4 4'
-          />
-          <line
-            x1='240'
-            y1='36'
-            x2='240'
-            y2='224'
-            stroke='#121212'
-            strokeWidth='1.5'
-          />
-          <rect
-            x='206'
-            y='24'
-            width='68'
-            height='20'
-            fill='#121212'
-          />
-          <text
-            x='240'
-            y='37'
-            textAnchor='middle'
-            fill='#F4F3EF'
-            fontSize='9'
-            fontFamily='JetBrains Mono, monospace'>
-            95% CI
-          </text>
-        </svg>
-      );
-    }
-
-    if (projectId === 'proj-survey-reconcile') {
-      return (
-        <svg
-          viewBox='0 0 480 260'
-          style={{ width: '100%', height: '100%', display: 'block' }}>
-          {[62, 108, 154, 200].map((y, idx) => (
-            <g key={y}>
-              <rect
-                x='44'
-                y={y - 12}
-                width={310 - idx * 44}
-                height='22'
-                fill='#121212'
-              />
-              <rect
-                x={44 + (310 - idx * 44)}
-                y={y - 12}
-                width={65 + idx * 14}
-                height='22'
-                fill={accentColor}
-              />
-            </g>
-          ))}
-        </svg>
-      );
-    }
-
-    if (projectId === 'proj-cli-suite') {
-      return (
-        <svg
-          viewBox='0 0 480 260'
-          style={{ width: '100%', height: '100%', display: 'block' }}>
-          <rect
-            x='42'
-            y='42'
-            width='396'
-            height='176'
-            fill='#121212'
-            stroke='#121212'
-            strokeWidth='2'
-          />
-          <circle
-            cx='64'
-            cy='62'
-            r='4'
-            fill={accentColor}
-          />
-          <circle
-            cx='78'
-            cy='62'
-            r='4'
-            fill='#5A5A54'
-          />
-          <circle
-            cx='92'
-            cy='62'
-            r='4'
-            fill='#5A5A54'
-          />
-          <line
-            x1='42'
-            y1='80'
-            x2='438'
-            y2='80'
-            stroke='#2D2D2A'
-            strokeWidth='1'
-          />
-          <text
-            x='64'
-            y='112'
-            fill={accentColor}
-            fontSize='13'
-            fontFamily='JetBrains Mono, monospace'>
-            $ gemini-cli --audit ./telemetry.csv
-          </text>
-          <text
-            x='64'
-            y='140'
-            fill='#F4F3EF'
-            fontSize='12'
-            fontFamily='JetBrains Mono, monospace'>
-            [OK] 13,042 rows validated in 18ms
-          </text>
-          <text
-            x='64'
-            y='168'
-            fill='#A8A8A2'
-            fontSize='12'
-            fontFamily='JetBrains Mono, monospace'>
-            [OK] Spearman rho = 0.784 (p &lt; 0.001)
-          </text>
-        </svg>
-      );
-    }
-
-    const bars = [42, 68, 54, 92, 118, 84, 138, 108, 76, 126, 96, 62];
-    return (
-      <svg
-        viewBox='0 0 480 260'
-        style={{ width: '100%', height: '100%', display: 'block' }}>
-        <line
-          x1='28'
-          y1='214'
-          x2='452'
-          y2='214'
-          stroke='#121212'
-          strokeWidth='1.5'
-        />
-        <line
-          x1='28'
-          y1='118'
-          x2='452'
-          y2='118'
-          stroke={accentColor}
-          strokeWidth='1.2'
-          strokeDasharray='5 5'
-        />
-        {bars.map((h, i) => {
-          const x = 38 + i * 34;
-          const isAlert = h > 110;
-          return (
-            <rect
-              key={i}
-              x={x}
-              y={214 - h}
-              width='20'
-              height={h}
-              fill={isAlert ? accentColor : '#121212'}
-              opacity={isAlert ? 1 : 0.82}
-            />
-          );
-        })}
-      </svg>
-    );
-  };
+  const preset = resolvePresetKey(item);
+  const uid = `${item?.id || 'node'}-${preset}`.replace(/[^a-zA-Z0-9_-]/g, '_');
 
   return (
     <div
@@ -3200,63 +3442,1375 @@ export function ProjectVisualArtwork({
         position: 'relative',
         width: '100%',
         height: '100%',
-        backgroundColor: '#EAE7DF',
-        backgroundImage: 'radial-gradient(#C2BFB5 1px, transparent 1px)',
-        backgroundSize: '14px 14px',
+        backgroundColor: surfaceColor,
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: compact ? '12px' : '20px',
-        color: '#121212',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+      }}>
+      <style>{CHART_KEYFRAMES_CSS}</style>
+
+      <svg
+        className='mhd-chart-svg'
+        viewBox='0 0 360 220'
+        style={{ width: '100%', height: '100%', display: 'block' }}>
+        <defs>
+          <pattern
+            id={`mhd-grid-${uid}`}
+            width='24'
+            height='24'
+            patternUnits='userSpaceOnUse'>
+            <path
+              d='M 24 0 L 0 0 0 24'
+              fill='none'
+              stroke={borderColor}
+              strokeWidth='0.7'
+              strokeOpacity='0.65'
+            />
+          </pattern>
+          <linearGradient
+            id={`mhd-accent-grad-${uid}`}
+            x1='0'
+            y1='0'
+            x2='0'
+            y2='1'>
+            <stop
+              offset='0%'
+              stopColor={accentColor}
+              stopOpacity='0.34'
+            />
+            <stop
+              offset='100%'
+              stopColor={accentColor}
+              stopOpacity='0.0'
+            />
+          </linearGradient>
+        </defs>
+
+        {/* Subtle Architectural Grid Backdrop */}
+        <rect
+          width='360'
+          height='220'
+          fill={`url(#mhd-grid-${uid})`}
+        />
+
+        {/* 1. TELEMETRY LINE */}
+        {preset === 'telemetry_line' && (
+          <g>
+            <path
+              d='M 24 148 Q 78 96, 126 118 T 228 74 T 336 52 L 336 176 L 24 176 Z'
+              fill={`url(#mhd-accent-grad-${uid})`}
+              style={{ animation: 'mhdLineFloat 4.8s ease-in-out infinite' }}
+            />
+            <path
+              d='M 24 156 C 85 142, 130 165, 185 130 C 240 96, 285 124, 336 98'
+              fill='none'
+              stroke={mutedColor}
+              strokeWidth='1.5'
+              strokeDasharray='5 5'
+              style={{ animation: 'mhdFlowDashReverse 6s linear infinite' }}
+            />
+            <path
+              d='M 24 148 Q 78 96, 126 118 T 228 74 T 336 52'
+              fill='none'
+              stroke={accentColor}
+              strokeWidth='2.8'
+              strokeLinecap='round'
+              strokeDasharray='18 6'
+              style={{ animation: 'mhdFlowDash 2.8s linear infinite' }}
+            />
+            <g style={{ animation: 'mhdScanSweepX 5.4s ease-in-out infinite' }}>
+              <line
+                x1='44'
+                y1='24'
+                x2='44'
+                y2='190'
+                stroke={inkColor}
+                strokeWidth='1'
+                strokeDasharray='3 3'
+                strokeOpacity='0.55'
+              />
+              <circle
+                className='mhd-anim-box'
+                cx='44'
+                cy='112'
+                r='6'
+                fill={accentColor}
+                style={{
+                  animation: 'mhdBeaconPulse 1.8s ease-in-out infinite',
+                }}
+              />
+              <circle
+                cx='44'
+                cy='112'
+                r='3'
+                fill={inkColor}
+              />
+            </g>
+            <circle
+              className='mhd-anim-box'
+              cx='228'
+              cy='74'
+              r='8'
+              fill='none'
+              stroke={accentColor}
+              strokeWidth='1.5'
+              style={{ animation: 'mhdSonarRing 2.2s ease-out infinite' }}
+            />
+            <circle
+              cx='228'
+              cy='74'
+              r='3.5'
+              fill={accentColor}
+            />
+          </g>
+        )}
+
+        {/* 2. CLUSTER SCATTER */}
+        {preset === 'cluster_scatter' && (
+          <g>
+            <line
+              x1='36'
+              y1='178'
+              x2='324'
+              y2='44'
+              stroke={mutedColor}
+              strokeWidth='1.2'
+              strokeDasharray='6 6'
+              style={{ animation: 'mhdFlowDash 5s linear infinite' }}
+            />
+            {[
+              { cx: 102, cy: 138, delay: '0s' },
+              { cx: 194, cy: 102, delay: '0.8s' },
+              { cx: 274, cy: 66, delay: '1.6s' },
+            ].map((c, idx) => (
+              <g key={idx}>
+                <circle
+                  className='mhd-anim-box'
+                  cx={c.cx}
+                  cy={c.cy}
+                  r='14'
+                  fill='none'
+                  stroke={accentColor}
+                  strokeWidth='1.3'
+                  style={{
+                    animation: `mhdSonarRing 2.8s ease-out ${c.delay} infinite`,
+                  }}
+                />
+                <circle
+                  cx={c.cx}
+                  cy={c.cy}
+                  r='4'
+                  fill={accentColor}
+                />
+              </g>
+            ))}
+            {[
+              [84, 126, 3.2, '0s', 'A'],
+              [116, 152, 4.0, '0.4s', 'B'],
+              [92, 156, 2.8, '0.9s', 'A'],
+              [122, 124, 3.6, '1.2s', 'B'],
+              [76, 144, 3.1, '0.2s', 'B'],
+              [176, 88, 3.5, '0.5s', 'A'],
+              [210, 116, 2.9, '1.1s', 'B'],
+              [184, 118, 3.8, '0.3s', 'A'],
+              [214, 86, 3.3, '1.4s', 'B'],
+              [198, 76, 4.1, '0.7s', 'A'],
+              [256, 54, 3.0, '0.6s', 'B'],
+              [292, 78, 3.7, '1.0s', 'A'],
+              [262, 82, 2.7, '1.5s', 'B'],
+              [296, 52, 3.4, '0.2s', 'A'],
+              [280, 44, 3.9, '0.9s', 'B'],
+            ].map(([x, y, r, delay, mode], i) => (
+              <circle
+                key={i}
+                className='mhd-anim-box'
+                cx={x}
+                cy={y}
+                r={r}
+                fill={i % 3 === 0 ? accentColor : inkColor}
+                fillOpacity={i % 3 === 0 ? 0.92 : 0.72}
+                style={{
+                  animation: `mhdScatterOrbit${mode} ${3.2 + (i % 4) * 0.45}s ease-in-out ${delay} infinite`,
+                }}
+              />
+            ))}
+          </g>
+        )}
+
+        {/* 3. EQUALIZER BAR */}
+        {preset === 'equalizer_bar' && (
+          <g>
+            <line
+              x1='28'
+              y1='182'
+              x2='332'
+              y2='182'
+              stroke={borderColor}
+              strokeWidth='1.5'
+            />
+            <line
+              x1='28'
+              y1='104'
+              x2='332'
+              y2='104'
+              stroke={accentColor}
+              strokeWidth='1.2'
+              strokeDasharray='5 5'
+              style={{ animation: 'mhdFlowDash 4s linear infinite' }}
+            />
+            {[46, 68, 92, 118, 134, 122, 96, 74, 110, 138, 126, 88, 62].map(
+              (h, idx) => {
+                const x = 36 + idx * 22.5;
+                const y = 182 - h;
+                const isPeak = idx === 3 || idx === 9;
+                const dur = `${1.9 + (idx % 5) * 0.28}s`;
+                const delay = `${idx * 0.14}s`;
+                return (
+                  <g key={idx}>
+                    <rect
+                      className='mhd-anim-bar'
+                      x={x}
+                      y={y}
+                      width='14'
+                      height={h}
+                      rx='1.5'
+                      fill={isPeak ? accentColor : inkColor}
+                      fillOpacity={isPeak ? 0.95 : 0.75}
+                      style={{
+                        animation: `mhdBarEqualizer ${dur} ease-in-out ${delay} infinite`,
+                      }}
+                    />
+                    <rect
+                      className='mhd-anim-box'
+                      x={x}
+                      y={y - 7}
+                      width='14'
+                      height='2.5'
+                      fill={accentColor}
+                      style={{
+                        animation: `mhdCapHover ${dur} ease-in-out ${delay} infinite`,
+                      }}
+                    />
+                  </g>
+                );
+              },
+            )}
+          </g>
+        )}
+
+        {/* 4. RADAR MATRIX */}
+        {preset === 'radar_matrix' && (
+          <g transform='translate(180, 110)'>
+            {[26, 52, 78].map((rad, idx) => (
+              <polygon
+                key={idx}
+                points={[0, 1, 2, 3, 4, 5]
+                  .map((k) => {
+                    const ang = (Math.PI / 3) * k - Math.PI / 2;
+                    return `${(Math.cos(ang) * rad).toFixed(1)},${(Math.sin(ang) * rad).toFixed(1)}`;
+                  })
+                  .join(' ')}
+                fill='none'
+                stroke={borderColor}
+                strokeWidth='1'
+              />
+            ))}
+            {[0, 1, 2, 3, 4, 5].map((k) => {
+              const ang = (Math.PI / 3) * k - Math.PI / 2;
+              return (
+                <line
+                  key={k}
+                  x1='0'
+                  y1='0'
+                  x2={(Math.cos(ang) * 82).toFixed(1)}
+                  y2={(Math.sin(ang) * 82).toFixed(1)}
+                  stroke={borderColor}
+                  strokeWidth='1'
+                />
+              );
+            })}
+            <g style={{ animation: 'mhdRadarSpin 6s linear infinite' }}>
+              <line
+                x1='0'
+                y1='0'
+                x2='0'
+                y2='-82'
+                stroke={accentColor}
+                strokeWidth='2'
+              />
+              <circle
+                cx='0'
+                cy='-82'
+                r='3'
+                fill={accentColor}
+              />
+            </g>
+            <g
+              style={{ animation: 'mhdPolyBreathe 3.4s ease-in-out infinite' }}>
+              <polygon
+                points='0,-66 56,-28 48,38 0,62 -58,30 -44,-34'
+                fill={accentColor}
+                fillOpacity='0.24'
+                stroke={accentColor}
+                strokeWidth='2'
+              />
+              {[
+                [0, -66],
+                [56, -28],
+                [48, 38],
+                [0, 62],
+                [-58, 30],
+                [-44, -34],
+              ].map(([vx, vy], i) => (
+                <circle
+                  key={i}
+                  cx={vx}
+                  cy={vy}
+                  r='3.2'
+                  fill={inkColor}
+                />
+              ))}
+            </g>
+          </g>
+        )}
+
+        {/* 5. SANKEY FLOW */}
+        {preset === 'sankey_flow' && (
+          <g>
+            {[
+              {
+                d: 'M 42 54 C 115 54, 115 84, 180 84',
+                w: 3.2,
+                accent: true,
+                dur: '2.2s',
+              },
+              {
+                d: 'M 42 110 C 115 110, 115 84, 180 84',
+                w: 2,
+                accent: false,
+                dur: '2.9s',
+              },
+              {
+                d: 'M 42 110 C 115 110, 115 144, 180 144',
+                w: 2.6,
+                accent: true,
+                dur: '2.5s',
+              },
+              {
+                d: 'M 42 166 C 115 166, 115 144, 180 144',
+                w: 2,
+                accent: false,
+                dur: '3.2s',
+              },
+              {
+                d: 'M 180 84 C 245 84, 245 58, 318 58',
+                w: 3,
+                accent: true,
+                dur: '2.0s',
+              },
+              {
+                d: 'M 180 84 C 245 84, 245 114, 318 114',
+                w: 2,
+                accent: false,
+                dur: '2.7s',
+              },
+              {
+                d: 'M 180 144 C 245 144, 245 114, 318 114',
+                w: 2.5,
+                accent: true,
+                dur: '2.4s',
+              },
+              {
+                d: 'M 180 144 C 245 144, 245 168, 318 168',
+                w: 2,
+                accent: false,
+                dur: '3.1s',
+              },
+            ].map((pipe, idx) => (
+              <g key={idx}>
+                <path
+                  d={pipe.d}
+                  fill='none'
+                  stroke={borderColor}
+                  strokeWidth={pipe.w + 2}
+                  strokeOpacity='0.5'
+                />
+                <path
+                  d={pipe.d}
+                  fill='none'
+                  stroke={pipe.accent ? accentColor : inkColor}
+                  strokeWidth={pipe.w}
+                  strokeDasharray='12 12'
+                  style={{
+                    animation: `mhdFlowDash ${pipe.dur} linear infinite`,
+                  }}
+                />
+              </g>
+            ))}
+            {[
+              [42, 54],
+              [42, 110],
+              [42, 166],
+              [180, 84],
+              [180, 144],
+              [318, 58],
+              [318, 114],
+              [318, 168],
+            ].map(([nx, ny], i) => (
+              <g key={i}>
+                <circle
+                  className='mhd-anim-box'
+                  cx={nx}
+                  cy={ny}
+                  r='6'
+                  fill={surfaceColor}
+                  stroke={i === 3 || i === 4 ? accentColor : inkColor}
+                  strokeWidth='2'
+                  style={{
+                    animation: `mhdSynapsePulse 2.4s ease-in-out ${i * 0.25}s infinite`,
+                  }}
+                />
+              </g>
+            ))}
+          </g>
+        )}
+
+        {/* 6. HEATMAP GRID */}
+        {preset === 'heatmap_grid' && (
+          <g>
+            {Array.from({ length: 5 }).map((_, r) =>
+              Array.from({ length: 8 }).map((__, c) => {
+                const x = 44 + c * 34;
+                const y = 36 + r * 28;
+                const hot = (r + c) % 3 === 0;
+                return (
+                  <rect
+                    key={`${r}-${c}`}
+                    x={x}
+                    y={y}
+                    width='28'
+                    height='22'
+                    rx='2'
+                    fill={hot ? accentColor : inkColor}
+                    style={{
+                      animation: `mhdHeatCell ${2.4 + ((r + c) % 4) * 0.45}s ease-in-out ${(r * 0.22 + c * 0.15).toFixed(2)}s infinite`,
+                    }}
+                  />
+                );
+              }),
+            )}
+            <rect
+              x='42'
+              y='34'
+              width='32'
+              height='26'
+              rx='3'
+              fill='none'
+              stroke={inkColor}
+              strokeWidth='2'
+              style={{ animation: 'mhdReticleGlide 6.5s ease-in-out infinite' }}
+            />
+          </g>
+        )}
+
+        {/* 7. CANDLESTICK VOLATILITY */}
+        {preset === 'candlestick_volatility' && (
+          <g>
+            <path
+              d='M 32 150 Q 110 128, 180 106 T 328 66'
+              fill='none'
+              stroke={mutedColor}
+              strokeWidth='1.6'
+              strokeDasharray='6 4'
+              style={{ animation: 'mhdFlowDash 3.6s linear infinite' }}
+            />
+            {[
+              [44, 118, 42, true],
+              [72, 108, 36, false],
+              [100, 96, 48, true],
+              [128, 104, 32, false],
+              [156, 84, 46, true],
+              [184, 78, 38, true],
+              [212, 90, 34, false],
+              [240, 68, 50, true],
+              [268, 62, 36, true],
+              [296, 72, 32, false],
+              [324, 50, 44, true],
+            ].map(([x, top, len, up], idx) => (
+              <g
+                key={idx}
+                className='mhd-anim-box'
+                style={{
+                  animation: `mhdCandleStretch ${2.2 + (idx % 4) * 0.35}s ease-in-out ${idx * 0.16}s infinite`,
+                }}>
+                <line
+                  x1={x}
+                  y1={top - 12}
+                  x2={x}
+                  y2={top + len + 12}
+                  stroke={up ? accentColor : inkColor}
+                  strokeWidth='1.4'
+                />
+                <rect
+                  x={x - 6}
+                  y={top}
+                  width='12'
+                  height={len}
+                  rx='1.5'
+                  fill={up ? accentColor : surfaceColor}
+                  stroke={up ? accentColor : inkColor}
+                  strokeWidth='1.6'
+                />
+              </g>
+            ))}
+          </g>
+        )}
+
+        {/* 8. NEURAL TOPOLOGY */}
+        {preset === 'neural_topology' && (
+          <g>
+            {(() => {
+              const l1 = [48, 88, 128, 168];
+              const l2 = [38, 74, 110, 146, 182];
+              const l3 = [68, 110, 152];
+              return (
+                <>
+                  {l1.map((y1, i) =>
+                    l2.map((y2, j) => (
+                      <line
+                        key={`a-${i}-${j}`}
+                        x1='74'
+                        y1={y1}
+                        x2='180'
+                        y2={y2}
+                        stroke={(i + j) % 3 === 0 ? accentColor : borderColor}
+                        strokeWidth={(i + j) % 3 === 0 ? '1.4' : '0.9'}
+                        strokeDasharray={(i + j) % 3 === 0 ? '8 8' : 'none'}
+                        style={
+                          (i + j) % 3 === 0
+                            ? { animation: 'mhdFlowDash 2.4s linear infinite' }
+                            : undefined
+                        }
+                      />
+                    )),
+                  )}
+                  {l2.map((y2, i) =>
+                    l3.map((y3, j) => (
+                      <line
+                        key={`b-${i}-${j}`}
+                        x1='180'
+                        y1={y2}
+                        x2='286'
+                        y2={y3}
+                        stroke={(i + j) % 2 === 0 ? accentColor : borderColor}
+                        strokeWidth={(i + j) % 2 === 0 ? '1.4' : '0.9'}
+                        strokeDasharray={(i + j) % 2 === 0 ? '8 8' : 'none'}
+                        style={
+                          (i + j) % 2 === 0
+                            ? { animation: 'mhdFlowDash 2.1s linear infinite' }
+                            : undefined
+                        }
+                      />
+                    )),
+                  )}
+                  {l1.map((y, i) => (
+                    <circle
+                      key={`n1-${i}`}
+                      className='mhd-anim-box'
+                      cx='74'
+                      cy={y}
+                      r='5.5'
+                      fill={surfaceColor}
+                      stroke={inkColor}
+                      strokeWidth='2'
+                      style={{
+                        animation: `mhdSynapsePulse 2.4s ease-in-out ${i * 0.2}s infinite`,
+                      }}
+                    />
+                  ))}
+                  {l2.map((y, i) => (
+                    <circle
+                      key={`n2-${i}`}
+                      className='mhd-anim-box'
+                      cx='180'
+                      cy={y}
+                      r='6'
+                      fill={surfaceColor}
+                      stroke={accentColor}
+                      strokeWidth='2'
+                      style={{
+                        animation: `mhdSynapsePulse 2.4s ease-in-out ${0.4 + i * 0.18}s infinite`,
+                      }}
+                    />
+                  ))}
+                  {l3.map((y, i) => (
+                    <circle
+                      key={`n3-${i}`}
+                      className='mhd-anim-box'
+                      cx='286'
+                      cy={y}
+                      r='6.5'
+                      fill={accentColor}
+                      style={{
+                        animation: `mhdSynapsePulse 2.4s ease-in-out ${0.8 + i * 0.25}s infinite`,
+                      }}
+                    />
+                  ))}
+                </>
+              );
+            })()}
+          </g>
+        )}
+
+        {/* Corner Telemetry Watermark */}
+        <text
+          x='16'
+          y='206'
+          fill={mutedColor}
+          fontFamily="'JetBrains Mono', monospace"
+          fontSize='8.5'
+          letterSpacing='0.12em'>
+          {`LIVE | ${preset.toUpperCase()}`}
+        </text>
+      </svg>
+    </div>
+  );
+});
+
+function CaseInspectorMediaFrame({
+  item,
+  accentColor,
+  deckInk,
+  deckMuted,
+  deckBorder,
+  deckSurface,
+}) {
+  const [mediaError, setMediaError] = useState(false);
+
+  useEffect(() => {
+    setMediaError(false);
+  }, [item?.id, item?.media_type, item?.media_url]);
+
+  const mode = (item?.media_type || 'chart').trim().toLowerCase();
+  const url = (item?.media_url || '').trim();
+  const hasValidMedia =
+    Boolean(url) && !mediaError && (mode === 'image' || mode === 'video');
+  const embedUrl = mode === 'video' ? getEmbedVideoUrl(url) : null;
+
+  if (hasValidMedia && mode === 'image') {
+    return (
+      <img
+        src={url}
+        alt={item?.title || 'Case preview'}
+        loading='lazy'
+        onError={() => setMediaError(true)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+        }}
+      />
+    );
+  }
+
+  if (hasValidMedia && mode === 'video') {
+    if (embedUrl) {
+      return (
+        <iframe
+          src={embedUrl}
+          title={item?.title || 'Case video'}
+          allow='autoplay; fullscreen; picture-in-picture'
+          style={{
+            width: '100%',
+            height: '100%',
+            border: 'none',
+            display: 'block',
+            pointerEvents: 'none',
+          }}
+        />
+      );
+    }
+
+    return (
+      <video
+        key={url}
+        src={url}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload='metadata'
+        onError={() => setMediaError(true)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+        }}
+      />
+    );
+  }
+
+  return (
+    <ProjectChartCanvas
+      item={item}
+      accentColor={accentColor}
+      inkColor={deckInk}
+      mutedColor={deckMuted}
+      borderColor={deckBorder}
+      surfaceColor={deckSurface}
+    />
+  );
+}
+
+export const ProjectVisualArtwork = React.memo(function ProjectVisualArtwork({
+  item,
+  projectId,
+  project_id,
+  index = '01',
+  title = '',
+  category = '',
+  mediaType,
+  media_type,
+  mediaUrl,
+  media_url,
+  chartPreset,
+  chart_preset,
+  accentColor = '#D94E28',
+  inkColor = '#F4F3EF',
+  mutedColor = '#9E9E96',
+  borderColor = '#2E2E2B',
+  surfaceColor = '#1B1B19',
+}) {
+  const resolvedItem = item || {
+    id: projectId || project_id || 'proj-mbg-telemetry',
+    index,
+    title: title || `Case ${index}`,
+    category,
+    media_type: mediaType || media_type || 'chart',
+    media_url: mediaUrl || media_url || '',
+    chart_preset: chartPreset || chart_preset || '',
+  };
+
+  return (
+    <CaseInspectorMediaFrame
+      item={resolvedItem}
+      accentColor={accentColor}
+      deckInk={inkColor}
+      deckMuted={mutedColor}
+      deckBorder={borderColor}
+      deckSurface={surfaceColor}
+    />
+  );
+});
+/*
+- 12B. HANGEUL PIXEL PORTAL GATES ("무함마드" ZOOM-IN APERTURE & CLOSING LIFT)
+- Responsive across mobile portrait/landscape, desktop, 4K ultrawide, reduced-motion,
+- and continuous dark/light theme intensity interpolation (0..100).
+ */
+const HANGEUL_MUHAMMAD_GLYPHS = [
+  // 무 (Mu) — 9x12 symmetric around col 4
+  [
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0, 0, 0],
+  ],
+  // 함 (Ham) — 9x12 balanced ㅎ + ㅏ over 7-col batchim ㅁ
+  [
+    [0, 0, 1, 0, 0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 1, 1, 1, 0, 0, 1, 1, 1],
+    [0, 1, 0, 1, 0, 0, 1, 0, 0],
+    [0, 1, 1, 1, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 1, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+  ],
+  // 마 (Ma) — 9x12 proportional 5x7 ㅁ beside full-height ㅏ
+  [
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1, 0, 1, 0, 0],
+    [1, 0, 0, 0, 1, 0, 1, 0, 0],
+    [1, 0, 0, 0, 1, 0, 1, 0, 0],
+    [1, 0, 0, 0, 1, 0, 1, 1, 1],
+    [1, 0, 0, 0, 1, 0, 1, 0, 0],
+    [1, 0, 0, 0, 1, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 0, 0],
+  ],
+  // 드 (Deu) — 9x12 7-col ㄷ aligned over full-width ㅡ
+  [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ],
+];
+
+// 420x guarantees 100% viewport coverage from 320px phones up to 3840px 4K ultrawide displays
+const HANGEUL_MAX_ZOOM = 420;
+
+const HANGEUL_PIXELS = (() => {
+  const glyphCols = 9;
+  const glyphRows = 12;
+  const charGap = 2;
+  const active = [];
+  const ghost = [];
+
+  HANGEUL_MUHAMMAD_GLYPHS.forEach((matrix, gIdx) => {
+    const xOffset = gIdx * (glyphCols + charGap);
+    for (let r = 0; r < glyphRows; r++) {
+      for (let c = 0; c < glyphCols; c++) {
+        const x = xOffset + c;
+        if (matrix[r][c] === 1) {
+          active.push({ x, y: r, key: `${gIdx}-${r}-${c}` });
+        } else {
+          ghost.push({ x, y: r, key: `g-${gIdx}-${r}-${c}` });
+        }
+      }
+    }
+  });
+
+  const totalCols = glyphCols * 4 + charGap * 3;
+  // Exact center of solid junction pixel on ㅏ of 마 (x = 28, y = 5)
+  const originX = (((28 + 0.5) / totalCols) * 100).toFixed(3);
+  const originY = (((5 + 0.5) / glyphRows) * 100).toFixed(3);
+
+  return {
+    active,
+    ghost,
+    cols: totalCols,
+    rows: glyphRows,
+    originPct: `${originX}% ${originY}%`,
+  };
+})();
+function useThemeIntensity() {
+  const [intensity, setIntensity] = useState(() => {
+    if (typeof window === 'undefined') return 0;
+    const raw = Number(localStorage.getItem('mhd_theme_intensity') || 0);
+    return Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+  });
+
+  useEffect(() => {
+    const onTheme = (e) => {
+      const val = e?.detail?.intensity;
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        setIntensity(Math.min(100, Math.max(0, val)));
+      }
+    };
+    window.addEventListener('mhd-theme-change', onTheme);
+    return () => window.removeEventListener('mhd-theme-change', onTheme);
+  }, []);
+
+  return intensity;
+}
+
+const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
+  fillColor = '#121212',
+  ghostGroupRef = null,
+}) {
+  const tileSize = 0.84;
+  const inset = (1 - tileSize) / 2;
+
+  return (
+    <svg
+      viewBox={`0 0 ${HANGEUL_PIXELS.cols} ${HANGEUL_PIXELS.rows}`}
+      shapeRendering='crispEdges'
+      style={{
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        overflow: 'visible',
+      }}>
+      <g ref={ghostGroupRef}>
+        {HANGEUL_PIXELS.ghost.map((pt) => (
+          <rect
+            key={pt.key}
+            x={pt.x + 0.39}
+            y={pt.y + 0.39}
+            width={0.22}
+            height={0.22}
+            fill='var(--theme-ink, #121212)'
+            fillOpacity={0.13}
+          />
+        ))}
+      </g>
+      <g>
+        {HANGEUL_PIXELS.active.map((pt) => (
+          <rect
+            key={pt.key}
+            x={pt.x + inset}
+            y={pt.y + inset}
+            width={tileSize}
+            height={tileSize}
+            fill={fillColor}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+});
+
+/**
+- PORTAL A: Pure geometric zoom into "무함마드" pixel until it fills 100% of the screen.
+- Automatically flips pixel polarity (#121212 in light mode, #F4F3EF in dark mode).
+ */
+export function PixelHangeulPortalEnter({
+  accentColor = '#D94E28',
+  chamberBg = '#121212',
+}) {
+  const sectionRef = useRef(null);
+  const glyphWrapRef = useRef(null);
+  const ghostGroupRef = useRef(null);
+  const hudFadeRef = useRef(null);
+  const innerPromptRef = useRef(null);
+  const themeIntensity = useThemeIntensity();
+
+  const isDarkTheme = themeIntensity >= 50;
+  const effectiveFill = isDarkTheme ? '#F4F3EF' : chamberBg;
+  const effectivePromptInk = isDarkTheme ? '#121212' : '#F4F3EF';
+
+  useLayoutEffect(() => {
+    if (glyphWrapRef.current) {
+      gsap.set(glyphWrapRef.current, {
+        scale: 1,
+        transformOrigin: HANGEUL_PIXELS.originPct,
+      });
+    }
+    if (ghostGroupRef.current) {
+      gsap.set(ghostGroupRef.current, { opacity: 1 });
+    }
+    if (innerPromptRef.current) {
+      gsap.set(innerPromptRef.current, { opacity: 0, y: 14 });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!sectionRef.current || !glyphWrapRef.current) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        isDesktop:
+          '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        isTouch:
+          '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions;
+
+        if (reduceMotion) {
+          gsap.set(glyphWrapRef.current, {
+            scale: 1,
+            transformOrigin: HANGEUL_PIXELS.originPct,
+          });
+          return;
+        }
+
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: isDesktop ? '+=130%' : '+=95%',
+          pin: true,
+          anticipatePin: 1,
+          scrub: 0.65,
+          onUpdate: (self) => {
+            const p = self.progress;
+            const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            const scale = Math.pow(HANGEUL_MAX_ZOOM, eased);
+
+            gsap.set(glyphWrapRef.current, {
+              scale,
+              transformOrigin: HANGEUL_PIXELS.originPct,
+            });
+
+            if (ghostGroupRef.current) {
+              gsap.set(ghostGroupRef.current, {
+                opacity: Math.max(0, 1 - p * 4.5),
+              });
+            }
+
+            if (hudFadeRef.current) {
+              gsap.set(hudFadeRef.current, {
+                opacity: Math.max(0, 1 - p * 4.5),
+                y: -p * 28,
+              });
+            }
+
+            if (innerPromptRef.current) {
+              const promptOpacity =
+                p <= 0.8 ? 0 : Math.min(1, (p - 0.8) / 0.18);
+              gsap.set(innerPromptRef.current, {
+                opacity: promptOpacity,
+                y: (1 - promptOpacity) * 12,
+              });
+            }
+          },
+        });
+      },
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100dvh',
+        minHeight: '100vh',
+        overflow: 'hidden',
+        backgroundColor: 'var(--theme-bg, #F4F3EF)',
+        color: 'var(--theme-ink, #121212)',
+        borderBottom: '1px solid var(--theme-border, #D6D3C9)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}>
       <div
+        ref={hudFadeRef}
         style={{
+          position: 'absolute',
+          inset: 'clamp(14px, 3.5vw, 44px)',
           display: 'flex',
+          flexDirection: 'column',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          fontFamily: "'JetBrains Mono', monospace",
-          fontSize: compact ? '9px' : '10px',
-          letterSpacing: '0.08em',
-          color: '#5A5A54',
+          pointerEvents: 'none',
+          zIndex: 2,
         }}>
-        <span>FIG.{index} | TELEMETRY CANVAS</span>
-        <span style={{ color: accentColor, fontWeight: 700 }}>● LIVE SPEC</span>
-      </div>
-
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-        {renderGraphic()}
-      </div>
-
-      {!compact && (
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
             fontFamily: "'JetBrains Mono', monospace",
-            fontSize: '9px',
-            color: '#5A5A54',
-            borderTop: '1px solid #D6D3C9',
-            paddingTop: '8px',
+            fontSize: 'clamp(9.5px, 1.1vw, 11px)',
+            letterSpacing: '0.1em',
           }}>
-          <span>RES | 60FPS VECTOR</span>
-          <span>AUDIT VERIFIED</span>
+          <span
+            style={{
+              color: `var(--theme-accent, ${accentColor})`,
+              fontWeight: 700,
+            }}>
+            APERTURE
+          </span>
+          <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
+            SCROLL TO ENTER ↓
+          </span>
         </div>
-      )}
-    </div>
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '10px',
+            letterSpacing: '0.12em',
+            color: 'var(--theme-muted, #5A5A54)',
+          }}>
+          <span>SAPERE</span>
+          <span>AUDE</span>
+        </div>
+      </div>
+
+      <div
+        ref={glyphWrapRef}
+        style={{
+          width: 'min(82vw, 560px, 145vh)',
+          imageRendering: 'pixelated',
+          zIndex: 3,
+          pointerEvents: 'none',
+        }}>
+        <PixelHangeulSvg
+          fillColor={effectiveFill}
+          ghostGroupRef={ghostGroupRef}
+        />
+      </div>
+
+      <div
+        ref={innerPromptRef}
+        style={{
+          position: 'absolute',
+          bottom: 'clamp(20px, 4vh, 34px)',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 5,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: '11px',
+          letterSpacing: '0.14em',
+          color: effectivePromptInk,
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+        }}>
+        <span
+          style={{
+            width: '7px',
+            height: '7px',
+            backgroundColor: `var(--theme-accent, ${accentColor})`,
+            display: 'inline-block',
+          }}
+        />
+        <span>ENTERING CASE INSPECTOR</span>
+      </div>
+    </section>
   );
 }
 
 /**
- * 13. INTERACTIVE CASE & AUDIT DECK:
- * - Scroll-Direction Reversing Marquee
- * - 100vh Pinned & Snap Scroll Sync
- * - True Physical Card-Stacking Deck on Right Panel (Passed cards stack at top, active card expands front-center, upcoming cards queue below)
- * - Direct Wheel Scroll Support on Right Panel + Left-to-Right Directional Sweep
+- PORTAL B: Contracts from full-screen chamber back into "무함마드",
+- then lifts upward off-screen to reveal Selected Work.
  */
+export function PixelHangeulPortalExit({
+  accentColor = '#D94E28',
+  chamberBg = '#121212',
+}) {
+  const sectionRef = useRef(null);
+  const liftStageRef = useRef(null);
+  const glyphWrapRef = useRef(null);
+  const ghostGroupRef = useRef(null);
+  const captionRef = useRef(null);
+  const backdropCueRef = useRef(null);
+  const themeIntensity = useThemeIntensity();
+
+  const isDarkTheme = themeIntensity >= 50;
+  const effectiveFill = isDarkTheme ? '#F4F3EF' : chamberBg;
+
+  useLayoutEffect(() => {
+    if (glyphWrapRef.current) {
+      gsap.set(glyphWrapRef.current, {
+        scale: HANGEUL_MAX_ZOOM,
+        transformOrigin: HANGEUL_PIXELS.originPct,
+      });
+    }
+    if (ghostGroupRef.current) {
+      gsap.set(ghostGroupRef.current, { opacity: 0 });
+    }
+    if (liftStageRef.current) {
+      gsap.set(liftStageRef.current, { y: '0vh', opacity: 1 });
+    }
+    if (captionRef.current) {
+      gsap.set(captionRef.current, { opacity: 0, y: 10 });
+    }
+    if (backdropCueRef.current) {
+      gsap.set(backdropCueRef.current, { opacity: 0, y: 18 });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!sectionRef.current || !glyphWrapRef.current || !liftStageRef.current) {
+      return;
+    }
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        isDesktop:
+          '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        isTouch:
+          '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions;
+
+        if (reduceMotion) {
+          gsap.set(glyphWrapRef.current, {
+            scale: 1,
+            transformOrigin: HANGEUL_PIXELS.originPct,
+          });
+          gsap.set(ghostGroupRef.current, { opacity: 1 });
+          gsap.set(captionRef.current, { opacity: 1, y: 0 });
+          return;
+        }
+
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: isDesktop ? '+=135%' : '+=100%',
+          pin: true,
+          anticipatePin: 1,
+          scrub: 0.7,
+          onUpdate: (self) => {
+            const p = self.progress;
+
+            // Phase 1 (0.0 -> 0.62): Contract pure geometry from 420x down to 1x "무함마드"
+            const closeT = Math.min(1, p / 0.62);
+            const easedClose =
+              closeT < 0.5
+                ? 2 * closeT * closeT
+                : 1 - Math.pow(-2 * closeT + 2, 2) / 2;
+            const scale = Math.pow(HANGEUL_MAX_ZOOM, 1 - easedClose);
+
+            gsap.set(glyphWrapRef.current, {
+              scale,
+              transformOrigin: HANGEUL_PIXELS.originPct,
+            });
+
+            if (ghostGroupRef.current) {
+              const ghostVis =
+                closeT <= 0.72 ? 0 : Math.min(1, (closeT - 0.72) / 0.28);
+              gsap.set(ghostGroupRef.current, { opacity: ghostVis });
+            }
+
+            // Phase 2 (0.62 -> 1.0): Lift the closed "무함마드" gate upward off-screen
+            const liftT = p <= 0.62 ? 0 : (p - 0.62) / 0.38;
+            const easedLift = liftT * liftT * (3 - 2 * liftT);
+            const liftY = -easedLift * 62;
+            const gateOpacity = liftT > 0.55 ? 1 - (liftT - 0.55) / 0.45 : 1;
+
+            gsap.set(liftStageRef.current, {
+              y: `${liftY}vh`,
+              opacity: Math.max(0, gateOpacity),
+            });
+
+            if (captionRef.current) {
+              const capVis =
+                closeT > 0.82
+                  ? Math.min(1, (closeT - 0.82) / 0.18) *
+                    Math.max(0, gateOpacity)
+                  : 0;
+              gsap.set(captionRef.current, {
+                opacity: capVis,
+                y: (1 - capVis) * 10,
+              });
+            }
+
+            if (backdropCueRef.current) {
+              const cueVis = p > 0.66 ? Math.min(1, (p - 0.66) / 0.26) : 0;
+              gsap.set(backdropCueRef.current, {
+                opacity: cueVis,
+                y: (1 - cueVis) * 18,
+              });
+            }
+          },
+        });
+      },
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100dvh',
+        minHeight: '100vh',
+        overflow: 'hidden',
+        backgroundColor: 'var(--theme-bg, #F4F3EF)',
+        color: 'var(--theme-ink, #121212)',
+        borderBottom: '1px solid var(--theme-border, #D6D3C9)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <div
+        ref={backdropCueRef}
+        style={{
+          position: 'absolute',
+          bottom: 'clamp(22px, 5vh, 56px)',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: '11px',
+          letterSpacing: '0.14em',
+          color: 'var(--theme-muted, #5A5A54)',
+          pointerEvents: 'none',
+          zIndex: 1,
+        }}>
+        <span
+          style={{
+            color: `var(--theme-accent, ${accentColor})`,
+            fontWeight: 700,
+          }}>
+          03 | CREDENTIALS
+        </span>
+        <span>CONTINUE SCROLL ↓</span>
+      </div>
+
+      <div
+        ref={liftStageRef}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 'clamp(10px, 2vh, 18px)',
+          zIndex: 3,
+          pointerEvents: 'none',
+        }}>
+        <div
+          ref={glyphWrapRef}
+          style={{
+            width: 'min(82vw, 560px, 145vh)',
+            imageRendering: 'pixelated',
+          }}>
+          <PixelHangeulSvg
+            fillColor={effectiveFill}
+            ghostGroupRef={ghostGroupRef}
+          />
+        </div>
+
+        <div
+          ref={captionRef}
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: '10px',
+            letterSpacing: '0.16em',
+            color: 'var(--theme-muted, #5A5A54)',
+          }}>
+          ARCHIVE SEALED | 무함마드
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function SplitScreenDeck({
   items = [],
   marqueeText = 'SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *',
   accentColor = '#D94E28',
+  darkChamber = false,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -3271,6 +4825,35 @@ export function SplitScreenDeck({
   const scrollBoostRef = useRef(0);
   const lastScrollYRef = useRef(0);
 
+  const themeIntensity = useThemeIntensity();
+  const isInvertedLightChamber = darkChamber && themeIntensity >= 50;
+  const isDarkChamberActive = darkChamber && themeIntensity < 50;
+
+  const deckBg = isDarkChamberActive
+    ? '#121212'
+    : isInvertedLightChamber
+      ? '#F4F3EF'
+      : 'var(--theme-bg, #F4F3EF)';
+  const deckInk = isDarkChamberActive
+    ? '#F4F3EF'
+    : isInvertedLightChamber
+      ? '#121212'
+      : 'var(--theme-ink, #121212)';
+  const deckMuted = isDarkChamberActive
+    ? '#9E9E96'
+    : isInvertedLightChamber
+      ? '#5A5A54'
+      : 'var(--theme-muted, #5A5A54)';
+  const deckBorder = isDarkChamberActive
+    ? '#2E2E2B'
+    : isInvertedLightChamber
+      ? '#D6D3C9'
+      : 'var(--theme-border, #D6D3C9)';
+  const deckSurface = isDarkChamberActive
+    ? '#1B1B19'
+    : isInvertedLightChamber
+      ? '#EAE7DF'
+      : 'var(--theme-surface, #EAE7DF)';
   const total = items.length;
 
   // 1. Scroll-Direction Reversing Kinetic Marquee
@@ -3326,13 +4909,15 @@ export function SplitScreenDeck({
       stRef.current = ScrollTrigger.create({
         trigger: deckRef.current,
         start: 'top top',
-        end: () => `+=${(total - 1) * 480}`,
+        end: () => `+=${(total - 1) * 520}`,
         pin: true,
-        scrub: 0.35,
+        anticipatePin: 1,
+        scrub: 0.75,
         snap: {
           snapTo: 1 / (total - 1),
-          duration: { min: 0.18, max: 0.4 },
-          ease: 'power2.inOut',
+          duration: { min: 0.35, max: 0.7 },
+          delay: 0.18,
+          ease: 'power1.inOut',
         },
         onUpdate: (self) => {
           const idx = Math.min(
@@ -3392,8 +4977,7 @@ export function SplitScreenDeck({
     }
   };
 
-  // Calculate physical card-stacking geometry for each card in the right panel
-  const stackHeaderOffset = 15; // px visible edge of each stacked card at top
+  const stackHeaderOffset = 15;
   const activeTop = Math.min(activeIndex, 4) * stackHeaderOffset;
   const activeCardHeight = 136;
 
@@ -3406,8 +4990,9 @@ export function SplitScreenDeck({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        backgroundColor: 'var(--theme-bg, #F4F3EF)',
-        borderBottom: '1px solid var(--theme-ink, #121212)',
+        backgroundColor: deckBg,
+        color: deckInk,
+        borderBottom: `1px solid ${deckBorder}`,
       }}>
       {/* Full-Bleed Scroll-Reversing Marquee */}
       <div
@@ -3417,8 +5002,8 @@ export function SplitScreenDeck({
           backgroundColor: `var(--theme-accent, ${accentColor})`,
           color: '#121212',
           padding: '12px 0',
-          borderTop: '1px solid var(--theme-ink, #121212)',
-          borderBottom: '1px solid var(--theme-ink, #121212)',
+          borderTop: `1px solid ${deckBorder}`,
+          borderBottom: `1px solid ${deckBorder}`,
           flexShrink: 0,
         }}>
         <div
@@ -3476,7 +5061,7 @@ export function SplitScreenDeck({
             </span>
             <span
               style={{
-                color: 'var(--theme-ink, #121212)',
+                color: deckInk,
                 fontWeight: 700,
               }}>
               {String(activeIndex + 1).padStart(2, '0')} |{' '}
@@ -3489,9 +5074,9 @@ export function SplitScreenDeck({
               position: 'relative',
               width: '100%',
               aspectRatio: '16 / 9.2',
-              border: '1px solid var(--theme-ink, #121212)',
+              border: `1px solid ${deckBorder}`,
               overflow: 'hidden',
-              backgroundColor: '#EAE7DF',
+              backgroundColor: deckSurface,
             }}
             data-cursor='PREVIEW'>
             <AnimatePresence mode='wait'>
@@ -3511,10 +5096,13 @@ export function SplitScreenDeck({
                 }}
                 transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
                 style={{ width: '100%', height: '100%' }}>
-                <ProjectVisualArtwork
-                  projectId={active.id}
-                  index={active.index}
+                <CaseInspectorMediaFrame
+                  item={active}
                   accentColor={accentColor}
+                  deckInk={deckInk}
+                  deckMuted={deckMuted}
+                  deckBorder={deckBorder}
+                  deckSurface={deckSurface}
                 />
               </motion.div>
             </AnimatePresence>
@@ -3556,7 +5144,7 @@ export function SplitScreenDeck({
                       fontSize: 'clamp(1.3rem, 2.1vw, 1.7rem)',
                       fontWeight: 800,
                       letterSpacing: '-0.03em',
-                      color: 'var(--theme-ink, #121212)',
+                      color: deckInk,
                       lineHeight: 1.18,
                     }}>
                     {active.title}
@@ -3575,7 +5163,7 @@ export function SplitScreenDeck({
                     }}
                     style={{
                       fontSize: '0.9rem',
-                      color: 'var(--theme-muted, #5A5A54)',
+                      color: deckMuted,
                       lineHeight: 1.55,
                     }}>
                     {active.summary}
@@ -3592,7 +5180,7 @@ export function SplitScreenDeck({
               justifyContent: 'space-between',
               alignItems: 'center',
               paddingTop: '12px',
-              borderTop: '1px solid var(--theme-border, #D6D3C9)',
+              borderTop: `1px solid ${deckBorder}`,
             }}>
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
               <motion.button
@@ -3605,9 +5193,9 @@ export function SplitScreenDeck({
                   width: '40px',
                   height: '40px',
                   borderRadius: '9999px',
-                  border: '1.5px solid var(--theme-ink, #121212)',
-                  backgroundColor: 'var(--theme-bg, #F4F3EF)',
-                  color: 'var(--theme-ink, #121212)',
+                  border: `1.5px solid ${deckInk}`,
+                  backgroundColor: deckBg,
+                  color: deckInk,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -3638,13 +5226,9 @@ export function SplitScreenDeck({
                   height: '40px',
                   padding: '0 18px',
                   borderRadius: '9999px',
-                  border: '1.5px solid var(--theme-ink, #121212)',
-                  backgroundColor: isPlaying
-                    ? 'var(--theme-ink, #121212)'
-                    : 'var(--theme-bg, #F4F3EF)',
-                  color: isPlaying
-                    ? 'var(--theme-bg, #F4F3EF)'
-                    : 'var(--theme-ink, #121212)',
+                  border: `1.5px solid ${deckInk}`,
+                  backgroundColor: isPlaying ? deckInk : deckBg,
+                  color: isPlaying ? deckBg : deckInk,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -3712,9 +5296,9 @@ export function SplitScreenDeck({
                   width: '40px',
                   height: '40px',
                   borderRadius: '9999px',
-                  border: '1.5px solid var(--theme-ink, #121212)',
-                  backgroundColor: 'var(--theme-bg, #F4F3EF)',
-                  color: 'var(--theme-ink, #121212)',
+                  border: `1.5px solid ${deckInk}`,
+                  backgroundColor: deckBg,
+                  color: deckInk,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -3780,7 +5364,7 @@ export function SplitScreenDeck({
               justifyContent: 'space-between',
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: '11px',
-              color: 'var(--theme-muted, #5A5A54)',
+              color: deckMuted,
               letterSpacing: '0.08em',
             }}>
             <span>STACKED CASE DECK </span>
@@ -3814,7 +5398,6 @@ export function SplitScreenDeck({
               let opacity = 1;
 
               if (isPassed) {
-                // Cards already passed stack tightly at the top of the deck
                 const visibleSlot = Math.min(idx, 3);
                 targetY = visibleSlot * stackHeaderOffset;
                 const depthBehind = activeIndex - idx;
@@ -3823,14 +5406,12 @@ export function SplitScreenDeck({
                 cardHeight = 64;
                 opacity = Math.max(0.45, 0.9 - depthBehind * 0.14);
               } else if (isSelected) {
-                // Active card sits prominently in the focal slot above the stack
                 targetY = activeTop;
                 targetScale = 1;
                 zIndex = 40;
                 cardHeight = activeCardHeight;
                 opacity = 1;
               } else {
-                // Upcoming cards cascade cleanly below the active card
                 const aheadIdx = idx - activeIndex - 1;
                 targetY = activeTop + activeCardHeight + 10 + aheadIdx * 64;
                 targetScale = Math.max(0.95, 1 - (aheadIdx + 1) * 0.012);
@@ -3867,8 +5448,8 @@ export function SplitScreenDeck({
                     left: 0,
                     right: 0,
                     overflow: 'hidden',
-                    border: '1px solid var(--theme-ink, #121212)',
-                    backgroundColor: 'var(--theme-surface, #EAE7DF)',
+                    border: `1px solid ${deckBorder}`,
+                    backgroundColor: deckSurface,
                     padding: isSelected ? '18px 22px' : '15px 22px',
                     cursor: 'pointer',
                     zIndex,
@@ -3931,9 +5512,7 @@ export function SplitScreenDeck({
                             fontWeight: 700,
                             fontSize: '1.02rem',
                             letterSpacing: '-0.02em',
-                            color: showSweep
-                              ? '#121212'
-                              : 'var(--theme-ink, #121212)',
+                            color: showSweep ? '#121212' : deckInk,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -3959,9 +5538,7 @@ export function SplitScreenDeck({
                             fontFamily: "'JetBrains Mono', monospace",
                             fontSize: '10px',
                             fontWeight: 600,
-                            color: showSweep
-                              ? '#121212'
-                              : 'var(--theme-muted, #5A5A54)',
+                            color: showSweep ? '#121212' : deckMuted,
                             textTransform: 'uppercase',
                           }}>
                           {item.category}
@@ -3974,15 +5551,13 @@ export function SplitScreenDeck({
                             width: '30px',
                             height: '30px',
                             borderRadius: '9999px',
-                            border: '1.5px solid #121212',
+                            border: `1.5px solid ${showSweep ? '#121212' : deckInk}`,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: '#121212',
+                            color: showSweep ? '#121212' : deckInk,
                             textDecoration: 'none',
-                            backgroundColor: showSweep
-                              ? '#F4F3EF'
-                              : 'var(--theme-bg, #F4F3EF)',
+                            backgroundColor: showSweep ? '#F4F3EF' : deckBg,
                             transition: 'background-color 0.25s ease',
                           }}>
                           <svg
@@ -4031,7 +5606,207 @@ export function SplitScreenDeck({
 }
 
 /**
- * 14. SELECTED WORK — 100VH PINNED & SNAP 3D FUNNEL STAGE
+ * Plakat Visual Sertifikat & Penghargaan (Image jika ada, atau Typographic Plaque)
+ */
+function CredentialPlaqueArtwork({
+  item,
+  accentColor = '#D94E28',
+  compact = false,
+}) {
+  const hasImage = Boolean(item?.image_url && item.image_url.trim() !== '');
+
+  if (hasImage) {
+    return (
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          backgroundColor: '#EAE7DF',
+        }}>
+        <img
+          src={item.image_url}
+          alt={item.title || 'Credential'}
+          loading='lazy'
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+          }}
+        />
+        {!compact && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '10px',
+              right: '10px',
+              padding: '4px 8px',
+              backgroundColor: 'rgba(18, 18, 18, 0.86)',
+              color: '#F4F3EF',
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: '10px',
+              letterSpacing: '0.08em',
+            }}>
+            {item.issuer} · {item.year}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Fallback: Plakat Sertifikat Tipografi Editorial (Brutalist Seal)
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        padding: compact ? '10px 12px' : '22px 26px',
+        backgroundColor: '#EAE7DF',
+        backgroundImage:
+          'radial-gradient(rgba(18, 18, 18, 0.14) 1px, transparent 1px)',
+        backgroundSize: compact ? '10px 10px' : '16px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        boxSizing: 'border-box',
+        color: '#121212',
+      }}>
+      {/* Baris Atas: Nomor Arsip & Tahun */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: compact ? '9px' : '11px',
+          letterSpacing: '0.08em',
+          fontWeight: 700,
+          borderBottom: '1px solid rgba(18, 18, 18, 0.2)',
+          paddingBottom: compact ? '4px' : '10px',
+        }}>
+        <span style={{ color: `var(--theme-accent, ${accentColor})` }}>
+          CRED | {item.index || '01'}
+        </span>
+        <span>{item.year || '2026'}</span>
+      </div>
+
+      {/* Bagian Tengah: Stempel Geometris & Penerbit */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: compact ? '4px' : '10px',
+          my: 'auto',
+        }}>
+        {!compact && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <svg
+              width='28'
+              height='28'
+              viewBox='0 0 28 28'
+              fill='none'
+              aria-hidden='true'>
+              <rect
+                x='1'
+                y='1'
+                width='26'
+                height='26'
+                stroke='#121212'
+                strokeWidth='1.5'
+              />
+              <circle
+                cx='14'
+                cy='14'
+                r='6'
+                stroke={accentColor}
+                strokeWidth='2'
+              />
+              <line
+                x1='14'
+                y1='2'
+                x2='14'
+                y2='6'
+                stroke='#121212'
+                strokeWidth='1.5'
+              />
+              <line
+                x1='14'
+                y1='22'
+                x2='14'
+                y2='26'
+                stroke='#121212'
+                strokeWidth='1.5'
+              />
+            </svg>
+            <span
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}>
+              {item.issuer || 'VERIFIED INSTITUTION'}
+            </span>
+          </div>
+        )}
+
+        <div
+          style={{
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontSize: compact ? '11px' : 'clamp(1.05rem, 1.8vw, 1.45rem)',
+            fontWeight: 800,
+            lineHeight: 1.2,
+            letterSpacing: '-0.02em',
+            display: '-webkit-box',
+            WebkitLineClamp: compact ? 2 : 3,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}>
+          {item.title}
+        </div>
+      </div>
+
+      {/* Baris Bawah: Badge Predikat */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: compact ? '8px' : '10px',
+          letterSpacing: '0.07em',
+          borderTop: '1px solid rgba(18, 18, 18, 0.2)',
+          paddingTop: compact ? '4px' : '8px',
+          color: '#5A5A54',
+        }}>
+        <span
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
+          {compact ? item.issuer : item.metric || item.category}
+        </span>
+        {!compact && (
+          <span
+            style={{
+              width: '8px',
+              height: '8px',
+              backgroundColor: `var(--theme-accent, ${accentColor})`,
+              flexShrink: 0,
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 14. HONORS & CREDENTIALS — 100VH PINNED & SNAP 3D FUNNEL STAGE
  */
 export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   const stageRef = useRef(null);
@@ -4050,15 +5825,17 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
       stRef.current = ScrollTrigger.create({
         trigger: stageRef.current,
         start: 'top top',
-        end: () => `+=${Math.max(1, total - 1) * 650}`,
+        end: () => `+=${Math.max(1, total - 1) * 720}`,
         pin: true,
-        scrub: 0.5,
+        anticipatePin: 1,
+        scrub: 0.85,
         snap:
           total > 1
             ? {
                 snapTo: 1 / (total - 1),
-                duration: { min: 0.2, max: 0.45 },
-                ease: 'power2.inOut',
+                duration: { min: 0.38, max: 0.78 },
+                delay: 0.22,
+                ease: 'power1.inOut',
               }
             : undefined,
         onUpdate: (self) => {
@@ -4080,6 +5857,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
 
   if (!items || total === 0) return null;
 
+  const safeActiveIndex = Math.min(activeIndex, Math.max(0, total - 1));
+
   const jumpToSlide = (targetIdx) => {
     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
     if (!stRef.current || total <= 1) {
@@ -4094,9 +5873,9 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
-  const current = items[activeIndex] || items[0];
+  const current = items[safeActiveIndex] || items[0];
   const continuousIdx = scrollProgress * Math.max(1, total - 1);
-  const localFraction = continuousIdx - activeIndex;
+  const localFraction = continuousIdx - safeActiveIndex;
 
   const renderFunnelRail = (side) => {
     const isLeft = side === 'left';
@@ -4115,7 +5894,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
         {items.map((item, idx) => {
           const offset = idx - continuousIdx;
           const absOffset = Math.abs(offset);
-          const isCenterMatch = idx === activeIndex;
+          const isCenterMatch = idx === safeActiveIndex;
           const rotateY = isLeft ? 42 : -42;
           const rotateX = offset * -12;
           const translateZ = absOffset * 34;
@@ -4143,9 +5922,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                 transition:
                   'opacity 0.28s ease, border-color 0.28s ease, transform 0.25s ease-out',
               }}>
-              <ProjectVisualArtwork
-                projectId={item.id}
-                index={item.index}
+              <CredentialPlaqueArtwork
+                item={item}
                 accentColor={accentColor}
                 compact={true}
               />
@@ -4188,13 +5966,13 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             color: `var(--theme-accent, ${accentColor})`,
             fontWeight: 700,
           }}>
-          03 | SELECTED WORK
+          03 | HONORS & CREDENTIALS
         </span>
         <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
           SWIPE, TAP OR SCROLL ↓
         </span>
         <span style={{ fontWeight: 700, fontSize: '13px' }}>
-          {String(activeIndex + 1).padStart(2, '0')} |{' '}
+          {String(safeActiveIndex + 1).padStart(2, '0')} |{' '}
           {String(total).padStart(2, '0')}
         </span>
       </div>
@@ -4209,7 +5987,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
         }}>
         {renderFunnelRail('left')}
 
-        {/* Center Hero Project Media + Wave-Masked Per-Line Typography */}
+        {/* Center Credential Plaque + Wave-Masked Per-Line Typography */}
         <div
           onTouchStart={(e) => {
             if (e.touches && e.touches[0]) {
@@ -4227,8 +6005,8 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               if (Math.abs(deltaX) > 36) {
                 jumpToSlide(
                   deltaX < 0
-                    ? (activeIndex + 1) % total
-                    : (activeIndex - 1 + total) % total,
+                    ? (safeActiveIndex + 1) % total
+                    : (safeActiveIndex - 1 + total) % total,
                 );
               }
             }
@@ -4253,7 +6031,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             data-cursor='SCROLL STAGE'>
             <AnimatePresence mode='wait'>
               <motion.div
-                key={`stage-media-${current.id || activeIndex}`}
+                key={`stage-media-${current.id || safeActiveIndex}`}
                 initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.12 }}
                 animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0 }}
                 exit={{ clipPath: 'inset(0% 0% 100% 0%)', scale: 1.05 }}
@@ -4263,10 +6041,10 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                   height: '100%',
                   transform: `translateY(${localFraction * -24}px)`,
                 }}>
-                <ProjectVisualArtwork
-                  projectId={current.id}
-                  index={current.index}
+                <CredentialPlaqueArtwork
+                  item={current}
                   accentColor={accentColor}
+                  compact={false}
                 />
               </motion.div>
             </AnimatePresence>
@@ -4285,7 +6063,9 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               }}>
               <button
                 type='button'
-                onClick={() => jumpToSlide((activeIndex - 1 + total) % total)}
+                onClick={() =>
+                  jumpToSlide((safeActiveIndex - 1 + total) % total)
+                }
                 style={{
                   padding: '5px 10px',
                   border: '1px solid var(--theme-ink, #121212)',
@@ -4306,13 +6086,13 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                     aria-label={`Slide ${dotIdx + 1}`}
                     onClick={() => jumpToSlide(dotIdx)}
                     style={{
-                      width: dotIdx === activeIndex ? '20px' : '7px',
+                      width: dotIdx === safeActiveIndex ? '20px' : '7px',
                       height: '7px',
                       border: 'none',
                       padding: 0,
                       cursor: 'pointer',
                       backgroundColor:
-                        dotIdx === activeIndex
+                        dotIdx === safeActiveIndex
                           ? `var(--theme-accent, ${accentColor})`
                           : 'var(--theme-border, #D6D3C9)',
                       transition: 'all 0.25s ease',
@@ -4322,7 +6102,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               </div>
               <button
                 type='button'
-                onClick={() => jumpToSlide((activeIndex + 1) % total)}
+                onClick={() => jumpToSlide((safeActiveIndex + 1) % total)}
                 style={{
                   padding: '5px 10px',
                   border: '1px solid var(--theme-ink, #121212)',
@@ -4339,7 +6119,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
 
           <div style={{ minHeight: '100px' }}>
             <AnimatePresence mode='wait'>
-              <motion.div key={`stage-text-${current.id || activeIndex}`}>
+              <motion.div key={`stage-text-${current.id || safeActiveIndex}`}>
                 <div style={{ overflow: 'hidden' }}>
                   <motion.div
                     initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
@@ -4358,7 +6138,9 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                       fontWeight: 700,
                     }}>
                     <span>{current.metric}</span>
-                    <span>{current.category}</span>
+                    <span>
+                      {current.issuer} · {current.year}
+                    </span>
                   </motion.div>
                 </div>
 
@@ -4422,7 +6204,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
         }}>
         <AnimatePresence mode='wait'>
           <motion.div
-            key={`slot-cat-${activeIndex}`}
+            key={`slot-cat-${safeActiveIndex}`}
             initial={{ y: '100%' }}
             animate={{ y: '0%' }}
             exit={{ y: '-100%' }}
@@ -4434,26 +6216,475 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               color: 'var(--theme-ink, #121212)',
               lineHeight: 1.1,
             }}>
-            {current.index} — {current.title}
+            {current.index} — {current.category}
           </motion.div>
         </AnimatePresence>
 
         <RollingLink
-          href='/projects'
+          href={current.verify_url || '/projects#credentials'}
           hoverColor={`var(--theme-accent, ${accentColor})`}
-          cursorLabel='ARCHIVE'
+          cursorLabel='VERIFY'
           style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: '11px',
             fontWeight: 700,
             color: 'var(--theme-ink, #121212)',
           }}>
-          OPEN FULL ARCHIVE
+          VIEW CREDENTIALS
         </RollingLink>
       </div>
     </div>
   );
 }
+// /**
+//  * 14. SELECTED WORK — 100VH PINNED & SNAP 3D FUNNEL STAGE
+//  */
+// export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
+//   const stageRef = useRef(null);
+//   const stRef = useRef(null);
+//   const touchStartXRef = useRef(null);
+//   const [activeIndex, setActiveIndex] = useState(0);
+//   const [scrollProgress, setScrollProgress] = useState(0);
+
+//   const total = items.length;
+
+//   useEffect(() => {
+//     if (!stageRef.current || total === 0) return;
+
+//     const mm = gsap.matchMedia();
+//     mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
+//       // stRef.current = ScrollTrigger.create({
+//       //   trigger: stageRef.current,
+//       //   start: 'top top',
+//       //   end: () => `+=${Math.max(1, total - 1) * 650}`,
+//       //   pin: true,
+//       //   scrub: 0.5,
+//       //   snap:
+//       //     total > 1
+//       //       ? {
+//       //           snapTo: 1 / (total - 1),
+//       //           duration: { min: 0.2, max: 0.45 },
+//       //           ease: 'power2.inOut',
+//       //         }
+//       //       : undefined,
+//       //   onUpdate: (self) => {
+//       //     setScrollProgress(self.progress);
+//       //     const idx = Math.min(
+//       //       total - 1,
+//       //       Math.max(0, Math.round(self.progress * (total - 1))),
+//       //     );
+//       //     setActiveIndex(idx);
+//       //   },
+//       // });
+//       stRef.current = ScrollTrigger.create({
+//         trigger: stageRef.current,
+//         start: 'top top',
+//         end: () => `+=${Math.max(1, total - 1) * 720}`,
+//         pin: true,
+//         anticipatePin: 1,
+//         scrub: 0.85,
+//         snap:
+//           total > 1
+//             ? {
+//                 snapTo: 1 / (total - 1),
+//                 duration: { min: 0.38, max: 0.78 },
+//                 delay: 0.22,
+//                 ease: 'power1.inOut',
+//               }
+//             : undefined,
+//         onUpdate: (self) => {
+//           setScrollProgress(self.progress);
+//           const idx = Math.min(
+//             total - 1,
+//             Math.max(0, Math.round(self.progress * (total - 1))),
+//           );
+//           setActiveIndex(idx);
+//         },
+//       });
+//       return () => {
+//         stRef.current = null;
+//       };
+//     });
+
+//     return () => mm.revert();
+//   }, [total]);
+
+//   if (!items || total === 0) return null;
+
+//   const jumpToSlide = (targetIdx) => {
+//     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
+//     if (!stRef.current || total <= 1) {
+//       setActiveIndex(clamped);
+//       setScrollProgress(total > 1 ? clamped / (total - 1) : 0);
+//       return;
+//     }
+//     const targetProgress = clamped / (total - 1);
+//     const targetY =
+//       stRef.current.start +
+//       targetProgress * (stRef.current.end - stRef.current.start);
+//     window.scrollTo({ top: targetY, behavior: 'smooth' });
+//   };
+
+//   const current = items[activeIndex] || items[0];
+//   const continuousIdx = scrollProgress * Math.max(1, total - 1);
+//   const localFraction = continuousIdx - activeIndex;
+
+//   const renderFunnelRail = (side) => {
+//     const isLeft = side === 'left';
+//     return (
+//       <div
+//         className='coverflow-rail'
+//         style={{
+//           perspective: '850px',
+//           height: '74vh',
+//           display: 'flex',
+//           flexDirection: 'column',
+//           justifyContent: 'center',
+//           alignItems: isLeft ? 'flex-start' : 'flex-end',
+//           gap: '12px',
+//         }}>
+//         {items.map((item, idx) => {
+//           const offset = idx - continuousIdx;
+//           const absOffset = Math.abs(offset);
+//           const isCenterMatch = idx === activeIndex;
+//           const rotateY = isLeft ? 42 : -42;
+//           const rotateX = offset * -12;
+//           const translateZ = absOffset * 34;
+//           const scale = isCenterMatch ? 1.04 : 0.88 + absOffset * 0.05;
+
+//           return (
+//             <div
+//               key={`${side}-${item.id || idx}`}
+//               onClick={() => jumpToSlide(idx)}
+//               data-cursor={`VIEW ${item.index}`}
+//               style={{
+//                 width: 'clamp(120px, 13vw, 180px)',
+//                 aspectRatio: '16 / 10',
+//                 border: isCenterMatch
+//                   ? `1.5px solid var(--theme-accent, ${accentColor})`
+//                   : '1px solid var(--theme-border, #D6D3C9)',
+//                 backgroundColor: '#EAE7DF',
+//                 overflow: 'hidden',
+//                 cursor: 'pointer',
+//                 opacity: isCenterMatch
+//                   ? 1
+//                   : Math.max(0.3, 0.78 - absOffset * 0.16),
+//                 transform: `rotateY(${rotateY}deg) rotateX(${rotateX}deg) translateZ(${translateZ}px) scale(${scale})`,
+//                 transformOrigin: isLeft ? 'left center' : 'right center',
+//                 transition:
+//                   'opacity 0.28s ease, border-color 0.28s ease, transform 0.25s ease-out',
+//               }}>
+//               <ProjectVisualArtwork
+//                 projectId={item.id}
+//                 index={item.index}
+//                 accentColor={accentColor}
+//                 compact={true}
+//               />
+//             </div>
+//           );
+//         })}
+//       </div>
+//     );
+//   };
+
+//   return (
+//     <div
+//       ref={stageRef}
+//       className='stage-pinned-shell'
+//       style={{
+//         position: 'relative',
+//         width: '100%',
+//         backgroundColor: 'var(--theme-bg, #F4F3EF)',
+//         color: 'var(--theme-ink, #121212)',
+//         borderBottom: '1px solid var(--theme-ink, #121212)',
+//         display: 'flex',
+//         flexDirection: 'column',
+//         justifyContent: 'space-between',
+//         gap: '18px',
+//         padding: '24px clamp(16px, 3.5vw, 48px)',
+//       }}>
+//       <div
+//         style={{
+//           display: 'flex',
+//           justifyContent: 'space-between',
+//           alignItems: 'center',
+//           flexWrap: 'wrap',
+//           gap: '8px',
+//           fontFamily: "'JetBrains Mono', monospace",
+//           fontSize: '11px',
+//           letterSpacing: '0.08em',
+//         }}>
+//         <span
+//           style={{
+//             color: `var(--theme-accent, ${accentColor})`,
+//             fontWeight: 700,
+//           }}>
+//           03 | HONORS & CREDENTIALS
+//         </span>
+//         <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
+//           SWIPE, TAP OR SCROLL ↓
+//         </span>
+//         <span style={{ fontWeight: 700, fontSize: '13px' }}>
+//           {String(activeIndex + 1).padStart(2, '0')} |{' '}
+//           {String(total).padStart(2, '0')}
+//         </span>
+//       </div>
+
+//       <div
+//         className='coverflow-grid'
+//         style={{
+//           flex: 1,
+//           alignItems: 'center',
+//           justifyContent: 'space-between',
+//           width: '100%',
+//         }}>
+//         {renderFunnelRail('left')}
+
+//         {/* Center Hero Project Media + Wave-Masked Per-Line Typography */}
+//         <div
+//           onTouchStart={(e) => {
+//             if (e.touches && e.touches[0]) {
+//               touchStartXRef.current = e.touches[0].clientX;
+//             }
+//           }}
+//           onTouchEnd={(e) => {
+//             if (
+//               touchStartXRef.current !== null &&
+//               e.changedTouches &&
+//               e.changedTouches[0]
+//             ) {
+//               const deltaX =
+//                 e.changedTouches[0].clientX - touchStartXRef.current;
+//               if (Math.abs(deltaX) > 36) {
+//                 jumpToSlide(
+//                   deltaX < 0
+//                     ? (activeIndex + 1) % total
+//                     : (activeIndex - 1 + total) % total,
+//                 );
+//               }
+//             }
+//             touchStartXRef.current = null;
+//           }}
+//           style={{
+//             display: 'flex',
+//             flexDirection: 'column',
+//             gap: '16px',
+//             width: '100%',
+//             maxWidth: '600px',
+//           }}>
+//           <div
+//             style={{
+//               position: 'relative',
+//               width: '100%',
+//               aspectRatio: '16 / 10',
+//               border: '1px solid var(--theme-ink, #121212)',
+//               backgroundColor: '#EAE7DF',
+//               overflow: 'hidden',
+//             }}
+//             data-cursor='SCROLL STAGE'>
+//             <AnimatePresence mode='wait'>
+//               <motion.div
+//                 key={`stage-media-${current.id || activeIndex}`}
+//                 initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.12 }}
+//                 animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0 }}
+//                 exit={{ clipPath: 'inset(0% 0% 100% 0%)', scale: 1.05 }}
+//                 transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+//                 style={{
+//                   width: '100%',
+//                   height: '100%',
+//                   transform: `translateY(${localFraction * -24}px)`,
+//                 }}>
+//                 <ProjectVisualArtwork
+//                   projectId={current.id}
+//                   index={current.index}
+//                   accentColor={accentColor}
+//                 />
+//               </motion.div>
+//             </AnimatePresence>
+//           </div>
+
+//           {/* Touch & Quick-Step Bar */}
+//           {total > 1 && (
+//             <div
+//               style={{
+//                 display: 'flex',
+//                 alignItems: 'center',
+//                 justifyContent: 'space-between',
+//                 gap: '10px',
+//                 fontFamily: "'JetBrains Mono', monospace",
+//                 fontSize: '11px',
+//               }}>
+//               <button
+//                 type='button'
+//                 onClick={() => jumpToSlide((activeIndex - 1 + total) % total)}
+//                 style={{
+//                   padding: '5px 10px',
+//                   border: '1px solid var(--theme-ink, #121212)',
+//                   backgroundColor: 'transparent',
+//                   color: 'var(--theme-ink, #121212)',
+//                   cursor: 'pointer',
+//                   fontFamily: "'JetBrains Mono', monospace",
+//                   fontSize: '11px',
+//                 }}>
+//                 ← PREV
+//               </button>
+//               <div
+//                 style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+//                 {items.map((it, dotIdx) => (
+//                   <button
+//                     key={it.id || dotIdx}
+//                     type='button'
+//                     aria-label={`Slide ${dotIdx + 1}`}
+//                     onClick={() => jumpToSlide(dotIdx)}
+//                     style={{
+//                       width: dotIdx === activeIndex ? '20px' : '7px',
+//                       height: '7px',
+//                       border: 'none',
+//                       padding: 0,
+//                       cursor: 'pointer',
+//                       backgroundColor:
+//                         dotIdx === activeIndex
+//                           ? `var(--theme-accent, ${accentColor})`
+//                           : 'var(--theme-border, #D6D3C9)',
+//                       transition: 'all 0.25s ease',
+//                     }}
+//                   />
+//                 ))}
+//               </div>
+//               <button
+//                 type='button'
+//                 onClick={() => jumpToSlide((activeIndex + 1) % total)}
+//                 style={{
+//                   padding: '5px 10px',
+//                   border: '1px solid var(--theme-ink, #121212)',
+//                   backgroundColor: 'transparent',
+//                   color: 'var(--theme-ink, #121212)',
+//                   cursor: 'pointer',
+//                   fontFamily: "'JetBrains Mono', monospace",
+//                   fontSize: '11px',
+//                 }}>
+//                 NEXT →
+//               </button>
+//             </div>
+//           )}
+
+//           <div style={{ minHeight: '100px' }}>
+//             <AnimatePresence mode='wait'>
+//               <motion.div key={`stage-text-${current.id || activeIndex}`}>
+//                 <div style={{ overflow: 'hidden' }}>
+//                   <motion.div
+//                     initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
+//                     exit={{ y: '-110%', opacity: 0 }}
+//                     transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+//                     style={{
+//                       display: 'flex',
+//                       justifyContent: 'space-between',
+//                       alignItems: 'center',
+//                       flexWrap: 'wrap',
+//                       gap: '6px',
+//                       fontFamily: "'JetBrains Mono', monospace",
+//                       fontSize: '11px',
+//                       color: `var(--theme-accent, ${accentColor})`,
+//                       fontWeight: 700,
+//                     }}>
+//                     <span>{current.metric}</span>
+//                     <span>{current.category}</span>
+//                   </motion.div>
+//                 </div>
+
+//                 <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+//                   <motion.h3
+//                     initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
+//                     exit={{ y: '-110%', opacity: 0 }}
+//                     transition={{
+//                       duration: 0.48,
+//                       delay: 0.06,
+//                       ease: EDITORIAL_EASE,
+//                     }}
+//                     style={{
+//                       fontFamily: "'Plus Jakarta Sans', sans-serif",
+//                       fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)',
+//                       fontWeight: 800,
+//                       letterSpacing: '-0.03em',
+//                       lineHeight: 1.15,
+//                     }}>
+//                     {current.title}
+//                   </motion.h3>
+//                 </div>
+
+//                 <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+//                   <motion.p
+//                     initial={{ y: '115%', skewY: 2, opacity: 0 }}
+//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
+//                     exit={{ y: '-110%', opacity: 0 }}
+//                     transition={{
+//                       duration: 0.52,
+//                       delay: 0.12,
+//                       ease: EDITORIAL_EASE,
+//                     }}
+//                     style={{
+//                       fontSize: '0.92rem',
+//                       color: 'var(--theme-muted, #5A5A54)',
+//                       lineHeight: 1.55,
+//                     }}>
+//                     {current.summary}
+//                   </motion.p>
+//                 </div>
+//               </motion.div>
+//             </AnimatePresence>
+//           </div>
+//         </div>
+
+//         {renderFunnelRail('right')}
+//       </div>
+
+//       <div
+//         style={{
+//           overflow: 'hidden',
+//           borderTop: '1px solid var(--theme-border, #D6D3C9)',
+//           paddingTop: '12px',
+//           display: 'flex',
+//           justifyContent: 'space-between',
+//           alignItems: 'center',
+//           flexWrap: 'wrap',
+//           gap: '12px',
+//         }}>
+//         <AnimatePresence mode='wait'>
+//           <motion.div
+//             key={`slot-cat-${activeIndex}`}
+//             initial={{ y: '100%' }}
+//             animate={{ y: '0%' }}
+//             exit={{ y: '-100%' }}
+//             transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+//             style={{
+//               fontFamily: "'Instrument Serif', Georgia, serif",
+//               fontStyle: 'italic',
+//               fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
+//               color: 'var(--theme-ink, #121212)',
+//               lineHeight: 1.1,
+//             }}>
+//             {current.index} — {current.title}
+//           </motion.div>
+//         </AnimatePresence>
+
+//         <RollingLink
+//           href='/projects'
+//           hoverColor={`var(--theme-accent, ${accentColor})`}
+//           cursorLabel='ARCHIVE'
+//           style={{
+//             fontFamily: "'JetBrains Mono', monospace",
+//             fontSize: '11px',
+//             fontWeight: 700,
+//             color: 'var(--theme-ink, #121212)',
+//           }}>
+//           VIEW CREDENTIALS
+//         </RollingLink>
+//       </div>
+//     </div>
+//   );
+// }
 /**
  * 15. PINNED EXECUTION SEQUENCE (100VH FULL-SCREEN + PIXEL CODE + SCROLL-DRIVEN VISUAL)
  */
@@ -4589,7 +6820,7 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
             color: `var(--theme-accent, ${accentColor})`,
             fontWeight: 700,
           }}>
-          04 / EXECUTION CONTROL
+          04 | EXECUTION CONTROL
         </span>
         <span>
           SYSTEM STATE:{' '}

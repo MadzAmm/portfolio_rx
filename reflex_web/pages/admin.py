@@ -2,6 +2,8 @@ import reflex as rx
 from reflex_web.state import (
     PortfolioState,
     CapabilityItem,
+    CHART_PRESET_OPTIONS,
+    HonorItem,
     ProjectItem,
     NavMenuItem,
     PedigreeItem,
@@ -865,7 +867,7 @@ def _project_editor_panel() -> rx.Component:
                 _field_block(
                     "KATEGORI PROJEK",
                     _select_input(
-                        ["Data & Systems", "Web App"],
+                        ["Data", "Web App"],
                         value=PortfolioState.proj_form_category,
                         on_change=lambda v: PortfolioState.set_proj_form_field(
                             "category", v
@@ -989,6 +991,262 @@ def _project_editor_panel() -> rx.Component:
                 gap="16px",
                 margin_top="16px",
             ),
+            # Case Inspector Visual Mode (Default Animated Chart / Image / Video)
+            rx.box(
+                rx.flex(
+                    rx.text(
+                        "CASE INSPECTOR VISUAL DISPLAY",
+                        style={
+                            **MONO_LABEL,
+                            "font_weight": "700",
+                            "color": ACCENT,
+                        },
+                    ),
+                    rx.text(
+                        "DEFAULT: INFINITE ANIMATED SVG CHART JIKA TANPA MEDIA",
+                        style=MONO_LABEL,
+                    ),
+                    justify="between",
+                    align="center",
+                    wrap="wrap",
+                    gap="8px",
+                    margin_bottom="12px",
+                ),
+                # Tombol Pilihan Mode: Animated Chart | Image | Video
+                rx.flex(
+                    interactive_button(
+                        "01 | ANIMATED CHART",
+                        on_click=lambda: PortfolioState.set_proj_form_media_type(
+                            "chart"
+                        ),
+                        style={
+                            **MONO_LABEL,
+                            "padding": "9px 14px",
+                            "border": f"1px solid {COLORS['ink']}",
+                            "border_radius": "0px",
+                            "cursor": "pointer",
+                            "font_weight": "700",
+                            "background_color": rx.cond(
+                                PortfolioState.proj_form_media_type == "chart",
+                                ACCENT,
+                                COLORS["bg"],
+                            ),
+                            "color": rx.cond(
+                                PortfolioState.proj_form_media_type == "chart",
+                                "#F4F3EF",
+                                COLORS["ink"],
+                            ),
+                        },
+                    ),
+                    interactive_button(
+                        "02 | IMAGE",
+                        on_click=lambda: PortfolioState.set_proj_form_media_type(
+                            "image"
+                        ),
+                        style={
+                            **MONO_LABEL,
+                            "padding": "9px 14px",
+                            "border": f"1px solid {COLORS['ink']}",
+                            "border_radius": "0px",
+                            "cursor": "pointer",
+                            "font_weight": "700",
+                            "background_color": rx.cond(
+                                PortfolioState.proj_form_media_type == "image",
+                                ACCENT,
+                                COLORS["bg"],
+                            ),
+                            "color": rx.cond(
+                                PortfolioState.proj_form_media_type == "image",
+                                "#F4F3EF",
+                                COLORS["ink"],
+                            ),
+                        },
+                    ),
+                    interactive_button(
+                        "03 | VIDEO",
+                        on_click=lambda: PortfolioState.set_proj_form_media_type(
+                            "video"
+                        ),
+                        style={
+                            **MONO_LABEL,
+                            "padding": "9px 14px",
+                            "border": f"1px solid {COLORS['ink']}",
+                            "border_radius": "0px",
+                            "cursor": "pointer",
+                            "font_weight": "700",
+                            "background_color": rx.cond(
+                                PortfolioState.proj_form_media_type == "video",
+                                ACCENT,
+                                COLORS["bg"],
+                            ),
+                            "color": rx.cond(
+                                PortfolioState.proj_form_media_type == "video",
+                                "#F4F3EF",
+                                COLORS["ink"],
+                            ),
+                        },
+                    ),
+                    gap="10px",
+                    wrap="wrap",
+                    margin_bottom="14px",
+                ),
+                # Kondisional: Pilih 1 dari 8 Grafik Default ATAU Upload/URL Image & Video
+                rx.cond(
+                    PortfolioState.proj_form_media_type == "chart",
+                    rx.box(
+                        rx.text(
+                            "PILIH PRESET GRAFIK INFINITY",
+                            style={
+                                **MONO_LABEL,
+                                "font_weight": "700",
+                                "margin_bottom": "7px",
+                            },
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Pilih grafik animasi default...",
+                                style={
+                                    "width": "100%",
+                                    "border": f"1px solid {COLORS['ink']}",
+                                    "border_radius": "0px",
+                                    "background_color": COLORS["bg"],
+                                    "color": COLORS["ink"],
+                                    "font_family": "'JetBrains Mono', monospace",
+                                    "font_size": "12px",
+                                },
+                            ),
+                            rx.select.content(
+                                *[
+                                    rx.select.item(opt["label"], value=opt["value"])
+                                    for opt in CHART_PRESET_OPTIONS
+                                ]
+                            ),
+                            value=PortfolioState.proj_form_chart_preset,
+                            on_change=PortfolioState.set_proj_form_chart_preset,
+                        ),
+                        # rx.select.root(
+                        #     rx.select.trigger(
+                        #         placeholder="Pilih grafik animasi default...",
+                        #         style={
+                        #             "width": "100%",
+                        #             "border": f"1px solid {COLORS['ink']}",
+                        #             "border_radius": "0px",
+                        #             "background_color": COLORS["bg"],
+                        #             "color": COLORS["ink"],
+                        #             "font_family": "'JetBrains Mono', monospace",
+                        #             "font_size": "12px",
+                        #         },
+                        #     ),
+                        #     rx.select.content(
+                        #         rx.foreach(
+                        #             CHART_PRESET_OPTIONS,
+                        #             lambda opt: rx.select.item(
+                        #                 opt["label"],
+                        #                 value=opt["value"],
+                        #             ),
+                        #         ),
+                        #     ),
+                        #     value=PortfolioState.proj_form_chart_preset,
+                        #     on_change=PortfolioState.set_proj_form_chart_preset,
+                        # ),
+                    ),
+                    rx.grid(
+                        rx.box(
+                            rx.text(
+                                "UPLOAD FILE MEDIA (PNG / JPG / WEBP / MP4 / WEBM)",
+                                style={
+                                    **MONO_LABEL,
+                                    "font_weight": "700",
+                                    "margin_bottom": "7px",
+                                },
+                            ),
+                            rx.upload(
+                                rx.flex(
+                                    rx.text(
+                                        "KLIK ATAU SERET FILE KE SINI",
+                                        style={**MONO_LABEL, "font_weight": "700"},
+                                    ),
+                                    rx.foreach(
+                                        rx.selected_files("case_media_upload"),
+                                        lambda f: rx.text(
+                                            f"FILE SIAP: {f}",
+                                            style={**MONO_LABEL, "color": ACCENT},
+                                        ),
+                                    ),
+                                    direction="column",
+                                    align="center",
+                                    gap="4px",
+                                ),
+                                id="case_media_upload",
+                                accept={
+                                    "image/*": [".png", ".jpg", ".jpeg", ".webp"],
+                                    "video/*": [".mp4", ".webm", ".mov"],
+                                },
+                                max_files=1,
+                                border=f"1px dashed {COLORS['ink']}",
+                                padding="14px",
+                                width="100%",
+                                background_color=COLORS["bg"],
+                            ),
+                            rx.flex(
+                                interactive_button(
+                                    "UNGGAH FILE SEKARANG",
+                                    on_click=PortfolioState.handle_case_media_upload(
+                                        rx.upload_files(upload_id="case_media_upload")
+                                    ),
+                                    style={
+                                        **MONO_LABEL,
+                                        "padding": "8px 14px",
+                                        "background_color": COLORS["ink"],
+                                        "color": COLORS["bg"],
+                                        "border": f"1px solid {COLORS['ink']}",
+                                        "border_radius": "0px",
+                                        "cursor": "pointer",
+                                        "font_weight": "700",
+                                    },
+                                ),
+                                margin_top="8px",
+                            ),
+                        ),
+                        rx.box(
+                            _field_block(
+                                "ATAU URL MEDIA LANGSUNG (IMAGE / MP4 / YOUTUBE)",
+                                _text_input(
+                                    value=PortfolioState.proj_form_media_url,
+                                    on_change=PortfolioState.set_proj_form_media_url,
+                                    placeholder="/_upload/... atau https://youtube.com/watch?v=...",
+                                ),
+                            ),
+                            rx.cond(
+                                PortfolioState.proj_form_media_url != "",
+                                rx.text(
+                                    f"AKTIF: {PortfolioState.proj_form_media_url}",
+                                    style={
+                                        **MONO_LABEL,
+                                        "color": ACCENT,
+                                        "margin_top": "6px",
+                                        "word_break": "break-all",
+                                    },
+                                ),
+                            ),
+                        ),
+                        # _field_block(
+                        #     "ATAU URL MEDIA LANGSUNG (IMAGE / MP4 / YOUTUBE)",
+                        #     _text_input(
+                        #         value=PortfolioState.proj_form_media_url,
+                        #         on_change=PortfolioState.set_proj_form_media_url,
+                        #         placeholder="/_upload/... atau https://youtube.com/watch?v=...",
+                        #     ),
+                        # ),
+                        # columns=rx.breakpoints(initial="1", md="2"),
+                        # gap="16px",
+                    ),
+                ),
+                padding="18px",
+                margin_top="16px",
+                border=f"1px solid {COLORS['border']}",
+                background_color=COLORS["surface"],
+            ),
             rx.grid(
                 _field_block(
                     "RINGKASAN EKSEKUTIF",
@@ -1070,6 +1328,14 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 ),
                 rx.text(
                     f"GRID {proj.col_span}×{proj.row_span}",
+                    style=MONO_LABEL,
+                ),
+                rx.text(
+                    rx.cond(
+                        proj.media_type == "chart",
+                        f"VISUAL: {proj.chart_preset}",
+                        f"MEDIA: {proj.media_type}",
+                    ),
                     style=MONO_LABEL,
                 ),
                 rx.cond(
@@ -1157,6 +1423,374 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
     )
 
 
+def _honor_admin_row(honor: HonorItem, idx: int) -> rx.Component:
+    return rx.flex(
+        rx.box(
+            rx.text(
+                f"{honor.index} | {honor.category} · {honor.issuer} ({honor.year})",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            rx.heading(honor.title, size="4", margin_top="4px"),
+            rx.text(
+                honor.summary,
+                font_size="0.86rem",
+                color=COLORS["muted"],
+                margin_top="4px",
+            ),
+            rx.text(
+                f"VERIFY: {honor.verify_url}",
+                style={**MONO_LABEL, "font_size": "0.72rem", "margin_top": "6px"},
+            ),
+            flex="1",
+            min_width="240px",
+        ),
+        rx.flex(
+            interactive_button(
+                "↑",
+                on_click=PortfolioState.move_honor_item(idx, -1),
+                style={
+                    **MONO_LABEL,
+                    "padding": "7px 11px",
+                    "border": f"1px solid {COLORS['ink']}",
+                    "background_color": COLORS["bg"],
+                    "color": COLORS["ink"],
+                    "cursor": "pointer",
+                    "border_radius": "0px",
+                },
+            ),
+            interactive_button(
+                "↓",
+                on_click=PortfolioState.move_honor_item(idx, 1),
+                style={
+                    **MONO_LABEL,
+                    "padding": "7px 11px",
+                    "border": f"1px solid {COLORS['ink']}",
+                    "background_color": COLORS["bg"],
+                    "color": COLORS["ink"],
+                    "cursor": "pointer",
+                    "border_radius": "0px",
+                },
+            ),
+            interactive_button(
+                "HAPUS",
+                on_click=PortfolioState.delete_honor_item(honor.id),
+                style={
+                    **MONO_LABEL,
+                    "padding": "7px 14px",
+                    "border": f"1px solid {ACCENT}",
+                    "background_color": "transparent",
+                    "color": ACCENT,
+                    "cursor": "pointer",
+                    "border_radius": "0px",
+                },
+            ),
+            gap="8px",
+            flex_shrink="0",
+        ),
+        justify="between",
+        align="center",
+        wrap="wrap",
+        gap="14px",
+        padding="18px",
+        background_color=COLORS["bg"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+def _honors_admin_section() -> rx.Component:
+    return rx.box(
+        rx.text(
+            "SECTION 03 | HONORS & CREDENTIALS",
+            style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+        ),
+        rx.heading(
+            "Certificates & Academic Honors",
+            size="5",
+            margin_top="4px",
+            margin_bottom="16px",
+        ),
+        rx.grid(
+            _field_block(
+                "JUDUL SERTIFIKAT / PENGHARGAAN",
+                _text_input(
+                    value=PortfolioState.honor_title,
+                    on_change=lambda v: PortfolioState.set_honor_field("title", v),
+                    placeholder="IBM Data Analyst Professional Certificate",
+                ),
+            ),
+            _field_block(
+                "PENERBIT / INSTITUSI",
+                _text_input(
+                    value=PortfolioState.honor_issuer,
+                    on_change=lambda v: PortfolioState.set_honor_field("issuer", v),
+                    placeholder="IBM / UIN Syarif Hidayatullah Jakarta",
+                ),
+            ),
+            _field_block(
+                "KATEGORI",
+                _select_input(
+                    ["ACADEMIC HONOR", "CERTIFICATION", "ENGINEERING CREDENTIAL"],
+                    value=PortfolioState.honor_category,
+                    on_change=lambda v: PortfolioState.set_honor_field("category", v),
+                ),
+            ),
+            _field_block(
+                "TAHUN",
+                _text_input(
+                    value=PortfolioState.honor_year,
+                    on_change=lambda v: PortfolioState.set_honor_field("year", v),
+                    placeholder="2026",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", sm="2", lg="4"),
+            gap="14px",
+        ),
+        rx.grid(
+            _field_block(
+                "METRIC / PREDIKAT BADGE",
+                _text_input(
+                    value=PortfolioState.honor_metric,
+                    on_change=lambda v: PortfolioState.set_honor_field("metric", v),
+                    placeholder="WISUDA KE-132 // IPK 3.86",
+                ),
+            ),
+            _field_block(
+                "URL VERIFIKASI SERTIFIKAT",
+                _text_input(
+                    value=PortfolioState.honor_verify_url,
+                    on_change=lambda v: PortfolioState.set_honor_field("verify_url", v),
+                    placeholder="/projects#credentials atau https://coursera.org/share/...",
+                ),
+            ),
+            _field_block(
+                "URL GAMBAR SERTIFIKAT (OPSIONAL)",
+                _text_input(
+                    value=PortfolioState.honor_image_url,
+                    on_change=lambda v: PortfolioState.set_honor_field("image_url", v),
+                    placeholder="/certificates/ibm-da.png (kosongkan untuk kartu tipografi)",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="3"),
+            gap="14px",
+            margin_top="14px",
+        ),
+        rx.box(
+            _field_block(
+                "RINGKASAN SINGKAT",
+                _text_input(
+                    value=PortfolioState.honor_summary,
+                    on_change=lambda v: PortfolioState.set_honor_field("summary", v),
+                    placeholder="Deskripsi singkat pencapaian atau kompetensi yang divalidasi.",
+                ),
+            ),
+            margin_top="14px",
+        ),
+        interactive_button(
+            "+ TAMBAH SERTIFIKAT / PENGHARGAAN",
+            on_click=PortfolioState.add_honor_item,
+            style={
+                **MONO_LABEL,
+                "margin_top": "16px",
+                "padding": "11px 18px",
+                "background_color": ACCENT,
+                "color": "#F4F3EF",
+                "border": f"1px solid {COLORS['ink']}",
+                "border_radius": "0px",
+                "cursor": "pointer",
+                "font_weight": "700",
+            },
+        ),
+        rx.flex(
+            rx.foreach(PortfolioState.honors, _honor_admin_row),
+            direction="column",
+            gap="10px",
+            margin_top="20px",
+        ),
+        padding="24px",
+        margin_top="32px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['ink']}",
+    )
+
+
+# def _honor_admin_row(honor: HonorItem, idx: int) -> rx.Component:
+#     return rx.flex(
+#         rx.box(
+#             rx.text(
+#                 f"{honor.index} | {honor.category} · {honor.issuer} ({honor.year})",
+#                 style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+#             ),
+#             rx.heading(honor.title, size="4", margin_top="4px"),
+#             rx.text(
+#                 honor.summary,
+#                 font_size="0.86rem",
+#                 color=COLORS["muted"],
+#                 margin_top="4px",
+#             ),
+#             flex="1",
+#             min_width="240px",
+#         ),
+#         rx.flex(
+#             interactive_button(
+#                 "↑",
+#                 on_click=PortfolioState.move_honor_item(idx, -1),
+#                 style={
+#                     **MONO_LABEL,
+#                     "padding": "7px 11px",
+#                     "border": f"1px solid {COLORS['ink']}",
+#                     "background_color": COLORS["bg"],
+#                     "color": COLORS["ink"],
+#                     "cursor": "pointer",
+#                     "border_radius": "0px",
+#                 },
+#             ),
+#             interactive_button(
+#                 "↓",
+#                 on_click=PortfolioState.move_honor_item(idx, 1),
+#                 style={
+#                     **MONO_LABEL,
+#                     "padding": "7px 11px",
+#                     "border": f"1px solid {COLORS['ink']}",
+#                     "background_color": COLORS["bg"],
+#                     "color": COLORS["ink"],
+#                     "cursor": "pointer",
+#                     "border_radius": "0px",
+#                 },
+#             ),
+#             interactive_button(
+#                 "HAPUS",
+#                 on_click=PortfolioState.delete_honor_item(honor.id),
+#                 style={
+#                     **MONO_LABEL,
+#                     "padding": "7px 14px",
+#                     "border": f"1px solid {ACCENT}",
+#                     "background_color": "transparent",
+#                     "color": ACCENT,
+#                     "cursor": "pointer",
+#                     "border_radius": "0px",
+#                 },
+#             ),
+#             gap="8px",
+#             flex_shrink="0",
+#         ),
+#         justify="between",
+#         align="center",
+#         wrap="wrap",
+#         gap="14px",
+#         padding="18px",
+#         background_color=COLORS["bg"],
+#         border=f"1px solid {COLORS['ink']}",
+#     )
+
+
+# def _honors_admin_section() -> rx.Component:
+#     return rx.box(
+#         rx.text(
+#             "SECTION 03 // HONORS & CREDENTIALS",
+#             style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+#         ),
+#         rx.heading(
+#             "Certificates & Academic Honors",
+#             size="5",
+#             margin_top="4px",
+#             margin_bottom="16px",
+#         ),
+#         rx.grid(
+#             _field_block(
+#                 "JUDUL SERTIFIKAT / PENGHARGAAN",
+#                 _text_input(
+#                     value=PortfolioState.honor_title,
+#                     on_change=lambda v: PortfolioState.set_honor_field("title", v),
+#                     placeholder="IBM Data Analyst Professional Certificate",
+#                 ),
+#             ),
+#             _field_block(
+#                 "PENERBIT / INSTITUSI",
+#                 _text_input(
+#                     value=PortfolioState.honor_issuer,
+#                     on_change=lambda v: PortfolioState.set_honor_field("issuer", v),
+#                     placeholder="IBM / UIN Syarif Hidayatullah Jakarta",
+#                 ),
+#             ),
+#             _field_block(
+#                 "KATEGORI",
+#                 _select_input(
+#                     ["ACADEMIC HONOR", "CERTIFICATION", "ENGINEERING CREDENTIAL"],
+#                     value=PortfolioState.honor_category,
+#                     on_change=lambda v: PortfolioState.set_honor_field("category", v),
+#                 ),
+#             ),
+#             _field_block(
+#                 "TAHUN",
+#                 _text_input(
+#                     value=PortfolioState.honor_year,
+#                     on_change=lambda v: PortfolioState.set_honor_field("year", v),
+#                     placeholder="2026",
+#                 ),
+#             ),
+#             columns=rx.breakpoints(initial="1", sm="2", lg="4"),
+#             gap="14px",
+#         ),
+#         rx.grid(
+#             _field_block(
+#                 "METRIC / PREDIKAT BADGE",
+#                 _text_input(
+#                     value=PortfolioState.honor_metric,
+#                     on_change=lambda v: PortfolioState.set_honor_field("metric", v),
+#                     placeholder="WISUDA KE-132 // IPK 3.86",
+#                 ),
+#             ),
+#             _field_block(
+#                 "URL GAMBAR SERTIFIKAT (OPSIONAL)",
+#                 _text_input(
+#                     value=PortfolioState.honor_image_url,
+#                     on_change=lambda v: PortfolioState.set_honor_field("image_url", v),
+#                     placeholder="/certificates/ibm-da.png (kosongkan untuk kartu tipografi)",
+#                 ),
+#             ),
+#             columns=rx.breakpoints(initial="1", md="2"),
+#             gap="14px",
+#             margin_top="14px",
+#         ),
+#         rx.box(
+#             _field_block(
+#                 "RINGKASAN SINGKAT",
+#                 _text_input(
+#                     value=PortfolioState.honor_summary,
+#                     on_change=lambda v: PortfolioState.set_honor_field("summary", v),
+#                     placeholder="Deskripsi singkat pencapaian atau kompetensi yang divalidasi.",
+#                 ),
+#             ),
+#             margin_top="14px",
+#         ),
+#         interactive_button(
+#             "+ TAMBAH SERTIFIKAT / PENGHARGAAN",
+#             on_click=PortfolioState.add_honor_item,
+#             style={
+#                 **MONO_LABEL,
+#                 "margin_top": "16px",
+#                 "padding": "11px 18px",
+#                 "background_color": ACCENT,
+#                 "color": "#F4F3EF",
+#                 "border": f"1px solid {COLORS['ink']}",
+#                 "border_radius": "0px",
+#                 "cursor": "pointer",
+#                 "font_weight": "700",
+#             },
+#         ),
+#         rx.flex(
+#             rx.foreach(PortfolioState.honors, _honor_admin_row),
+#             direction="column",
+#             gap="10px",
+#             margin_top="20px",
+#         ),
+#         padding="24px",
+#         margin_top="32px",
+#         background_color=COLORS["surface"],
+#         border=f"1px solid {COLORS['ink']}",
+#     )
+
+
 def _tab_projects() -> rx.Component:
     return rx.box(
         rx.flex(
@@ -1190,7 +1824,44 @@ def _tab_projects() -> rx.Component:
             direction="column",
             gap="12px",
         ),
+        _honors_admin_section(),
     )
+
+
+# def _tab_projects() -> rx.Component:
+#     return rx.box(
+#         rx.flex(
+#             rx.box(
+#                 rx.text("PORTFOLIO REPOSITORY MANAGER", style=MONO_LABEL),
+#                 rx.heading("Projects & Case Studies", size="6", margin_top="4px"),
+#             ),
+#             interactive_button(
+#                 "+ TAMBAH PROJEK BARU",
+#                 on_click=PortfolioState.start_new_project,
+#                 style={
+#                     **MONO_LABEL,
+#                     "padding": "11px 18px",
+#                     "background_color": COLORS["ink"],
+#                     "color": COLORS["bg"],
+#                     "border": f"1px solid {COLORS['ink']}",
+#                     "border_radius": "0px",
+#                     "cursor": "pointer",
+#                     "font_weight": "700",
+#                 },
+#             ),
+#             justify="between",
+#             align="center",
+#             wrap="wrap",
+#             gap="14px",
+#             margin_bottom="22px",
+#         ),
+#         _project_editor_panel(),
+#         rx.flex(
+#             rx.foreach(PortfolioState.projects, _project_admin_row),
+#             direction="column",
+#             gap="12px",
+#         ),
+#     )
 
 
 # ==============================================================================
@@ -2659,7 +3330,7 @@ def _admin_workspace() -> rx.Component:
             # 7-Module Navigation Bar
             rx.flex(
                 _admin_tab_button("01 | IDENTITY & THEME", "identity"),
-                _admin_tab_button("02 | PROJECTS", "projects"),
+                _admin_tab_button("02 | PROJECTS & HONORS", "projects"),
                 _admin_tab_button("03 | NAVIGATION", "navigation"),
                 _admin_tab_button("04 | HOME & FOOTER", "home"),
                 _admin_tab_button("05 | ABOUT & CONTACT", "about_contact"),

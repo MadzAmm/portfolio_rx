@@ -1,5 +1,6 @@
 import reflex as rx
 from reflex_web.state import PortfolioState
+from typing import Any
 
 
 class MotionBridgeBase(rx.Component):
@@ -90,21 +91,52 @@ class ProjectVisualArtwork(MotionBridgeBase):
     index: rx.Var[str] = "01"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     compact: rx.Var[bool] = False
+    media_type: rx.Var[str] = "chart"
+    media_url: rx.Var[str] = ""
+    chart_preset: rx.Var[str] = "telemetry_line"
+
+
+class PixelHangeulPortalEnter(MotionBridgeBase):
+    tag = "PixelHangeulPortalEnter"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    chamber_bg: rx.Var[str] = "#121212"
+
+
+class PixelHangeulPortalExit(MotionBridgeBase):
+    tag = "PixelHangeulPortalExit"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    chamber_bg: rx.Var[str] = "#121212"
 
 
 class SplitScreenDeck(MotionBridgeBase):
     tag = "SplitScreenDeck"
-    items: rx.Var[list[dict[str, str]]]
+    items: rx.Var[list[dict[str, Any]]]
     marquee_text: rx.Var[str] = (
         "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *"
     )
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    dark_chamber: rx.Var[bool] = False
 
 
 class CoverflowStage(MotionBridgeBase):
     tag = "CoverflowStage"
-    items: rx.Var[list[dict[str, str]]]
+    items: rx.Var[list[dict[str, Any]]]
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
+# class SplitScreenDeck(MotionBridgeBase):
+#     tag = "SplitScreenDeck"
+#     items: rx.Var[list[dict[str, str]]]
+#     marquee_text: rx.Var[str] = (
+#         "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *"
+#     )
+#     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
+# class CoverflowStage(MotionBridgeBase):
+#     tag = "CoverflowStage"
+#     items: rx.Var[list[dict[str, str]]]
+#     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class PinnedPipelineSequence(MotionBridgeBase):
@@ -159,3 +191,5 @@ interactive_button = InteractiveButton.create
 motion_card = MotionCard.create
 kinetic_statement = KineticStatement.create
 clip_reveal_frame = ClipRevealFrame.create
+pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
+pixel_hangeul_portal_exit = PixelHangeulPortalExit.create

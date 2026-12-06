@@ -1,15 +1,27 @@
 import asyncio
+import colorsys
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 import json
-from dataclasses import dataclass, field, asdict
 import os
 from pathlib import Path
+import re
 from typing import Any
 import reflex as rx
-import colorsys
 
 CMS_STORAGE_PATH = Path("data/portfolio_cms.json")
 DEFAULT_ADMIN_PASSCODE = os.getenv("ADMIN_PASSCODE", "sapere2026")
+
+CHART_PRESET_OPTIONS: list[dict[str, str]] = [
+    {"value": "telemetry_line", "label": "01 — Telemetry Wave & Drift Line"},
+    {"value": "cluster_scatter", "label": "02 — Dynamic Cluster Scatter"},
+    {"value": "equalizer_bar", "label": "03 — Harmonic Distribution Bars"},
+    {"value": "radar_matrix", "label": "04 — 6-Axis Capability Radar"},
+    {"value": "sankey_flow", "label": "05 — Pipeline Stream Flow"},
+    {"value": "heatmap_grid", "label": "06 — Correlation Heatmap Matrix"},
+    {"value": "candlestick_volatility", "label": "07 — Range & Volatility Candles"},
+    {"value": "neural_topology", "label": "08 — Layered Inference Graph"},
+]
 
 
 @dataclass
@@ -17,7 +29,7 @@ class ProjectItem:
     id: str = ""
     index: str = ""
     title: str = ""
-    category: str = "Data & Systems"
+    category: str = "Data"
     year: str = "2026"
     metric_badge: str = ""
     col_span: str = "1"
@@ -30,6 +42,23 @@ class ProjectItem:
     repo_url: str = "https://github.com/MadzAmm"
     demo_url: str = ""
     demo_label: str = ""
+    media_type: str = "chart"
+    media_url: str = ""
+    chart_preset: str = "telemetry_line"
+
+
+@dataclass
+class HonorItem:
+    id: str = ""
+    index: str = ""
+    title: str = ""
+    category: str = ""
+    issuer: str = ""
+    year: str = ""
+    metric: str = ""
+    summary: str = ""
+    image_url: str = ""
+    verify_url: str = "/projects#credentials"
 
 
 @dataclass
@@ -81,7 +110,7 @@ class ContactMessageItem:
 
 @dataclass
 class SiteConfig:
-    brand_name: str = "MUHAMMAD"
+    brand_name: str = "MADZ_AM ."
     location_code: str = "JKT"
     accent_color: str = "#D94E28"
     enable_preloader: bool = True
@@ -125,7 +154,7 @@ class SiteConfig:
         "aplikasi web full-stack Python, setiap fitur dirancang agar terukur, cepat, dan mudah diaudit."
     )
     # CV Page
-    cv_edition: str = "CURRICULUM VITAE | EDITION 2026"
+    cv_edition: str = "CURRICULUM VITAE | 2026 EDITION"
     cv_full_name: str = "Muhammad"
     cv_subtitle: str = "Data Analyst · Statistical Modeler · Full-Stack Python Engineer"
     cv_location: str = "Jakarta Metropolitan Area, Indonesia"
@@ -200,6 +229,7 @@ DEFAULT_CAPABILITIES: list[dict[str, Any]] = [
         ],
     },
 ]
+
 DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
     {
         "num": "01",
@@ -243,7 +273,6 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
     },
 ]
 
-
 DEFAULT_PEDIGREE: list[dict[str, Any]] = [
     {
         "id": "ped-1",
@@ -265,6 +294,45 @@ DEFAULT_PEDIGREE: list[dict[str, Any]] = [
     },
 ]
 
+DEFAULT_HONORS: list[dict[str, Any]] = [
+    {
+        "id": "honor-top-graduate",
+        "index": "01",
+        "title": "Lulusan Terbaik — Sarjana Filsafat (IPK 3.86)",
+        "category": "ACADEMIC HONOR",
+        "issuer": "UIN Syarif Hidayatullah Jakarta",
+        "year": "2024",
+        "metric": "WISUDA KE-132 | CUM LAUDE",
+        "summary": "Predikat lulusan terbaik tingkat program studi pada upacara wisuda ke-132 dengan indeks prestasi kumulatif 3.86.",
+        "image_url": "",
+        "verify_url": "/projects#credentials",
+    },
+    {
+        "id": "honor-ibm-da",
+        "index": "02",
+        "title": "IBM Data Analyst Professional Specialization",
+        "category": "CERTIFICATION",
+        "issuer": "IBM / Coursera",
+        "year": "2026",
+        "metric": "9-COURSE DATA ANALYTICS TRACK",
+        "summary": "Rangkaian spesialisasi analisis data mencakup Python, SQL, eksplorasi statistik, pemodelan prediktif, dan visualisasi dashboard.",
+        "image_url": "",
+        "verify_url": "/projects#credentials",
+    },
+    {
+        "id": "honor-cs50-web",
+        "index": "03",
+        "title": "CS50's Web Programming with Python & JavaScript",
+        "category": "ENGINEERING CREDENTIAL",
+        "issuer": "HarvardX / edX",
+        "year": "2026",
+        "metric": "FULL-STACK ARCHITECTURE",
+        "summary": "Pengembangan aplikasi web berbasis Python, SQL, JavaScript modern, arsitektur API, dan pengujian sistem.",
+        "image_url": "",
+        "verify_url": "/projects#credentials",
+    },
+]
+
 DEFAULT_PROJECTS: list[dict[str, Any]] = [
     {
         "id": "proj-mbg-telemetry",
@@ -283,6 +351,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "/projects/mbg-telemetry",
         "demo_label": "Interactive Dashboard",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "telemetry_line",
     },
     {
         "id": "proj-predictors",
@@ -301,6 +372,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "https://employee-salary-predictor-muumoo.streamlit.app",
         "demo_label": "Live Simulator",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "cluster_scatter",
     },
     {
         "id": "proj-scraper-portal",
@@ -319,6 +393,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "https://mni-app.vercel.app",
         "demo_label": "Live Portal",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "sankey_flow",
     },
     {
         "id": "proj-eda-engine",
@@ -337,6 +414,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
         "demo_label": "",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "equalizer_bar",
     },
     {
         "id": "proj-cli-suite",
@@ -355,6 +435,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
         "demo_label": "",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "neural_topology",
     },
     {
         "id": "proj-survey-reconcile",
@@ -373,6 +456,9 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
         "demo_label": "",
+        "media_type": "chart",
+        "media_url": "",
+        "chart_preset": "heatmap_grid",
     },
 ]
 
@@ -417,12 +503,11 @@ DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
     },
 ]
 
-
 DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
     {
         "id": "cve-1",
         "period": "GRADUATED",
-        "role": "Sarjana Filsafat (S.Fil.) — IPK 3.86 / 4.00",
+        "role": "Sarjana Filsafat (S.Ag.) — IPK 3.86 / 4.00",
         "organization": "Fakultas Ushuluddin, UIN Syarif Hidayatullah Jakarta",
         "bullets": [
             "Lulusan Terbaik Program Studi pada Wisuda ke-132 dengan fondasi kuat pada logika formal, epistemologi, dan analisis argumentasi terstruktur.",
@@ -438,7 +523,6 @@ DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
         ],
     },
 ]
-
 
 MBG_TELEMETRY_RECORDS: list[dict[str, Any]] = [
     {
@@ -604,6 +688,7 @@ def _default_cms_payload() -> dict[str, Any]:
         "site_config": asdict(SiteConfig()),
         "nav_items": DEFAULT_NAV_ITEMS,
         "projects": DEFAULT_PROJECTS,
+        "honors": DEFAULT_HONORS,
         "pedigree_items": DEFAULT_PEDIGREE,
         "capabilities": DEFAULT_CAPABILITIES,
         "cv_projects": DEFAULT_CV_PROJECTS,
@@ -626,13 +711,42 @@ def _read_cms_from_disk() -> dict[str, Any]:
                     c_copy["bullets"] = c_copy.pop("items")
                 raw_caps.append(c_copy)
 
+            default_presets_by_id = {
+                p["id"]: p.get("chart_preset", "telemetry_line")
+                for p in default_data["projects"]
+            }
+
+            raw_projects = []
+            for p in raw.get("projects", default_data["projects"]):
+                p_copy = dict(p)
+                if p_copy.get("category") == "Data & Systems":
+                    p_copy["category"] = "Data"
+                p_copy.setdefault("media_type", "chart")
+                p_copy.setdefault("media_url", "")
+                p_copy.setdefault(
+                    "chart_preset",
+                    default_presets_by_id.get(p_copy.get("id", ""), "telemetry_line"),
+                )
+                raw_projects.append(p_copy)
+            # raw_projects = []
+            # for p in raw.get("projects", default_data["projects"]):
+            #     p_copy = dict(p)
+            #     p_copy.setdefault("media_type", "chart")
+            #     p_copy.setdefault("media_url", "")
+            #     p_copy.setdefault(
+            #         "chart_preset",
+            #         default_presets_by_id.get(p_copy.get("id", ""), "telemetry_line"),
+            #     )
+            #     raw_projects.append(p_copy)
+
             return {
                 "admin_passcode": raw.get(
                     "admin_passcode", default_data["admin_passcode"]
                 ),
                 "site_config": merged_site,
                 "nav_items": raw.get("nav_items", default_data["nav_items"]),
-                "projects": raw.get("projects", default_data["projects"]),
+                "projects": raw_projects,
+                "honors": raw.get("honors", default_data["honors"]),
                 "pedigree_items": raw.get(
                     "pedigree_items", default_data["pedigree_items"]
                 ),
@@ -670,6 +784,7 @@ class PortfolioState(rx.State):
     projects: list[ProjectItem] = [
         ProjectItem(**item) for item in _INITIAL_CMS["projects"]
     ]
+    honors: list[HonorItem] = [HonorItem(**item) for item in _INITIAL_CMS["honors"]]
     pedigree_items: list[PedigreeItem] = [
         PedigreeItem(**item) for item in _INITIAL_CMS["pedigree_items"]
     ]
@@ -713,7 +828,7 @@ class PortfolioState(rx.State):
     proj_form_id: str = ""
     proj_form_index: str = ""
     proj_form_title: str = ""
-    proj_form_category: str = "Data & Systems"
+    proj_form_category: str = "Data"
     proj_form_year: str = "2026"
     proj_form_metric: str = ""
     proj_form_col_span: str = "1"
@@ -726,6 +841,19 @@ class PortfolioState(rx.State):
     proj_form_repo_url: str = "https://github.com/MadzAmm"
     proj_form_demo_url: str = ""
     proj_form_demo_label: str = ""
+    proj_form_media_type: str = "chart"
+    proj_form_media_url: str = ""
+    proj_form_chart_preset: str = "telemetry_line"
+
+    # Honor / Credential Quick-Add Form State
+    honor_title: str = ""
+    honor_category: str = "CERTIFICATION"
+    honor_issuer: str = ""
+    honor_year: str = "2026"
+    honor_metric: str = ""
+    honor_summary: str = ""
+    honor_image_url: str = ""
+    honor_verify_url: str = "/projects#credentials"
 
     # Pedigree & CV Quick-Add Form State
     ped_year: str = ""
@@ -745,12 +873,19 @@ class PortfolioState(rx.State):
     mbg_x_metric: str = "transit_min"
     mbg_chart_mode: str = "composed"
 
+    # --- Admin Color Studio State ---
+    accent_hue: int = 13
+    accent_sat: int = 81
+    accent_val: int = 85
+    accent_alpha: int = 100
+
     def _persist_all(self):
         payload = {
             "admin_passcode": self.admin_passcode,
             "site_config": asdict(self.site_config),
             "nav_items": [asdict(n) for n in self.nav_items],
             "projects": [asdict(p) for p in self.projects],
+            "honors": [asdict(h) for h in self.honors],
             "pedigree_items": [asdict(p) for p in self.pedigree_items],
             "capabilities": [asdict(c) for c in self.capabilities],
             "cv_projects": [asdict(c) for c in self.cv_projects],
@@ -766,6 +901,7 @@ class PortfolioState(rx.State):
         self.site_config = SiteConfig(**data["site_config"])
         self.nav_items = [NavMenuItem(**i) for i in data["nav_items"]]
         self.projects = [ProjectItem(**i) for i in data["projects"]]
+        self.honors = [HonorItem(**i) for i in data["honors"]]
         self.pedigree_items = [PedigreeItem(**i) for i in data["pedigree_items"]]
         self.capabilities = [CapabilityItem(**i) for i in data["capabilities"]]
         self.cv_projects = [CvEntryItem(**i) for i in data["cv_projects"]]
@@ -804,14 +940,39 @@ class PortfolioState(rx.State):
                 "year": p.year,
                 "metric": p.metric_badge,
                 "summary": p.summary,
+                "media_type": p.media_type or "chart",
+                "media_url": p.media_url or "",
+                "chart_preset": p.chart_preset or "telemetry_line",
             }
             for p in self.projects
+        ]
+
+    @rx.var
+    def honor_deck_items(self) -> list[dict[str, str]]:
+        return [
+            {
+                "id": h.id,
+                "index": h.index,
+                "title": h.title,
+                "category": h.category,
+                "issuer": h.issuer,
+                "year": h.year,
+                "metric": h.metric,
+                "summary": h.summary,
+                "image_url": h.image_url or "",
+                "verify_url": h.verify_url or "/projects#credentials",
+            }
+            for h in self.honors
         ]
 
     @rx.var
     def filtered_projects(self) -> list[ProjectItem]:
         if self.selected_category == "All":
             return self.projects
+        if self.selected_category == "Data":
+            return [
+                p for p in self.projects if p.category in ("Data", "Data & Systems")
+            ]
         return [p for p in self.projects if p.category == self.selected_category]
 
     @rx.var
@@ -1031,7 +1192,7 @@ class PortfolioState(rx.State):
         self.proj_form_id = f"proj-custom-{next_num:02d}"
         self.proj_form_index = f"{next_num:02d}"
         self.proj_form_title = ""
-        self.proj_form_category = "Data & Systems"
+        self.proj_form_category = "Data"
         self.proj_form_year = "2026"
         self.proj_form_metric = ""
         self.proj_form_col_span = "1"
@@ -1044,6 +1205,9 @@ class PortfolioState(rx.State):
         self.proj_form_repo_url = self.site_config.github_url
         self.proj_form_demo_url = ""
         self.proj_form_demo_label = ""
+        self.proj_form_media_type = "chart"
+        self.proj_form_media_url = ""
+        self.proj_form_chart_preset = "telemetry_line"
         self.admin_toast = ""
 
     @rx.event
@@ -1067,6 +1231,9 @@ class PortfolioState(rx.State):
                 self.proj_form_repo_url = p.repo_url
                 self.proj_form_demo_url = p.demo_url
                 self.proj_form_demo_label = p.demo_label
+                self.proj_form_media_type = p.media_type or "chart"
+                self.proj_form_media_url = p.media_url or ""
+                self.proj_form_chart_preset = p.chart_preset or "telemetry_line"
                 self.admin_toast = ""
                 return
 
@@ -1077,6 +1244,48 @@ class PortfolioState(rx.State):
     @rx.event
     def set_proj_form_field(self, field: str, value: str):
         setattr(self, f"proj_form_{field}", value)
+
+    @rx.event
+    def set_proj_form_media_type(self, value: str):
+        self.proj_form_media_type = value
+
+    @rx.event
+    def set_proj_form_media_url(self, value: str):
+        self.proj_form_media_url = value
+
+    @rx.event
+    def set_proj_form_chart_preset(self, value: str):
+        self.proj_form_chart_preset = value
+
+    @rx.event
+    async def handle_case_media_upload(self, files: list[rx.UploadFile]):
+        """Simpan file gambar/video dari Admin Page dan tautkan ke item proyek aktif."""
+        if not files:
+            return
+
+        file = files[0]
+        upload_data = await file.read()
+        upload_dir = rx.get_upload_dir()
+        upload_dir.mkdir(parents=True, exist_ok=True)
+
+        target_id = re.sub(
+            r"[^a-zA-Z0-9_-]",
+            "_",
+            self.proj_form_id.strip() or self.editing_project_id or "case",
+        )
+        raw_name = Path(file.filename or "media.bin").name
+        clean_filename = re.sub(r"[^a-zA-Z0-9._-]", "_", raw_name)
+        safe_name = f"case_{target_id}_{clean_filename}"
+
+        target_path = upload_dir / safe_name
+        target_path.write_bytes(upload_data)
+
+        ext = safe_name.lower().rsplit(".", 1)[-1] if "." in safe_name else ""
+        detected_type = "video" if ext in ("mp4", "webm", "mov", "ogg") else "image"
+
+        self.proj_form_media_type = detected_type
+        self.proj_form_media_url = f"/_upload/{safe_name}"
+        self.admin_toast = f"Media '{raw_name}' berhasil diunggah ({detected_type})."
 
     @rx.event
     def save_project_form(self):
@@ -1098,11 +1307,20 @@ class PortfolioState(rx.State):
             "Live Demo" if demo_url else ""
         )
 
+        media_type = (
+            self.proj_form_media_type
+            if self.proj_form_media_type in ("chart", "image", "video")
+            else "chart"
+        )
+        media_url = self.proj_form_media_url.strip()
+        if media_type in ("image", "video") and not media_url:
+            media_type = "chart"
+
         item = ProjectItem(
             id=clean_id,
             index=self.proj_form_index.strip() or f"{len(self.projects) + 1:02d}",
             title=self.proj_form_title.strip(),
-            category=self.proj_form_category.strip() or "Data & Systems",
+            category=self.proj_form_category.strip() or "Data",
             year=self.proj_form_year.strip() or "2026",
             metric_badge=self.proj_form_metric.strip(),
             col_span=(
@@ -1123,6 +1341,9 @@ class PortfolioState(rx.State):
             repo_url=self.proj_form_repo_url.strip() or self.site_config.github_url,
             demo_url=demo_url,
             demo_label=demo_label,
+            media_type=media_type,
+            media_url=media_url,
+            chart_preset=self.proj_form_chart_preset or "telemetry_line",
         )
 
         updated = list(self.projects)
@@ -1165,6 +1386,64 @@ class PortfolioState(rx.State):
             self._persist_all()
             self.admin_toast = "Urutan projek diperbarui."
 
+    # --- Admin Honors & Credentials CRUD ---
+    @rx.event
+    def set_honor_field(self, field: str, value: str):
+        setattr(self, f"honor_{field}", value)
+
+    @rx.event
+    def add_honor_item(self):
+        if not self.honor_title.strip():
+            self.admin_toast = "Judul sertifikat/penghargaan wajib diisi."
+            return
+        next_num = len(self.honors) + 1
+        new_honor = HonorItem(
+            id=f"honor-{int(datetime.now().timestamp())}",
+            index=f"{next_num:02d}",
+            title=self.honor_title.strip(),
+            category=self.honor_category.strip() or "CERTIFICATION",
+            issuer=self.honor_issuer.strip() or "Verified Issuer",
+            year=self.honor_year.strip() or "2026",
+            metric=self.honor_metric.strip() or "VERIFIED CREDENTIAL",
+            summary=self.honor_summary.strip(),
+            image_url=self.honor_image_url.strip(),
+            verify_url=self.honor_verify_url.strip() or "/projects#credentials",
+        )
+        self.honors = list(self.honors) + [new_honor]
+        self.honor_title = ""
+        self.honor_issuer = ""
+        self.honor_metric = ""
+        self.honor_summary = ""
+        self.honor_image_url = ""
+        self._persist_all()
+        self.admin_toast = "Sertifikat/penghargaan berhasil ditambahkan."
+
+    @rx.event
+    def delete_honor_item(self, honor_id: str):
+        filtered = [h for h in self.honors if h.id != honor_id]
+        reindexed = []
+        for i, h in enumerate(filtered):
+            d = asdict(h)
+            d["index"] = f"{i + 1:02d}"
+            reindexed.append(HonorItem(**d))
+        self.honors = reindexed
+        self._persist_all()
+        self.admin_toast = "Sertifikat/penghargaan dihapus."
+
+    @rx.event
+    def move_honor_item(self, index: int, direction: int):
+        items = list(self.honors)
+        new_idx = index + direction
+        if 0 <= index < len(items) and 0 <= new_idx < len(items):
+            items[index], items[new_idx] = items[new_idx], items[index]
+            for i, h in enumerate(items):
+                d = asdict(h)
+                d["index"] = f"{i + 1:02d}"
+                items[i] = HonorItem(**d)
+            self.honors = items
+            self._persist_all()
+            self.admin_toast = "Urutan sertifikat/penghargaan diperbarui."
+
     # --- Admin Pedigree & CV CRUD ---
     @rx.event
     def set_ped_field(self, field: str, value: str):
@@ -1193,22 +1472,6 @@ class PortfolioState(rx.State):
         self.pedigree_items = [p for p in self.pedigree_items if p.id != item_id]
         self._persist_all()
         self.admin_toast = "Rekam jejak About dihapus."
-
-    @rx.event
-    def update_capability_field(self, idx: int, field: str, value: str):
-        items = list(self.capabilities)
-        if 0 <= idx < len(items):
-            setattr(items[idx], field, value)
-            self.capabilities = items
-
-    @rx.event
-    def update_capability_items(self, idx: int, raw_text: str):
-        items = list(self.capabilities)
-        if 0 <= idx < len(items):
-            items[idx].items = [
-                line.strip() for line in raw_text.splitlines() if line.strip()
-            ]
-            self.capabilities = items
 
     @rx.event
     def add_capability_item(self):
@@ -1428,15 +1691,6 @@ class PortfolioState(rx.State):
         return sum(1 for r in self.filtered_mbg_data if r["spoilage_index"] >= 50.0)
 
     # --- Admin Color Studio Events & Computed Vars ---
-
-    # Tambahkan di dalam class PortfolioState(rx.State):
-    # State Color Studio (default selaras dengan #D94E28)
-    accent_hue: int = 13
-    accent_sat: int = 81
-    accent_val: int = 85
-    accent_alpha: int = 100
-    proj_form_demo_label: str = ""
-
     @rx.var
     def accent_hex_solid(self) -> str:
         r, g, b = colorsys.hsv_to_rgb(

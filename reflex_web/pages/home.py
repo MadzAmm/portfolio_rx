@@ -144,12 +144,6 @@ def index() -> rx.Component:
                     accent_color=cfg.accent_color,
                     dark_chamber=True,
                 ),
-                # split_screen_deck(
-                #     items=PortfolioState.honor_deck_items,
-                #     marquee_text=cfg.marquee_text,
-                #     accent_color=cfg.accent_color,
-                #     dark_chamber=True,
-                # ),
                 # 3. Portal Penutup: Menyusut kembali ke "무함마드" & naik ke atas membuka Selected Work
                 pixel_hangeul_portal_exit(
                     accent_color=cfg.accent_color,
@@ -160,18 +154,6 @@ def index() -> rx.Component:
                     items=PortfolioState.honor_deck_items,
                     accent_color=cfg.accent_color,
                 ),
-                # # 2. Full-Screen 100vh Pinned & Snap Case Inspector + True Stacking Deck
-                # split_screen_deck(
-                #     items=PortfolioState.deck_items,
-                #     marquee_text=cfg.marquee_text,
-                #     accent_color=cfg.accent_color,
-                # ),
-                # # 3. Full-Screen 100vh Scroll-Pinned & Snap 3D Funnel Stage
-                # coverflow_stage(
-                #     items=PortfolioState.deck_items,
-                #     accent_color=cfg.accent_color,
-                # ),
-                # 4. Full-Screen 100vh Scroll-Pinned Execution Sequence
                 pinned_pipeline_sequence(
                     accent_color=cfg.accent_color,
                 ),

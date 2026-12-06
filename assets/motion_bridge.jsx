@@ -125,7 +125,7 @@ function navigateSpa(href, onBeforeNavigate) {
 }
 
 /**
-- 1. LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
+- LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
  */
 export function SmoothScrollProvider({ children }) {
   useEffect(() => {
@@ -198,43 +198,9 @@ export function SmoothScrollProvider({ children }) {
 
   return <>{children}</>;
 }
-// export function SmoothScrollProvider({ children }) {
-//   useEffect(() => {
-//     if (typeof window === 'undefined') return;
-//     window.scrollTo(0, 0);
-
-//     const saved = localStorage.getItem('mhd_theme_intensity');
-//     if (saved !== null) {
-//       applyThemeIntensity(Number(saved));
-//     } else {
-//       applyThemeIntensity(0);
-//     }
-
-//     const lenis = new Lenis({
-//       duration: 1.15,
-//       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-//       smoothWheel: true,
-//     });
-
-//     lenis.on('scroll', ScrollTrigger.update);
-//     const updateTicker = (time) => lenis.raf(time * 1000);
-//     gsap.ticker.add(updateTicker);
-//     gsap.ticker.lagSmoothing(0);
-
-//     const refreshId = setTimeout(() => ScrollTrigger.refresh(), 240);
-
-//     return () => {
-//       clearTimeout(refreshId);
-//       gsap.ticker.remove(updateTicker);
-//       lenis.destroy();
-//     };
-//   }, []);
-
-//   return <>{children}</>;
-// }
 
 /**
- * 2. PIXEL MATRIX PRELOADER (000 / 100 + CURTAIN LIFT)
+ * PIXEL MATRIX PRELOADER (000 / 100 + CURTAIN LIFT)
  */
 export function PixelPreloader({ accentColor = '#D94E28' }) {
   const [visible, setVisible] = useState(() => {
@@ -353,7 +319,7 @@ export function PixelPreloader({ accentColor = '#D94E28' }) {
 }
 
 /**
- * 3. CURSOR HALFTONE HEAT-TRAIL + CONTEXTUAL PILL BADGE
+ * CURSOR HALFTONE HEAT-TRAIL + CONTEXTUAL PILL BADGE
  */
 export function CursorHeatTrail({ accentColor = '#D94E28' }) {
   const [cursorLabel, setCursorLabel] = useState('');
@@ -473,7 +439,7 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
 }
 
 /**
- * 4. ROLLING-SLOT DUAL-LAYER TEXT
+ * ROLLING-SLOT DUAL-LAYER TEXT
  */
 export function RollingText({
   children,
@@ -573,7 +539,7 @@ export function RollingText({
 }
 
 /**
- * 5. ROLLING LINK
+ * ROLLING LINK
  */
 export function RollingLink({
   children,
@@ -629,43 +595,9 @@ export function RollingLink({
     </a>
   );
 }
-// export function RollingLink({
-//   children,
-//   href = '#',
-//   isExternal = false,
-//   hoverColor = 'var(--theme-accent, #D94E28)',
-//   cursorLabel = '',
-//   className = '',
-//   style = {},
-// }) {
-//   const [hovered, setHovered] = useState(false);
-
-//   return (
-//     <a
-//       href={href}
-//       target={isExternal ? '_blank' : undefined}
-//       rel={isExternal ? 'noopener noreferrer' : undefined}
-//       onMouseEnter={() => setHovered(true)}
-//       onMouseLeave={() => setHovered(false)}
-//       data-cursor={cursorLabel || undefined}
-//       className={className}
-//       style={{
-//         textDecoration: 'none',
-//         display: 'inline-flex',
-//         alignItems: 'center',
-//         ...style,
-//       }}>
-//       <RollingText
-//         hovered={hovered}
-//         hoverColor={hoverColor}>
-//         {children}
-//       </RollingText>
-//     </a>
-//   );
-// }
 
 /**
- * 5B. TEXT-FREE CONTINUOUS LIGHT-DARK INTENSITY SLIDER (INSIDE HAMBURGER MENU)
+ * TEXT-FREE CONTINUOUS LIGHT-DARK INTENSITY SLIDER (INSIDE HAMBURGER MENU)
  */
 function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
   const trackRef = useRef(null);
@@ -868,7 +800,7 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
 }
 
 /**
- * 6. HUD TOP NAVBAR + UNIFIED PROGRESS RULER + DYNAMIC CURTAIN MENU
+ * HUD TOP NAVBAR + UNIFIED PROGRESS RULER + DYNAMIC CURTAIN MENU
  */
 export function HudNavbar({
   activePath = '/',
@@ -1263,8 +1195,6 @@ export function HudNavbar({
                               setMenuOpen(false);
                               return;
                             }
-                            // Jangan tutup menu sebelum rute baru terpasang agar tirai #121212
-                            // langsung disambung oleh PageTransition yang naik ke atas dengan halus
                             navigateSpa(item.href);
                           } else {
                             setMenuOpen(false);
@@ -1445,7 +1375,7 @@ export function HudNavbar({
 }
 
 /**
-- 7. OUTER FRAMER: RESPONSIVE SQUARE PIXEL-MATRIX CURTAIN + ANIMATED ROUTE STAMP
+-OUTER FRAMER: RESPONSIVE SQUARE PIXEL-MATRIX CURTAIN + ANIMATED ROUTE STAMP
  */
 const MINI_PIXEL_SPIRAL = [0, 1, 2, 5, 8, 7, 6, 3, 4];
 
@@ -1663,7 +1593,7 @@ export function PageTransition({
 }
 
 /**
- * 8. INNER GSAP: HAIRLINE DRAW (.gsap-line), REVEAL (.gsap-reveal) & OPTICAL FOCUS (.gsap-blur-focus)
+ * INNER GSAP: HAIRLINE DRAW (.gsap-line), REVEAL (.gsap-reveal) & OPTICAL FOCUS (.gsap-blur-focus)
  */
 export function EditorialSection({
   children,
@@ -1765,7 +1695,7 @@ export function EditorialSection({
 }
 
 /**
- * 8B. LINE-BY-LINE BLUR-TO-SHARP + WAVE REVEAL (HOME HERO DESC & ABOUT PAGE)
+ * LINE-BY-LINE BLUR-TO-SHARP + WAVE REVEAL (HOME HERO DESC & ABOUT PAGE)
  */
 
 function splitIntoVisualLines(text, maxChars = 68) {
@@ -1788,7 +1718,7 @@ function splitIntoVisualLines(text, maxChars = 68) {
 }
 
 /**
- * 8B. LINE-BY-LINE BLUR-TO-SHARP SCROLL SCRUB REVEAL
+ *LINE-BY-LINE BLUR-TO-SHARP SCROLL SCRUB REVEAL
  */
 export function LineBlurWaveText({
   lines = [],
@@ -1935,7 +1865,7 @@ export function LineBlurWaveText({
 }
 
 /**
- * 9. PIXEL-MATRIX 5x7 GLYPH DICTIONARY
+ * PIXEL-MATRIX 5x7 GLYPH DICTIONARY
  */
 const PIXEL_GLYPHS = {
   A: [
@@ -2299,128 +2229,9 @@ const PIXEL_GLYPHS = {
     [0, 0, 0, 0, 0],
   ],
 };
-// const PIXEL_GLYPHS = {
-//   S: [
-//     [0, 1, 1, 1, 1],
-//     [1, 0, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//     [0, 1, 1, 1, 0],
-//     [0, 0, 0, 0, 1],
-//     [0, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 0],
-//   ],
-//   A: [
-//     [0, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//   ],
-//   P: [
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//   ],
-//   E: [
-//     [1, 1, 1, 1, 1],
-//     [1, 0, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 1, 1, 1, 1],
-//   ],
-//   R: [
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 1, 0, 0],
-//     [1, 0, 0, 1, 0],
-//     [1, 0, 0, 0, 1],
-//   ],
-//   U: [
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [0, 1, 1, 1, 0],
-//   ],
-//   D: [
-//     [1, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 0],
-//   ],
-//   T: [
-//     [1, 1, 1, 1, 1],
-//     [0, 0, 1, 0, 0],
-//     [0, 0, 1, 0, 0],
-//     [0, 0, 1, 0, 0],
-//     [0, 0, 1, 0, 0],
-//     [0, 0, 1, 0, 0],
-//     [0, 0, 1, 0, 0],
-//   ],
-//   '-': [
-//     [0, 0, 0, 0, 0],
-//     [0, 0, 0, 0, 0],
-//     [0, 0, 0, 0, 0],
-//     [1, 1, 1, 1, 1],
-//     [0, 0, 0, 0, 0],
-//     [0, 0, 0, 0, 0],
-//     [0, 0, 0, 0, 0],
-//   ],
-//   0: [
-//     [0, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [1, 0, 0, 1, 1],
-//     [1, 0, 1, 0, 1],
-//     [1, 1, 0, 0, 1],
-//     [1, 0, 0, 0, 1],
-//     [0, 1, 1, 1, 0],
-//   ],
-//   2: [
-//     [0, 1, 1, 1, 0],
-//     [1, 0, 0, 0, 1],
-//     [0, 0, 0, 0, 1],
-//     [0, 0, 1, 1, 0],
-//     [0, 1, 0, 0, 0],
-//     [1, 0, 0, 0, 0],
-//     [1, 1, 1, 1, 1],
-//   ],
-//   3: [
-//     [1, 1, 1, 1, 0],
-//     [0, 0, 0, 0, 1],
-//     [0, 0, 0, 0, 1],
-//     [0, 1, 1, 1, 0],
-//     [0, 0, 0, 0, 1],
-//     [0, 0, 0, 0, 1],
-//     [1, 1, 1, 1, 0],
-//   ],
-//   4: [
-//     [0, 0, 0, 1, 0],
-//     [0, 0, 1, 1, 0],
-//     [0, 1, 0, 1, 0],
-//     [1, 0, 0, 1, 0],
-//     [1, 1, 1, 1, 1],
-//     [0, 0, 0, 1, 0],
-//     [0, 0, 0, 1, 0],
-//   ],
-// };
 
 /**
- * 10. HIGH-DENSITY JUMBO PIXEL HERO ("SAPERE AUDE" — 10-PIXEL STROKE THICKNESS + 3D CURSOR WAVE)
+ * HIGH-DENSITY JUMBO PIXEL HERO ("SAPERE AUDE" — 10-PIXEL STROKE THICKNESS + 3D CURSOR WAVE)
  * Subdivides each 5x7 glyph by 10x10 -> 50x70 grid per character (10 micro-pixels thick per stroke!)
  */
 export function JumboPixelHero({
@@ -2705,7 +2516,7 @@ export function JumboPixelHero({
 }
 
 /**
- * 11. WAVE-MASKED HEADLINE REVEAL + INTERACTIVE WORD HOVER
+ * WAVE-MASKED HEADLINE REVEAL + INTERACTIVE WORD HOVER
  */
 export function WaveTextReveal({
   lines = [],
@@ -2822,432 +2633,7 @@ export function WaveTextReveal({
 }
 
 /**
- * 12. BESPOKE ARCHITECTURAL PROJECT VISUAL ARTWORK
- */
-// export function ProjectVisualArtwork({
-//   projectId = 'proj-mbg-telemetry',
-//   index = '01',
-//   accentColor = '#D94E28',
-//   compact = false,
-// }) {
-//   const renderGraphic = () => {
-//     if (projectId === 'proj-predictors') {
-//       return (
-//         <svg
-//           viewBox='0 0 480 260'
-//           style={{ width: '100%', height: '100%', display: 'block' }}>
-//           {[40, 85, 130, 175, 220].map((y) => (
-//             <line
-//               key={y}
-//               x1='28'
-//               y1={y}
-//               x2='452'
-//               y2={y}
-//               stroke='#C5C1B6'
-//               strokeWidth='1'
-//             />
-//           ))}
-//           <path
-//             d='M 32 210 C 120 205, 175 145, 245 122 C 315 98, 375 62, 448 44'
-//             fill='none'
-//             stroke='#121212'
-//             strokeWidth='2.5'
-//           />
-//           <path
-//             d='M 32 225 C 120 218, 175 162, 245 138 C 315 115, 375 80, 448 62'
-//             fill='none'
-//             stroke={accentColor}
-//             strokeWidth='1.5'
-//             strokeDasharray='5 5'
-//           />
-//           {[
-//             [86, 198],
-//             [148, 174],
-//             [205, 136],
-//             [268, 114],
-//             [334, 86],
-//             [402, 56],
-//           ].map(([cx, cy], i) => (
-//             <g key={i}>
-//               <circle
-//                 cx={cx}
-//                 cy={cy}
-//                 r='6'
-//                 fill='#F4F3EF'
-//                 stroke='#121212'
-//                 strokeWidth='2'
-//               />
-//               <circle
-//                 cx={cx}
-//                 cy={cy}
-//                 r='2.5'
-//                 fill={accentColor}
-//               />
-//             </g>
-//           ))}
-//         </svg>
-//       );
-//     }
-
-//     if (projectId === 'proj-scraper-portal') {
-//       return (
-//         <svg
-//           viewBox='0 0 480 260'
-//           style={{ width: '100%', height: '100%', display: 'block' }}>
-//           <rect
-//             x='34'
-//             y='42'
-//             width='116'
-//             height='176'
-//             fill='#F4F3EF'
-//             stroke='#121212'
-//             strokeWidth='1.5'
-//           />
-//           <line
-//             x1='48'
-//             y1='68'
-//             x2='132'
-//             y2='68'
-//             stroke='#121212'
-//             strokeWidth='2'
-//           />
-//           <line
-//             x1='48'
-//             y1='92'
-//             x2='118'
-//             y2='92'
-//             stroke='#8C8C84'
-//             strokeWidth='1.5'
-//           />
-//           <line
-//             x1='48'
-//             y1='112'
-//             x2='126'
-//             y2='112'
-//             stroke='#8C8C84'
-//             strokeWidth='1.5'
-//           />
-//           <line
-//             x1='48'
-//             y1='132'
-//             x2='104'
-//             y2='132'
-//             stroke='#8C8C84'
-//             strokeWidth='1.5'
-//           />
-//           <rect
-//             x='48'
-//             y='160'
-//             width='76'
-//             height='24'
-//             fill={accentColor}
-//           />
-
-//           <path
-//             d='M 150 90 C 210 90, 210 66, 270 66'
-//             fill='none'
-//             stroke='#121212'
-//             strokeWidth='1.5'
-//           />
-//           <path
-//             d='M 150 130 C 210 130, 210 130, 270 130'
-//             fill='none'
-//             stroke={accentColor}
-//             strokeWidth='2'
-//           />
-//           <path
-//             d='M 150 172 C 210 172, 210 194, 270 194'
-//             fill='none'
-//             stroke='#121212'
-//             strokeWidth='1.5'
-//           />
-
-//           {[46, 110, 174].map((y, idx) => (
-//             <g key={idx}>
-//               <rect
-//                 x='270'
-//                 y={y}
-//                 width='176'
-//                 height='40'
-//                 fill={idx === 1 ? '#121212' : '#F4F3EF'}
-//                 stroke='#121212'
-//                 strokeWidth='1.5'
-//               />
-//               <circle
-//                 cx='290'
-//                 cy={y + 20}
-//                 r='4'
-//                 fill={idx === 1 ? accentColor : '#121212'}
-//               />
-//               <line
-//                 x1='306'
-//                 y1={y + 20}
-//                 x2='424'
-//                 y2={y + 20}
-//                 stroke={idx === 1 ? '#F4F3EF' : '#121212'}
-//                 strokeWidth='1.5'
-//               />
-//             </g>
-//           ))}
-//         </svg>
-//       );
-//     }
-
-//     if (projectId === 'proj-eda-engine') {
-//       return (
-//         <svg
-//           viewBox='0 0 480 260'
-//           style={{ width: '100%', height: '100%', display: 'block' }}>
-//           <line
-//             x1='28'
-//             y1='212'
-//             x2='452'
-//             y2='212'
-//             stroke='#121212'
-//             strokeWidth='1.5'
-//           />
-//           <path
-//             d='M 36 212 C 110 212, 155 52, 240 52 C 325 52, 370 212, 444 212'
-//             fill={accentColor}
-//             stroke='#121212'
-//             strokeWidth='2.5'
-//           />
-//           <line
-//             x1='158'
-//             y1='40'
-//             x2='158'
-//             y2='224'
-//             stroke={accentColor}
-//             strokeWidth='1.5'
-//             strokeDasharray='4 4'
-//           />
-//           <line
-//             x1='322'
-//             y1='40'
-//             x2='322'
-//             y2='224'
-//             stroke={accentColor}
-//             strokeWidth='1.5'
-//             strokeDasharray='4 4'
-//           />
-//           <line
-//             x1='240'
-//             y1='36'
-//             x2='240'
-//             y2='224'
-//             stroke='#121212'
-//             strokeWidth='1.5'
-//           />
-//           <rect
-//             x='206'
-//             y='24'
-//             width='68'
-//             height='20'
-//             fill='#121212'
-//           />
-//           <text
-//             x='240'
-//             y='37'
-//             textAnchor='middle'
-//             fill='#F4F3EF'
-//             fontSize='9'
-//             fontFamily='JetBrains Mono, monospace'>
-//             95% CI
-//           </text>
-//         </svg>
-//       );
-//     }
-
-//     if (projectId === 'proj-survey-reconcile') {
-//       return (
-//         <svg
-//           viewBox='0 0 480 260'
-//           style={{ width: '100%', height: '100%', display: 'block' }}>
-//           {[62, 108, 154, 200].map((y, idx) => (
-//             <g key={y}>
-//               <rect
-//                 x='44'
-//                 y={y - 12}
-//                 width={310 - idx * 44}
-//                 height='22'
-//                 fill='#121212'
-//               />
-//               <rect
-//                 x={44 + (310 - idx * 44)}
-//                 y={y - 12}
-//                 width={65 + idx * 14}
-//                 height='22'
-//                 fill={accentColor}
-//               />
-//             </g>
-//           ))}
-//         </svg>
-//       );
-//     }
-
-//     if (projectId === 'proj-cli-suite') {
-//       return (
-//         <svg
-//           viewBox='0 0 480 260'
-//           style={{ width: '100%', height: '100%', display: 'block' }}>
-//           <rect
-//             x='42'
-//             y='42'
-//             width='396'
-//             height='176'
-//             fill='#121212'
-//             stroke='#121212'
-//             strokeWidth='2'
-//           />
-//           <circle
-//             cx='64'
-//             cy='62'
-//             r='4'
-//             fill={accentColor}
-//           />
-//           <circle
-//             cx='78'
-//             cy='62'
-//             r='4'
-//             fill='#5A5A54'
-//           />
-//           <circle
-//             cx='92'
-//             cy='62'
-//             r='4'
-//             fill='#5A5A54'
-//           />
-//           <line
-//             x1='42'
-//             y1='80'
-//             x2='438'
-//             y2='80'
-//             stroke='#2D2D2A'
-//             strokeWidth='1'
-//           />
-//           <text
-//             x='64'
-//             y='112'
-//             fill={accentColor}
-//             fontSize='13'
-//             fontFamily='JetBrains Mono, monospace'>
-//             $ gemini-cli --audit ./telemetry.csv
-//           </text>
-//           <text
-//             x='64'
-//             y='140'
-//             fill='#F4F3EF'
-//             fontSize='12'
-//             fontFamily='JetBrains Mono, monospace'>
-//             [OK] 13,042 rows validated in 18ms
-//           </text>
-//           <text
-//             x='64'
-//             y='168'
-//             fill='#A8A8A2'
-//             fontSize='12'
-//             fontFamily='JetBrains Mono, monospace'>
-//             [OK] Spearman rho = 0.784 (p &lt; 0.001)
-//           </text>
-//         </svg>
-//       );
-//     }
-
-//     const bars = [42, 68, 54, 92, 118, 84, 138, 108, 76, 126, 96, 62];
-//     return (
-//       <svg
-//         viewBox='0 0 480 260'
-//         style={{ width: '100%', height: '100%', display: 'block' }}>
-//         <line
-//           x1='28'
-//           y1='214'
-//           x2='452'
-//           y2='214'
-//           stroke='#121212'
-//           strokeWidth='1.5'
-//         />
-//         <line
-//           x1='28'
-//           y1='118'
-//           x2='452'
-//           y2='118'
-//           stroke={accentColor}
-//           strokeWidth='1.2'
-//           strokeDasharray='5 5'
-//         />
-//         {bars.map((h, i) => {
-//           const x = 38 + i * 34;
-//           const isAlert = h > 110;
-//           return (
-//             <rect
-//               key={i}
-//               x={x}
-//               y={214 - h}
-//               width='20'
-//               height={h}
-//               fill={isAlert ? accentColor : '#121212'}
-//               opacity={isAlert ? 1 : 0.82}
-//             />
-//           );
-//         })}
-//       </svg>
-//     );
-//   };
-
-//   return (
-//     <div
-//       style={{
-//         position: 'relative',
-//         width: '100%',
-//         height: '100%',
-//         backgroundColor: '#EAE7DF',
-//         backgroundImage: 'radial-gradient(#C2BFB5 1px, transparent 1px)',
-//         backgroundSize: '14px 14px',
-//         display: 'flex',
-//         flexDirection: 'column',
-//         justifyContent: 'space-between',
-//         padding: compact ? '12px' : '20px',
-//         color: '#121212',
-//       }}>
-//       <div
-//         style={{
-//           display: 'flex',
-//           justifyContent: 'space-between',
-//           alignItems: 'center',
-//           fontFamily: "'JetBrains Mono', monospace",
-//           fontSize: compact ? '9px' : '10px',
-//           letterSpacing: '0.08em',
-//           color: '#5A5A54',
-//         }}>
-//         <span>FIG.{index} | TELEMETRY CANVAS</span>
-//         <span style={{ color: accentColor, fontWeight: 700 }}>● LIVE SPEC</span>
-//       </div>
-
-//       <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-//         {renderGraphic()}
-//       </div>
-
-//       {!compact && (
-//         <div
-//           style={{
-//             display: 'flex',
-//             justifyContent: 'space-between',
-//             fontFamily: "'JetBrains Mono', monospace",
-//             fontSize: '9px',
-//             color: '#5A5A54',
-//             borderTop: '1px solid #D6D3C9',
-//             paddingTop: '8px',
-//           }}>
-//           <span>RES | 60FPS VECTOR</span>
-//           <span>AUDIT VERIFIED</span>
-//         </div>
-//       )}
-//     </div>
-//   );
-// }
-
-/**
- * 12C. CASE INSPECTOR MEDIA & INFINITE ANIMATED CHART SUITE
+ * CASE INSPECTOR MEDIA & INFINITE ANIMATED CHART SUITE
  * Supports Image, Video (direct file or YouTube/Vimeo), and 8 selectable infinite-loop SVG charts.
  */
 export const DEFAULT_CHART_PRESETS = [
@@ -4206,7 +3592,7 @@ export const ProjectVisualArtwork = React.memo(function ProjectVisualArtwork({
   );
 });
 /*
-- 12B. HANGEUL PIXEL PORTAL GATES ("무함마드" ZOOM-IN APERTURE & CLOSING LIFT)
+- HANGEUL PIXEL PORTAL GATES ("무함마드" ZOOM-IN APERTURE & CLOSING LIFT)
 - Responsive across mobile portrait/landscape, desktop, 4K ultrawide, reduced-motion,
 - and continuous dark/light theme intensity interpolation (0..100).
  */
@@ -6236,455 +5622,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
     </div>
   );
 }
-// /**
-//  * 14. SELECTED WORK — 100VH PINNED & SNAP 3D FUNNEL STAGE
-//  */
-// export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
-//   const stageRef = useRef(null);
-//   const stRef = useRef(null);
-//   const touchStartXRef = useRef(null);
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const [scrollProgress, setScrollProgress] = useState(0);
 
-//   const total = items.length;
-
-//   useEffect(() => {
-//     if (!stageRef.current || total === 0) return;
-
-//     const mm = gsap.matchMedia();
-//     mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
-//       // stRef.current = ScrollTrigger.create({
-//       //   trigger: stageRef.current,
-//       //   start: 'top top',
-//       //   end: () => `+=${Math.max(1, total - 1) * 650}`,
-//       //   pin: true,
-//       //   scrub: 0.5,
-//       //   snap:
-//       //     total > 1
-//       //       ? {
-//       //           snapTo: 1 / (total - 1),
-//       //           duration: { min: 0.2, max: 0.45 },
-//       //           ease: 'power2.inOut',
-//       //         }
-//       //       : undefined,
-//       //   onUpdate: (self) => {
-//       //     setScrollProgress(self.progress);
-//       //     const idx = Math.min(
-//       //       total - 1,
-//       //       Math.max(0, Math.round(self.progress * (total - 1))),
-//       //     );
-//       //     setActiveIndex(idx);
-//       //   },
-//       // });
-//       stRef.current = ScrollTrigger.create({
-//         trigger: stageRef.current,
-//         start: 'top top',
-//         end: () => `+=${Math.max(1, total - 1) * 720}`,
-//         pin: true,
-//         anticipatePin: 1,
-//         scrub: 0.85,
-//         snap:
-//           total > 1
-//             ? {
-//                 snapTo: 1 / (total - 1),
-//                 duration: { min: 0.38, max: 0.78 },
-//                 delay: 0.22,
-//                 ease: 'power1.inOut',
-//               }
-//             : undefined,
-//         onUpdate: (self) => {
-//           setScrollProgress(self.progress);
-//           const idx = Math.min(
-//             total - 1,
-//             Math.max(0, Math.round(self.progress * (total - 1))),
-//           );
-//           setActiveIndex(idx);
-//         },
-//       });
-//       return () => {
-//         stRef.current = null;
-//       };
-//     });
-
-//     return () => mm.revert();
-//   }, [total]);
-
-//   if (!items || total === 0) return null;
-
-//   const jumpToSlide = (targetIdx) => {
-//     const clamped = Math.max(0, Math.min(total - 1, targetIdx));
-//     if (!stRef.current || total <= 1) {
-//       setActiveIndex(clamped);
-//       setScrollProgress(total > 1 ? clamped / (total - 1) : 0);
-//       return;
-//     }
-//     const targetProgress = clamped / (total - 1);
-//     const targetY =
-//       stRef.current.start +
-//       targetProgress * (stRef.current.end - stRef.current.start);
-//     window.scrollTo({ top: targetY, behavior: 'smooth' });
-//   };
-
-//   const current = items[activeIndex] || items[0];
-//   const continuousIdx = scrollProgress * Math.max(1, total - 1);
-//   const localFraction = continuousIdx - activeIndex;
-
-//   const renderFunnelRail = (side) => {
-//     const isLeft = side === 'left';
-//     return (
-//       <div
-//         className='coverflow-rail'
-//         style={{
-//           perspective: '850px',
-//           height: '74vh',
-//           display: 'flex',
-//           flexDirection: 'column',
-//           justifyContent: 'center',
-//           alignItems: isLeft ? 'flex-start' : 'flex-end',
-//           gap: '12px',
-//         }}>
-//         {items.map((item, idx) => {
-//           const offset = idx - continuousIdx;
-//           const absOffset = Math.abs(offset);
-//           const isCenterMatch = idx === activeIndex;
-//           const rotateY = isLeft ? 42 : -42;
-//           const rotateX = offset * -12;
-//           const translateZ = absOffset * 34;
-//           const scale = isCenterMatch ? 1.04 : 0.88 + absOffset * 0.05;
-
-//           return (
-//             <div
-//               key={`${side}-${item.id || idx}`}
-//               onClick={() => jumpToSlide(idx)}
-//               data-cursor={`VIEW ${item.index}`}
-//               style={{
-//                 width: 'clamp(120px, 13vw, 180px)',
-//                 aspectRatio: '16 / 10',
-//                 border: isCenterMatch
-//                   ? `1.5px solid var(--theme-accent, ${accentColor})`
-//                   : '1px solid var(--theme-border, #D6D3C9)',
-//                 backgroundColor: '#EAE7DF',
-//                 overflow: 'hidden',
-//                 cursor: 'pointer',
-//                 opacity: isCenterMatch
-//                   ? 1
-//                   : Math.max(0.3, 0.78 - absOffset * 0.16),
-//                 transform: `rotateY(${rotateY}deg) rotateX(${rotateX}deg) translateZ(${translateZ}px) scale(${scale})`,
-//                 transformOrigin: isLeft ? 'left center' : 'right center',
-//                 transition:
-//                   'opacity 0.28s ease, border-color 0.28s ease, transform 0.25s ease-out',
-//               }}>
-//               <ProjectVisualArtwork
-//                 projectId={item.id}
-//                 index={item.index}
-//                 accentColor={accentColor}
-//                 compact={true}
-//               />
-//             </div>
-//           );
-//         })}
-//       </div>
-//     );
-//   };
-
-//   return (
-//     <div
-//       ref={stageRef}
-//       className='stage-pinned-shell'
-//       style={{
-//         position: 'relative',
-//         width: '100%',
-//         backgroundColor: 'var(--theme-bg, #F4F3EF)',
-//         color: 'var(--theme-ink, #121212)',
-//         borderBottom: '1px solid var(--theme-ink, #121212)',
-//         display: 'flex',
-//         flexDirection: 'column',
-//         justifyContent: 'space-between',
-//         gap: '18px',
-//         padding: '24px clamp(16px, 3.5vw, 48px)',
-//       }}>
-//       <div
-//         style={{
-//           display: 'flex',
-//           justifyContent: 'space-between',
-//           alignItems: 'center',
-//           flexWrap: 'wrap',
-//           gap: '8px',
-//           fontFamily: "'JetBrains Mono', monospace",
-//           fontSize: '11px',
-//           letterSpacing: '0.08em',
-//         }}>
-//         <span
-//           style={{
-//             color: `var(--theme-accent, ${accentColor})`,
-//             fontWeight: 700,
-//           }}>
-//           03 | HONORS & CREDENTIALS
-//         </span>
-//         <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
-//           SWIPE, TAP OR SCROLL ↓
-//         </span>
-//         <span style={{ fontWeight: 700, fontSize: '13px' }}>
-//           {String(activeIndex + 1).padStart(2, '0')} |{' '}
-//           {String(total).padStart(2, '0')}
-//         </span>
-//       </div>
-
-//       <div
-//         className='coverflow-grid'
-//         style={{
-//           flex: 1,
-//           alignItems: 'center',
-//           justifyContent: 'space-between',
-//           width: '100%',
-//         }}>
-//         {renderFunnelRail('left')}
-
-//         {/* Center Hero Project Media + Wave-Masked Per-Line Typography */}
-//         <div
-//           onTouchStart={(e) => {
-//             if (e.touches && e.touches[0]) {
-//               touchStartXRef.current = e.touches[0].clientX;
-//             }
-//           }}
-//           onTouchEnd={(e) => {
-//             if (
-//               touchStartXRef.current !== null &&
-//               e.changedTouches &&
-//               e.changedTouches[0]
-//             ) {
-//               const deltaX =
-//                 e.changedTouches[0].clientX - touchStartXRef.current;
-//               if (Math.abs(deltaX) > 36) {
-//                 jumpToSlide(
-//                   deltaX < 0
-//                     ? (activeIndex + 1) % total
-//                     : (activeIndex - 1 + total) % total,
-//                 );
-//               }
-//             }
-//             touchStartXRef.current = null;
-//           }}
-//           style={{
-//             display: 'flex',
-//             flexDirection: 'column',
-//             gap: '16px',
-//             width: '100%',
-//             maxWidth: '600px',
-//           }}>
-//           <div
-//             style={{
-//               position: 'relative',
-//               width: '100%',
-//               aspectRatio: '16 / 10',
-//               border: '1px solid var(--theme-ink, #121212)',
-//               backgroundColor: '#EAE7DF',
-//               overflow: 'hidden',
-//             }}
-//             data-cursor='SCROLL STAGE'>
-//             <AnimatePresence mode='wait'>
-//               <motion.div
-//                 key={`stage-media-${current.id || activeIndex}`}
-//                 initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.12 }}
-//                 animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0 }}
-//                 exit={{ clipPath: 'inset(0% 0% 100% 0%)', scale: 1.05 }}
-//                 transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-//                 style={{
-//                   width: '100%',
-//                   height: '100%',
-//                   transform: `translateY(${localFraction * -24}px)`,
-//                 }}>
-//                 <ProjectVisualArtwork
-//                   projectId={current.id}
-//                   index={current.index}
-//                   accentColor={accentColor}
-//                 />
-//               </motion.div>
-//             </AnimatePresence>
-//           </div>
-
-//           {/* Touch & Quick-Step Bar */}
-//           {total > 1 && (
-//             <div
-//               style={{
-//                 display: 'flex',
-//                 alignItems: 'center',
-//                 justifyContent: 'space-between',
-//                 gap: '10px',
-//                 fontFamily: "'JetBrains Mono', monospace",
-//                 fontSize: '11px',
-//               }}>
-//               <button
-//                 type='button'
-//                 onClick={() => jumpToSlide((activeIndex - 1 + total) % total)}
-//                 style={{
-//                   padding: '5px 10px',
-//                   border: '1px solid var(--theme-ink, #121212)',
-//                   backgroundColor: 'transparent',
-//                   color: 'var(--theme-ink, #121212)',
-//                   cursor: 'pointer',
-//                   fontFamily: "'JetBrains Mono', monospace",
-//                   fontSize: '11px',
-//                 }}>
-//                 ← PREV
-//               </button>
-//               <div
-//                 style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-//                 {items.map((it, dotIdx) => (
-//                   <button
-//                     key={it.id || dotIdx}
-//                     type='button'
-//                     aria-label={`Slide ${dotIdx + 1}`}
-//                     onClick={() => jumpToSlide(dotIdx)}
-//                     style={{
-//                       width: dotIdx === activeIndex ? '20px' : '7px',
-//                       height: '7px',
-//                       border: 'none',
-//                       padding: 0,
-//                       cursor: 'pointer',
-//                       backgroundColor:
-//                         dotIdx === activeIndex
-//                           ? `var(--theme-accent, ${accentColor})`
-//                           : 'var(--theme-border, #D6D3C9)',
-//                       transition: 'all 0.25s ease',
-//                     }}
-//                   />
-//                 ))}
-//               </div>
-//               <button
-//                 type='button'
-//                 onClick={() => jumpToSlide((activeIndex + 1) % total)}
-//                 style={{
-//                   padding: '5px 10px',
-//                   border: '1px solid var(--theme-ink, #121212)',
-//                   backgroundColor: 'transparent',
-//                   color: 'var(--theme-ink, #121212)',
-//                   cursor: 'pointer',
-//                   fontFamily: "'JetBrains Mono', monospace",
-//                   fontSize: '11px',
-//                 }}>
-//                 NEXT →
-//               </button>
-//             </div>
-//           )}
-
-//           <div style={{ minHeight: '100px' }}>
-//             <AnimatePresence mode='wait'>
-//               <motion.div key={`stage-text-${current.id || activeIndex}`}>
-//                 <div style={{ overflow: 'hidden' }}>
-//                   <motion.div
-//                     initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
-//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
-//                     exit={{ y: '-110%', opacity: 0 }}
-//                     transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-//                     style={{
-//                       display: 'flex',
-//                       justifyContent: 'space-between',
-//                       alignItems: 'center',
-//                       flexWrap: 'wrap',
-//                       gap: '6px',
-//                       fontFamily: "'JetBrains Mono', monospace",
-//                       fontSize: '11px',
-//                       color: `var(--theme-accent, ${accentColor})`,
-//                       fontWeight: 700,
-//                     }}>
-//                     <span>{current.metric}</span>
-//                     <span>{current.category}</span>
-//                   </motion.div>
-//                 </div>
-
-//                 <div style={{ overflow: 'hidden', marginTop: '6px' }}>
-//                   <motion.h3
-//                     initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
-//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
-//                     exit={{ y: '-110%', opacity: 0 }}
-//                     transition={{
-//                       duration: 0.48,
-//                       delay: 0.06,
-//                       ease: EDITORIAL_EASE,
-//                     }}
-//                     style={{
-//                       fontFamily: "'Plus Jakarta Sans', sans-serif",
-//                       fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)',
-//                       fontWeight: 800,
-//                       letterSpacing: '-0.03em',
-//                       lineHeight: 1.15,
-//                     }}>
-//                     {current.title}
-//                   </motion.h3>
-//                 </div>
-
-//                 <div style={{ overflow: 'hidden', marginTop: '6px' }}>
-//                   <motion.p
-//                     initial={{ y: '115%', skewY: 2, opacity: 0 }}
-//                     animate={{ y: '0%', skewY: 0, opacity: 1 }}
-//                     exit={{ y: '-110%', opacity: 0 }}
-//                     transition={{
-//                       duration: 0.52,
-//                       delay: 0.12,
-//                       ease: EDITORIAL_EASE,
-//                     }}
-//                     style={{
-//                       fontSize: '0.92rem',
-//                       color: 'var(--theme-muted, #5A5A54)',
-//                       lineHeight: 1.55,
-//                     }}>
-//                     {current.summary}
-//                   </motion.p>
-//                 </div>
-//               </motion.div>
-//             </AnimatePresence>
-//           </div>
-//         </div>
-
-//         {renderFunnelRail('right')}
-//       </div>
-
-//       <div
-//         style={{
-//           overflow: 'hidden',
-//           borderTop: '1px solid var(--theme-border, #D6D3C9)',
-//           paddingTop: '12px',
-//           display: 'flex',
-//           justifyContent: 'space-between',
-//           alignItems: 'center',
-//           flexWrap: 'wrap',
-//           gap: '12px',
-//         }}>
-//         <AnimatePresence mode='wait'>
-//           <motion.div
-//             key={`slot-cat-${activeIndex}`}
-//             initial={{ y: '100%' }}
-//             animate={{ y: '0%' }}
-//             exit={{ y: '-100%' }}
-//             transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
-//             style={{
-//               fontFamily: "'Instrument Serif', Georgia, serif",
-//               fontStyle: 'italic',
-//               fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
-//               color: 'var(--theme-ink, #121212)',
-//               lineHeight: 1.1,
-//             }}>
-//             {current.index} — {current.title}
-//           </motion.div>
-//         </AnimatePresence>
-
-//         <RollingLink
-//           href='/projects'
-//           hoverColor={`var(--theme-accent, ${accentColor})`}
-//           cursorLabel='ARCHIVE'
-//           style={{
-//             fontFamily: "'JetBrains Mono', monospace",
-//             fontSize: '11px',
-//             fontWeight: 700,
-//             color: 'var(--theme-ink, #121212)',
-//           }}>
-//           VIEW CREDENTIALS
-//         </RollingLink>
-//       </div>
-//     </div>
-//   );
-// }
 /**
  * 15. PINNED EXECUTION SEQUENCE (100VH FULL-SCREEN + PIXEL CODE + SCROLL-DRIVEN VISUAL)
  */
@@ -7106,7 +6044,7 @@ export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
 }
 
 /**
- * 16. MAGNETIC ELEMENT WRAPPER
+ * MAGNETIC ELEMENT WRAPPER
  */
 export function MagneticElement({ children, strength = 0.26 }) {
   const ref = useRef(null);
@@ -7148,7 +6086,7 @@ export function MagneticElement({ children, strength = 0.26 }) {
 }
 
 /**
- * 17. INTERACTIVE BUTTON (NO SHADOWS + ROLLING-SLOT TEXT)
+ * INTERACTIVE BUTTON (NO SHADOWS + ROLLING-SLOT TEXT)
  */
 export function InteractiveButton({
   children,
@@ -7176,7 +6114,7 @@ export function InteractiveButton({
 }
 
 /**
- * 18. MOTION LAYOUT CARD
+ * MOTION LAYOUT CARD
  */
 export function MotionCard({ children, layoutId, className = '', style = {} }) {
   return (
@@ -7195,7 +6133,7 @@ export function MotionCard({ children, layoutId, className = '', style = {} }) {
 }
 
 /**
- * 19. KINETIC BROKEN-LINE STATEMENT WITH MAGNETIC WORD HOVER ("Signal. over. noise.")
+ * KINETIC BROKEN-LINE STATEMENT WITH MAGNETIC WORD HOVER ("Signal. over. noise.")
  */
 function MagneticStatementWord({ text, isAccent, accentColor }) {
   const wordRef = useRef(null);
@@ -7309,7 +6247,7 @@ export function KineticStatement({
 }
 
 /**
- * 20. CLIP-PATH + SCALE MEDIA / BLUEPRINT REVEAL
+ * CLIP-PATH + SCALE MEDIA / BLUEPRINT REVEAL
  */
 export function ClipRevealFrame({ children, enableScroll = true, style = {} }) {
   const frameRef = useRef(null);

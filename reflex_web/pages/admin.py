@@ -11,11 +11,8 @@ from reflex_web.state import (
     ContactMessageItem,
 )
 from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL
-
-# Di bagian import atas admin.py:
 from reflex_web.components.motion import interactive_button, rolling_link, smooth_scroll
 
-# Warna aksen reaktif mengikuti perubahan di Color Studio
 ACCENT = PortfolioState.site_config.accent_color
 
 
@@ -147,16 +144,6 @@ def _section_card(
     )
 
 
-# def _select_input(items: list[str], value, on_change) -> rx.Component:
-#     return rx.select(
-#         items,
-#         size="3",
-#         value=value,
-#         on_change=on_change,
-#         width="100%",
-#     )
-
-
 def _field_block(
     label: str,
     control: rx.Component,
@@ -190,52 +177,6 @@ def _field_block(
         width="100%",
         min_width="0",
     )
-
-
-# def _section_card(
-#     index_label: str,
-#     title: str,
-#     *children,
-#     subtitle: str = "",
-#     margin_top: str = "0px",
-# ) -> rx.Component:
-#     return rx.box(
-#         rx.box(
-#             rx.text(
-#                 index_label,
-#                 style={
-#                     **MONO_LABEL,
-#                     "color": ACCENT,
-#                     "font_weight": "700",
-#                 },
-#             ),
-#             rx.heading(
-#                 title,
-#                 size="5",
-#                 letter_spacing="-0.02em",
-#                 margin_top="4px",
-#             ),
-#             rx.cond(
-#                 subtitle != "",
-#                 rx.text(
-#                     subtitle,
-#                     font_size="0.88rem",
-#                     color=COLORS["muted"],
-#                     margin_top="4px",
-#                     line_height="1.55",
-#                 ),
-#             ),
-#             padding_bottom="16px",
-#             border_bottom=f"1px solid {COLORS['border']}",
-#             margin_bottom="20px",
-#         ),
-#         *children,
-#         padding="26px",
-#         background_color=COLORS["bg"],
-#         border=f"1px solid {COLORS['ink']}",
-#         margin_top=margin_top,
-#         width="100%",
-#     )
 
 
 def _admin_tab_button(label: str, tab_key: str) -> rx.Component:
@@ -347,9 +288,9 @@ def _admin_login_gate() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 01: IDENTITY, COLOR STUDIO & EXPERIENCE SWITCHES
-# ==============================================================================
+
+
 def _color_swatch_chip(label: str, hex_code: str) -> rx.Component:
     return rx.button(
         rx.box(
@@ -807,9 +748,7 @@ def _tab_identity_theme() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 02: PROJECTS & CASE STUDIES CRUD
-# ==============================================================================
 def _project_editor_panel() -> rx.Component:
     return rx.cond(
         PortfolioState.editing_project_id != "",
@@ -1124,31 +1063,6 @@ def _project_editor_panel() -> rx.Component:
                             value=PortfolioState.proj_form_chart_preset,
                             on_change=PortfolioState.set_proj_form_chart_preset,
                         ),
-                        # rx.select.root(
-                        #     rx.select.trigger(
-                        #         placeholder="Pilih grafik animasi default...",
-                        #         style={
-                        #             "width": "100%",
-                        #             "border": f"1px solid {COLORS['ink']}",
-                        #             "border_radius": "0px",
-                        #             "background_color": COLORS["bg"],
-                        #             "color": COLORS["ink"],
-                        #             "font_family": "'JetBrains Mono', monospace",
-                        #             "font_size": "12px",
-                        #         },
-                        #     ),
-                        #     rx.select.content(
-                        #         rx.foreach(
-                        #             CHART_PRESET_OPTIONS,
-                        #             lambda opt: rx.select.item(
-                        #                 opt["label"],
-                        #                 value=opt["value"],
-                        #             ),
-                        #         ),
-                        #     ),
-                        #     value=PortfolioState.proj_form_chart_preset,
-                        #     on_change=PortfolioState.set_proj_form_chart_preset,
-                        # ),
                     ),
                     rx.grid(
                         rx.box(
@@ -1230,16 +1144,6 @@ def _project_editor_panel() -> rx.Component:
                                 ),
                             ),
                         ),
-                        # _field_block(
-                        #     "ATAU URL MEDIA LANGSUNG (IMAGE / MP4 / YOUTUBE)",
-                        #     _text_input(
-                        #         value=PortfolioState.proj_form_media_url,
-                        #         on_change=PortfolioState.set_proj_form_media_url,
-                        #         placeholder="/_upload/... atau https://youtube.com/watch?v=...",
-                        #     ),
-                        # ),
-                        # columns=rx.breakpoints(initial="1", md="2"),
-                        # gap="16px",
                     ),
                 ),
                 padding="18px",
@@ -1613,184 +1517,6 @@ def _honors_admin_section() -> rx.Component:
     )
 
 
-# def _honor_admin_row(honor: HonorItem, idx: int) -> rx.Component:
-#     return rx.flex(
-#         rx.box(
-#             rx.text(
-#                 f"{honor.index} | {honor.category} · {honor.issuer} ({honor.year})",
-#                 style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
-#             ),
-#             rx.heading(honor.title, size="4", margin_top="4px"),
-#             rx.text(
-#                 honor.summary,
-#                 font_size="0.86rem",
-#                 color=COLORS["muted"],
-#                 margin_top="4px",
-#             ),
-#             flex="1",
-#             min_width="240px",
-#         ),
-#         rx.flex(
-#             interactive_button(
-#                 "↑",
-#                 on_click=PortfolioState.move_honor_item(idx, -1),
-#                 style={
-#                     **MONO_LABEL,
-#                     "padding": "7px 11px",
-#                     "border": f"1px solid {COLORS['ink']}",
-#                     "background_color": COLORS["bg"],
-#                     "color": COLORS["ink"],
-#                     "cursor": "pointer",
-#                     "border_radius": "0px",
-#                 },
-#             ),
-#             interactive_button(
-#                 "↓",
-#                 on_click=PortfolioState.move_honor_item(idx, 1),
-#                 style={
-#                     **MONO_LABEL,
-#                     "padding": "7px 11px",
-#                     "border": f"1px solid {COLORS['ink']}",
-#                     "background_color": COLORS["bg"],
-#                     "color": COLORS["ink"],
-#                     "cursor": "pointer",
-#                     "border_radius": "0px",
-#                 },
-#             ),
-#             interactive_button(
-#                 "HAPUS",
-#                 on_click=PortfolioState.delete_honor_item(honor.id),
-#                 style={
-#                     **MONO_LABEL,
-#                     "padding": "7px 14px",
-#                     "border": f"1px solid {ACCENT}",
-#                     "background_color": "transparent",
-#                     "color": ACCENT,
-#                     "cursor": "pointer",
-#                     "border_radius": "0px",
-#                 },
-#             ),
-#             gap="8px",
-#             flex_shrink="0",
-#         ),
-#         justify="between",
-#         align="center",
-#         wrap="wrap",
-#         gap="14px",
-#         padding="18px",
-#         background_color=COLORS["bg"],
-#         border=f"1px solid {COLORS['ink']}",
-#     )
-
-
-# def _honors_admin_section() -> rx.Component:
-#     return rx.box(
-#         rx.text(
-#             "SECTION 03 // HONORS & CREDENTIALS",
-#             style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
-#         ),
-#         rx.heading(
-#             "Certificates & Academic Honors",
-#             size="5",
-#             margin_top="4px",
-#             margin_bottom="16px",
-#         ),
-#         rx.grid(
-#             _field_block(
-#                 "JUDUL SERTIFIKAT / PENGHARGAAN",
-#                 _text_input(
-#                     value=PortfolioState.honor_title,
-#                     on_change=lambda v: PortfolioState.set_honor_field("title", v),
-#                     placeholder="IBM Data Analyst Professional Certificate",
-#                 ),
-#             ),
-#             _field_block(
-#                 "PENERBIT / INSTITUSI",
-#                 _text_input(
-#                     value=PortfolioState.honor_issuer,
-#                     on_change=lambda v: PortfolioState.set_honor_field("issuer", v),
-#                     placeholder="IBM / UIN Syarif Hidayatullah Jakarta",
-#                 ),
-#             ),
-#             _field_block(
-#                 "KATEGORI",
-#                 _select_input(
-#                     ["ACADEMIC HONOR", "CERTIFICATION", "ENGINEERING CREDENTIAL"],
-#                     value=PortfolioState.honor_category,
-#                     on_change=lambda v: PortfolioState.set_honor_field("category", v),
-#                 ),
-#             ),
-#             _field_block(
-#                 "TAHUN",
-#                 _text_input(
-#                     value=PortfolioState.honor_year,
-#                     on_change=lambda v: PortfolioState.set_honor_field("year", v),
-#                     placeholder="2026",
-#                 ),
-#             ),
-#             columns=rx.breakpoints(initial="1", sm="2", lg="4"),
-#             gap="14px",
-#         ),
-#         rx.grid(
-#             _field_block(
-#                 "METRIC / PREDIKAT BADGE",
-#                 _text_input(
-#                     value=PortfolioState.honor_metric,
-#                     on_change=lambda v: PortfolioState.set_honor_field("metric", v),
-#                     placeholder="WISUDA KE-132 // IPK 3.86",
-#                 ),
-#             ),
-#             _field_block(
-#                 "URL GAMBAR SERTIFIKAT (OPSIONAL)",
-#                 _text_input(
-#                     value=PortfolioState.honor_image_url,
-#                     on_change=lambda v: PortfolioState.set_honor_field("image_url", v),
-#                     placeholder="/certificates/ibm-da.png (kosongkan untuk kartu tipografi)",
-#                 ),
-#             ),
-#             columns=rx.breakpoints(initial="1", md="2"),
-#             gap="14px",
-#             margin_top="14px",
-#         ),
-#         rx.box(
-#             _field_block(
-#                 "RINGKASAN SINGKAT",
-#                 _text_input(
-#                     value=PortfolioState.honor_summary,
-#                     on_change=lambda v: PortfolioState.set_honor_field("summary", v),
-#                     placeholder="Deskripsi singkat pencapaian atau kompetensi yang divalidasi.",
-#                 ),
-#             ),
-#             margin_top="14px",
-#         ),
-#         interactive_button(
-#             "+ TAMBAH SERTIFIKAT / PENGHARGAAN",
-#             on_click=PortfolioState.add_honor_item,
-#             style={
-#                 **MONO_LABEL,
-#                 "margin_top": "16px",
-#                 "padding": "11px 18px",
-#                 "background_color": ACCENT,
-#                 "color": "#F4F3EF",
-#                 "border": f"1px solid {COLORS['ink']}",
-#                 "border_radius": "0px",
-#                 "cursor": "pointer",
-#                 "font_weight": "700",
-#             },
-#         ),
-#         rx.flex(
-#             rx.foreach(PortfolioState.honors, _honor_admin_row),
-#             direction="column",
-#             gap="10px",
-#             margin_top="20px",
-#         ),
-#         padding="24px",
-#         margin_top="32px",
-#         background_color=COLORS["surface"],
-#         border=f"1px solid {COLORS['ink']}",
-#     )
-
-
 def _tab_projects() -> rx.Component:
     return rx.box(
         rx.flex(
@@ -1828,45 +1554,7 @@ def _tab_projects() -> rx.Component:
     )
 
 
-# def _tab_projects() -> rx.Component:
-#     return rx.box(
-#         rx.flex(
-#             rx.box(
-#                 rx.text("PORTFOLIO REPOSITORY MANAGER", style=MONO_LABEL),
-#                 rx.heading("Projects & Case Studies", size="6", margin_top="4px"),
-#             ),
-#             interactive_button(
-#                 "+ TAMBAH PROJEK BARU",
-#                 on_click=PortfolioState.start_new_project,
-#                 style={
-#                     **MONO_LABEL,
-#                     "padding": "11px 18px",
-#                     "background_color": COLORS["ink"],
-#                     "color": COLORS["bg"],
-#                     "border": f"1px solid {COLORS['ink']}",
-#                     "border_radius": "0px",
-#                     "cursor": "pointer",
-#                     "font_weight": "700",
-#                 },
-#             ),
-#             justify="between",
-#             align="center",
-#             wrap="wrap",
-#             gap="14px",
-#             margin_bottom="22px",
-#         ),
-#         _project_editor_panel(),
-#         rx.flex(
-#             rx.foreach(PortfolioState.projects, _project_admin_row),
-#             direction="column",
-#             gap="12px",
-#         ),
-#     )
-
-
-# ==============================================================================
 # TAB 03: MENU & NAVIGATION DRAWER
-# ==============================================================================
 def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
     return rx.box(
         rx.flex(
@@ -2024,9 +1712,7 @@ def _tab_navigation() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 04: HOME HERO, KINETIC STATEMENT & FOOTER CTA
-# ==============================================================================
 def _tab_home_copy() -> rx.Component:
     cfg = PortfolioState.site_config
     return rx.box(
@@ -2244,9 +1930,7 @@ def _tab_home_copy() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 05: ABOUT NARRATIVE, PEDIGREE & CONTACT ENDPOINTS
-# ==============================================================================
 def _pedigree_edit_card(ped: PedigreeItem, idx: int) -> rx.Component:
     return rx.box(
         rx.flex(
@@ -2711,9 +2395,7 @@ def _tab_about_contact() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 06: CURRICULUM VITAE & CREDENTIALS
-# ==============================================================================
 def _cv_entry_edit_card(item: CvEntryItem, idx: int, entry_group: str) -> rx.Component:
     delete_handler = (
         PortfolioState.delete_cv_project(item.id)
@@ -3011,9 +2693,7 @@ def _tab_cv() -> rx.Component:
     )
 
 
-# ==============================================================================
 # TAB 07: INBOX & SYSTEM SECURITY
-# ==============================================================================
 def _message_card(msg: ContactMessageItem) -> rx.Component:
     return rx.box(
         rx.flex(
@@ -3178,9 +2858,7 @@ def _tab_inbox_system() -> rx.Component:
     )
 
 
-# ==============================================================================
 # WORKSPACE SHELL
-# ==============================================================================
 def _admin_workspace() -> rx.Component:
     return rx.box(
         # Sticky Top Console Header
@@ -3200,35 +2878,6 @@ def _admin_workspace() -> rx.Component:
                     align="center",
                     wrap="wrap",
                 ),
-                # rx.flex(
-                #     rolling_link(
-                #         "VIEW LIVE SITE ↗",
-                #         href="/",
-                #         is_external=False,
-                #         hover_color=ACCENT,
-                #         style={
-                #             **MONO_LABEL,
-                #             "color": COLORS["ink"],
-                #             "font_weight": "700",
-                #         },
-                #     ),
-                #     interactive_button(
-                #         "LOCK SESSION",
-                #         on_click=PortfolioState.admin_logout,
-                #         style={
-                #             **MONO_LABEL,
-                #             "padding": "8px 15px",
-                #             "border": f"1px solid {COLORS['ink']}",
-                #             "background_color": COLORS["ink"],
-                #             "color": COLORS["bg"],
-                #             "cursor": "pointer",
-                #             "border_radius": "0px",
-                #         },
-                #     ),
-                #     gap="14px",
-                #     align="center",
-                #     wrap="wrap",
-                # ),
                 rx.flex(
                     rx.el.button(
                         "◐ LIGHT / DARK",

@@ -728,16 +728,6 @@ def _read_cms_from_disk() -> dict[str, Any]:
                     default_presets_by_id.get(p_copy.get("id", ""), "telemetry_line"),
                 )
                 raw_projects.append(p_copy)
-            # raw_projects = []
-            # for p in raw.get("projects", default_data["projects"]):
-            #     p_copy = dict(p)
-            #     p_copy.setdefault("media_type", "chart")
-            #     p_copy.setdefault("media_url", "")
-            #     p_copy.setdefault(
-            #         "chart_preset",
-            #         default_presets_by_id.get(p_copy.get("id", ""), "telemetry_line"),
-            #     )
-            #     raw_projects.append(p_copy)
 
             return {
                 "admin_passcode": raw.get(

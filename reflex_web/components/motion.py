@@ -124,21 +124,6 @@ class CoverflowStage(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
-# class SplitScreenDeck(MotionBridgeBase):
-#     tag = "SplitScreenDeck"
-#     items: rx.Var[list[dict[str, str]]]
-#     marquee_text: rx.Var[str] = (
-#         "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *"
-#     )
-#     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
-
-
-# class CoverflowStage(MotionBridgeBase):
-#     tag = "CoverflowStage"
-#     items: rx.Var[list[dict[str, str]]]
-#     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
-
-
 class PinnedPipelineSequence(MotionBridgeBase):
     tag = "PinnedPipelineSequence"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color

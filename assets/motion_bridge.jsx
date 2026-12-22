@@ -116,12 +116,6 @@ function navigateSpa(href, onBeforeNavigate) {
     window.history.pushState({}, '', href);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
-
-  if (window.__mhdLenis) {
-    window.__mhdLenis.scrollTo(0, { immediate: true });
-  } else {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
 }
 
 /**
@@ -147,9 +141,9 @@ export function SmoothScrollProvider({ children }) {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    // 2) Di dalam SmoothScrollProvider -> handleRouteSync: hapus scrollTo ganda
     const handleRouteSync = () => {
       lenis.start();
-      lenis.scrollTo(0, { immediate: true });
       requestAnimationFrame(() => {
         setTimeout(() => ScrollTrigger.refresh(), 160);
       });
@@ -1400,8 +1394,13 @@ export function PageTransition({
   style = {},
 }) {
   const [grid, setGrid] = useState(() => getResponsiveSquareGrid());
+  const hadPreloaderRef = useRef(
+    typeof window !== 'undefined' && Boolean(window.__mhdPreloaderActive),
+  );
   const initialPreloadKeyRef = useRef(
-    typeof window !== 'undefined' && window.__mhdPreloaderActive
+    typeof window !== 'undefined' &&
+      window.__mhdPreloaderActive &&
+      String(pageKey || '').trim()
       ? pageKey
       : null,
   );
@@ -1416,18 +1415,12 @@ export function PageTransition({
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined') return;
-    if (window.__mhdPreloaderActive) {
-      setPreloaderRunning(true);
-      if (initialPreloadKeyRef.current === null) {
-        initialPreloadKeyRef.current = pageKey;
-        setSuppressedKey(pageKey);
-      }
-    } else if (
-      initialPreloadKeyRef.current !== null &&
-      pageKey !== initialPreloadKeyRef.current
-    ) {
-      initialPreloadKeyRef.current = null;
-      setSuppressedKey(null);
+    if (!String(pageKey || '').trim()) return;
+
+    if (window.__mhdLenis) {
+      window.__mhdLenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [pageKey]);
 
@@ -1435,11 +1428,15 @@ export function PageTransition({
     if (typeof window === 'undefined') return;
 
     const onPreloaderStart = () => {
+      const pending = !String(pageKey || '').trim();
+      hadPreloaderRef.current = true;
       setPreloaderRunning(true);
-      if (initialPreloadKeyRef.current === null) {
-        initialPreloadKeyRef.current = pageKey;
+      if (!pending) {
+        if (initialPreloadKeyRef.current === null) {
+          initialPreloadKeyRef.current = pageKey;
+        }
+        setSuppressedKey(pageKey);
       }
-      setSuppressedKey(pageKey);
     };
     const onPreloaderDone = () => {
       setPreloaderRunning(false);
@@ -1468,7 +1465,9 @@ export function PageTransition({
   const isPreloadActive =
     preloaderRunning ||
     (typeof window !== 'undefined' && Boolean(window.__mhdPreloaderActive));
-  const skipTransition = isPreloadActive || suppressedKey === pageKey;
+  const isPendingKey = !String(pageKey || '').trim();
+  const skipTransition =
+    isPendingKey || isPreloadActive || suppressedKey === pageKey;
 
   const rawRoute = String(pageKey || '').replace(/^\/+|\/+$/g, '');
   const routeLabel = rawRoute
@@ -1498,7 +1497,7 @@ export function PageTransition({
     <div
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
       }}>
@@ -2596,6 +2595,7 @@ export function WaveTextReveal({
                 return (
                   <motion.span
                     key={key}
+                    className={isAccent ? 'wave-word is-accent' : 'wave-word'}
                     onMouseEnter={() => interactive && setHoveredWordKey(key)}
                     onMouseLeave={() => interactive && setHoveredWordKey(null)}
                     animate={

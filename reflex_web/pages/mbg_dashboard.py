@@ -1,5 +1,6 @@
 import reflex as rx
 from reflex_web.state import PortfolioState
+from reflex_web.states.mbg import MbgState
 from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL
 from reflex_web.components.navbar import navbar
 from reflex_web.components.motion import (
@@ -47,10 +48,10 @@ def _kpi_tile(
 
 
 def _cluster_chip(cluster: str) -> rx.Component:
-    active = PortfolioState.mbg_selected_cluster == cluster
+    active = MbgState.selected_cluster == cluster
     return interactive_button(
         cluster,
-        on_click=PortfolioState.set_mbg_cluster(cluster),
+        on_click=MbgState.set_cluster(cluster),
         style={
             **MONO_LABEL,
             "padding": "7px 12px",
@@ -64,10 +65,10 @@ def _cluster_chip(cluster: str) -> rx.Component:
 
 
 def _x_metric_button(label: str, value: str) -> rx.Component:
-    active = PortfolioState.mbg_x_metric == value
+    active = MbgState.x_metric == value
     return interactive_button(
         label,
-        on_click=PortfolioState.set_mbg_x_metric(value),
+        on_click=MbgState.set_x_metric(value),
         style={
             **MONO_LABEL,
             "padding": "7px 12px",
@@ -81,10 +82,10 @@ def _x_metric_button(label: str, value: str) -> rx.Component:
 
 
 def _chart_mode_button(label: str, mode: str) -> rx.Component:
-    active = PortfolioState.mbg_chart_mode == mode
+    active = MbgState.chart_mode == mode
     return interactive_button(
         label,
-        on_click=PortfolioState.set_mbg_chart_mode(mode),
+        on_click=MbgState.set_chart_mode(mode),
         style={
             **MONO_LABEL,
             "padding": "7px 12px",
@@ -98,7 +99,7 @@ def _chart_mode_button(label: str, mode: str) -> rx.Component:
 
 
 def _primary_xy_chart() -> rx.Component:
-    x_key = PortfolioState.mbg_x_metric
+    x_key = MbgState.x_metric
     common_children = [
         rx.recharts.cartesian_grid(
             stroke_dasharray="3 3",
@@ -136,7 +137,7 @@ def _primary_xy_chart() -> rx.Component:
                 dot={"r": 4},
             ),
             *common_children,
-            data=PortfolioState.filtered_mbg_data,
+            data=MbgState.filtered_data,
             margin={"top": 12, "right": 20, "left": 0, "bottom": 8},
         ),
         width="100%",
@@ -156,7 +157,7 @@ def _primary_xy_chart() -> rx.Component:
                 fill=cfg.accent_color,
             ),
             *common_children,
-            data=PortfolioState.filtered_mbg_data,
+            data=MbgState.filtered_data,
             margin={"top": 12, "right": 20, "left": 0, "bottom": 8},
         ),
         width="100%",
@@ -182,7 +183,7 @@ def _primary_xy_chart() -> rx.Component:
                 type_="monotone",
             ),
             *common_children,
-            data=PortfolioState.filtered_mbg_data,
+            data=MbgState.filtered_data,
             margin={"top": 12, "right": 20, "left": 0, "bottom": 8},
         ),
         width="100%",
@@ -190,10 +191,10 @@ def _primary_xy_chart() -> rx.Component:
     )
 
     return rx.cond(
-        PortfolioState.mbg_chart_mode == "bar",
+        MbgState.chart_mode == "bar",
         bar_view,
         rx.cond(
-            PortfolioState.mbg_chart_mode == "area",
+            MbgState.chart_mode == "area",
             area_view,
             composed_view,
         ),
@@ -228,7 +229,7 @@ def _cluster_xy_chart() -> rx.Component:
                 name="Effective Cost (Rp k)",
                 fill=COLORS["ink"],
             ),
-            data=PortfolioState.mbg_cluster_summary,
+            data=MbgState.cluster_summary,
             margin={"top": 12, "right": 16, "left": 0, "bottom": 8},
         ),
         width="100%",
@@ -330,23 +331,23 @@ def mbg_dashboard_page() -> rx.Component:
                     rx.grid(
                         _kpi_tile(
                             "01 | AUDITED TRAYS",
-                            PortfolioState.mbg_total_trays_label,
+                            MbgState.total_trays_label,
                             "Sampel porsi tervalidasi pada filter aktif",
                         ),
                         _kpi_tile(
                             "02 | MEAN PLATE WASTE",
-                            PortfolioState.mbg_avg_waste_label,
+                            MbgState.avg_waste_label,
                             "Persentase rata-rata sisa makanan",
                             accent=True,
                         ),
                         _kpi_tile(
                             "03 | EFFECTIVE COST",
-                            PortfolioState.mbg_avg_cost_label,
+                            MbgState.avg_cost_label,
                             "Biaya efektif per porsi setelah penalti limbah",
                         ),
                         _kpi_tile(
                             "04 | HIGH-RISK NODES",
-                            PortfolioState.mbg_high_risk_count,
+                            MbgState.high_risk_count,
                             "Provinsi dengan Spoilage Index ≥ 50",
                             accent=True,
                         ),
@@ -368,7 +369,7 @@ def mbg_dashboard_page() -> rx.Component:
                             ),
                             interactive_button(
                                 "RESET FILTERS",
-                                on_click=PortfolioState.reset_mbg_filters,
+                                on_click=MbgState.reset_filters,
                                 style={
                                     **MONO_LABEL,
                                     "padding": "8px 14px",
@@ -389,7 +390,7 @@ def mbg_dashboard_page() -> rx.Component:
                                 rx.flex(
                                     rx.text("MAX TRANSIT DURATION", style=MONO_LABEL),
                                     rx.text(
-                                        f"≤ {PortfolioState.mbg_max_transit} min",
+                                        f"≤ {MbgState.max_transit} min",
                                         style={
                                             **MONO_LABEL,
                                             "color": cfg.accent_color,
@@ -399,11 +400,11 @@ def mbg_dashboard_page() -> rx.Component:
                                     justify="between",
                                 ),
                                 rx.slider(
-                                    value=[PortfolioState.mbg_max_transit],
+                                    value=[MbgState.max_transit],
                                     min=30,
                                     max=150,
                                     step=5,
-                                    on_change=PortfolioState.set_mbg_max_transit,
+                                    on_change=MbgState.set_max_transit,
                                     width="100%",
                                     margin_top="12px",
                                 ),
@@ -414,7 +415,7 @@ def mbg_dashboard_page() -> rx.Component:
                                         "MIN ARRIVAL TEMPERATURE", style=MONO_LABEL
                                     ),
                                     rx.text(
-                                        f"≥ {PortfolioState.mbg_min_temp}°C",
+                                        f"≥ {MbgState.min_temp}°C",
                                         style={
                                             **MONO_LABEL,
                                             "color": cfg.accent_color,
@@ -424,11 +425,11 @@ def mbg_dashboard_page() -> rx.Component:
                                     justify="between",
                                 ),
                                 rx.slider(
-                                    value=[PortfolioState.mbg_min_temp],
+                                    value=[MbgState.min_temp],
                                     min=45,
                                     max=68,
                                     step=1,
-                                    on_change=PortfolioState.set_mbg_min_temp,
+                                    on_change=MbgState.set_min_temp,
                                     width="100%",
                                     margin_top="12px",
                                 ),
@@ -467,7 +468,7 @@ def mbg_dashboard_page() -> rx.Component:
                                 ),
                                 rx.heading(
                                     rx.cond(
-                                        PortfolioState.mbg_x_metric == "transit_min",
+                                        MbgState.x_metric == "transit_min",
                                         "Degradasi Kualitas terhadap Durasi Transit (Menit)",
                                         "Sensitivitas Limbah terhadap Suhu Kedatangan (°C)",
                                     ),
@@ -542,7 +543,7 @@ def mbg_dashboard_page() -> rx.Component:
                                     ),
                                     rx.table.body(
                                         rx.foreach(
-                                            PortfolioState.filtered_mbg_data,
+                                            MbgState.filtered_data,
                                             _audit_row,
                                         ),
                                     ),

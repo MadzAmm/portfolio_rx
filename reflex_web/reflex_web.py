@@ -1,9 +1,12 @@
 import reflex as rx
-from reflex_web.styles import BASE_STYLE, THEME_INIT_SCRIPT
+from reflex_web.styles import BASE_STYLE, THEME_INIT_SCRIPT, UNIVERSAL_UI_CSS
 from reflex_web.state import PortfolioState
 from reflex_web.pages.home import index
 from reflex_web.pages.projects import projects_page
-from reflex_web.pages.mbg_dashboard import mbg_dashboard_page
+from reflex_web.pages.project_detail import project_detail_page
+from reflex_web.states.project_detail import ProjectDetailState
+
+# from reflex_web.pages.mbg_dashboard import mbg_dashboard_page
 from reflex_web.pages.about import about_page
 from reflex_web.pages.cv import cv_page
 from reflex_web.pages.contact import contact_page
@@ -62,6 +65,7 @@ app = rx.App(
               color: #F4F3EF !important;
             }
             """),
+        rx.el.style(UNIVERSAL_UI_CSS),
     ],
 )
 
@@ -78,10 +82,10 @@ app.add_page(
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
-    mbg_dashboard_page,
-    route="/projects/mbg-telemetry",
-    title="MBG 2026 Distribution & Waste Telemetry — Interactive XY Dashboard",
-    on_load=PortfolioState.sync_cms_from_disk,
+    project_detail_page,
+    route="/projects/[slug]",
+    title="Case Study — Muhammad",
+    on_load=[PortfolioState.sync_cms_from_disk, ProjectDetailState.load_project],
 )
 app.add_page(
     about_page,

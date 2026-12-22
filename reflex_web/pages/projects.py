@@ -299,7 +299,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                                 aria_label=rx.cond(
                                     project.demo_label != "",
                                     project.demo_label,
-                                    "Open Interactive Dashboard",
+                                    "Open Dashboard",
                                 ),
                                 style=tile_link_style,
                                 _hover={"background_color": cfg.accent_color},

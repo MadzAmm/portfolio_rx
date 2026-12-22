@@ -2,27 +2,24 @@
   "slug": "mbg-telemetry",
   "label": "01",
   "title": "MBG 2026 Distribution & Waste Telemetry",
-  "category": "Data & Systems",
+  "accent_word": "Telemetry",
+  "category": "Data",
   "year": "2026",
   "metric_badge": "13,000+ Operational Rows | 38 Provinces",
   "summary": "Audit analitik skala nasional terhadap 13.000+ baris telemetri distribusi logistik untuk memetakan pendorong sisa makanan dan penalti biaya.",
-  "problem": "Variasi waktu transit dan anomali suhu kedatangan lintas klaster memicu pembusukan serta membengkakkan biaya efektif per porsi.",
-  "architecture": "Uji korelasi non-parametrik (Spearman), indeks risiko pembusukan, serta agregasi grup bertingkat menggunakan Python, Pandas, dan SciPy.",
-  "impact": "Mengisolasi kuadran risiko tersembunyi dan mengukur penalti biaya efektif secara presisi di seluruh jaringan distribusi.",
+  "problem": "Variasi waktu transit, penurunan suhu kedatangan, dan faktor penerimaan siswa memicu sisa makanan (plate waste) serta membengkakkan biaya efektif per porsi. Analisis memisahkan pendorong logistik (transit & suhu) dari aspek perilaku.",
+  "architecture": "Pipeline pembersihan dan agregasi Pandas/NumPy, uji non-parametrik SciPy/Pingouin, evaluasi baseline prediktif risiko pembusukan, serta visualisasi agregat ringan di Reflex XY tanpa menyimpan CSV mentah maupun model .pkl di VM e2-micro.",
+  "impact": "Mengisolasi kuadran hidden risk dan menyajikan angka penalti biaya efektif per porsi sebagai dasar prioritas intervensi logistik dan evaluasi menu.",
   "tags": ["Python", "Pandas", "SciPy", "Statsmodels", "Reflex XY"],
   "links": {
     "repo": "https://github.com/MadzAmm",
     "demo": "/projects/mbg-telemetry",
-    "demo_label": "Interactive Dashboard",
-    "streamlit": ""
+    "demo_label": "Dashboard",
+    "streamlit": "",
+    "notebook": "https://github.com/MadzAmm",
+    "dataset": "https://www.kaggle.com",
+    "embed": ""
   },
-  "clusters": [
-    "All",
-    "Java-Bali",
-    "Sumatera",
-    "Kalimantan-Sulawesi",
-    "Eastern Indonesia"
-  ],
   "rows": [
     {
       "province": "DKI Jakarta",
@@ -178,5 +175,281 @@
       "effective_cost_k": 26.1,
       "trays_audited": 410
     }
-  ]
+  ],
+  "eyebrow": "CASE STUDY 01 | INTERACTIVE REFLEX XY TELEMETRY LAB",
+  "updated_at": "2026-12",
+  "primary_stat_note": "PREVIEW DATA — REPLACE FROM NOTEBOOK",
+  "scope": "Cakupan dataset telemetri distribusi MBG 2026 skala nasional (38 provinsi, 13.000+ baris operasional) lintas 4 klaster regional dengan fokus pada durasi transit, suhu kedatangan, spoilage risk, dan wasted rupiah per tray.",
+  "stat_tests": [
+    {
+      "test_name": "Spearman Correlation (Preview)",
+      "variables": "transit_min vs spoilage_index",
+      "statistic": "rho = 0.00",
+      "p_value": "preview",
+      "effect_size": "TBD",
+      "decision": "Replace from NB",
+      "is_significant": true
+    },
+    {
+      "test_name": "Spearman Correlation (Preview)",
+      "variables": "arrival_temp_c vs plate_waste_pct",
+      "statistic": "rho = 0.00",
+      "p_value": "preview",
+      "effect_size": "TBD",
+      "decision": "Replace from NB",
+      "is_significant": true
+    },
+    {
+      "test_name": "Kruskal-Wallis H (Preview)",
+      "variables": "plate_waste_pct by cluster",
+      "statistic": "H = 0.00",
+      "p_value": "preview",
+      "effect_size": "TBD",
+      "decision": "Replace from NB",
+      "is_significant": false
+    }
+  ],
+  "model_leaderboard": [
+    {
+      "model": "LightGBM (Preview)",
+      "primary_metric": "RMSE",
+      "primary_value": "0.00",
+      "secondary_metric": "R2",
+      "secondary_value": "0.00",
+      "status": "BEST",
+      "is_best": true
+    },
+    {
+      "model": "Random Forest (Preview)",
+      "primary_metric": "RMSE",
+      "primary_value": "0.00",
+      "secondary_metric": "R2",
+      "secondary_value": "0.00",
+      "status": "CANDIDATE",
+      "is_best": false
+    },
+    {
+      "model": "Ridge Baseline (Preview)",
+      "primary_metric": "RMSE",
+      "primary_value": "0.00",
+      "secondary_metric": "R2",
+      "secondary_value": "0.00",
+      "status": "BASELINE",
+      "is_best": false
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "transit_min",
+      "importance": 0.36
+    },
+    {
+      "feature": "arrival_temp_c",
+      "importance": 0.27
+    },
+    {
+      "feature": "spoilage_index",
+      "importance": 0.19
+    },
+    {
+      "feature": "regional_cluster",
+      "importance": 0.11
+    },
+    {
+      "feature": "portion_spec",
+      "importance": 0.07
+    }
+  ],
+  "diagnostics_image_url": "",
+  "diagnostics_caption": "",
+  "insights": [
+    {
+      "tag": "LOGISTICS 01",
+      "title": "Ambang degradasi suhu & transit (preview)",
+      "detail": "Contoh kartu temuan untuk menguji panjang paragraf, spasi, dan kontras tipografi pada kolom insight."
+    },
+    {
+      "tag": "BEHAVIOR 02",
+      "title": "Pemisahan sisa makanan perilaku vs logistik (preview)",
+      "detail": "Contoh kartu temuan kedua untuk memastikan grid responsif tetap sejajar di layar mobile dan desktop."
+    }
+  ],
+  "limitations": [
+    "Data di halaman ini sementara memakai baris agregat & angka preview untuk pengujian layout 12 section.",
+    "Korelasi observasional tidak otomatis membuktikan hubungan kausal tanpa kontrol tambahan."
+  ],
+  "recommendations": [
+    {
+      "tag": "ACTION 01",
+      "title": "Prioritaskan audit klaster hidden risk (preview)",
+      "detail": "Contoh kartu rekomendasi operasional untuk memeriksa tampilan badge dan hirarki border."
+    },
+    {
+      "tag": "ACTION 02",
+      "title": "Otomatisasi export JSON dari notebook (preview)",
+      "detail": "Ganti seluruh blok preview ini langsung dari cell export notebook lokal agar angka dan JSON selalu sinkron."
+    }
+  ],
+  "lab": {
+    "filter": {
+      "key": "cluster",
+      "label": "REGIONAL CLUSTER FILTER",
+      "all_label": "All",
+      "options": [
+        "All",
+        "Java-Bali",
+        "Sumatera",
+        "Kalimantan-Sulawesi",
+        "Eastern Indonesia"
+      ]
+    },
+    "sliders": [
+      {
+        "key": "transit_min",
+        "label": "MAX TRANSIT DURATION",
+        "op": "lte",
+        "min": 25,
+        "max": 150,
+        "step": 5,
+        "default": 150,
+        "decimals": 0,
+        "prefix": "≤ ",
+        "unit": " min"
+      },
+      {
+        "key": "arrival_temp_c",
+        "label": "MIN ARRIVAL TEMPERATURE",
+        "op": "gte",
+        "min": 45,
+        "max": 68,
+        "step": 1,
+        "default": 45,
+        "decimals": 0,
+        "prefix": "≥ ",
+        "unit": "°C"
+      }
+    ],
+    "kpis": [
+      {
+        "label": "01 | AUDITED TRAYS",
+        "key": "trays_audited",
+        "agg": "sum",
+        "decimals": 0,
+        "sub": "Sampel porsi tervalidasi pada filter aktif",
+        "accent": false
+      },
+      {
+        "label": "02 | MEAN PLATE WASTE",
+        "key": "plate_waste_pct",
+        "agg": "mean",
+        "decimals": 1,
+        "suffix": "%",
+        "sub": "Persentase rata-rata sisa makanan",
+        "accent": true
+      },
+      {
+        "label": "03 | EFFECTIVE COST",
+        "key": "effective_cost_k",
+        "agg": "mean",
+        "decimals": 2,
+        "prefix": "Rp ",
+        "suffix": "k",
+        "sub": "Biaya efektif per porsi setelah penalti limbah",
+        "accent": false
+      },
+      {
+        "label": "04 | HIGH-RISK NODES",
+        "key": "spoilage_index",
+        "agg": "count_gte",
+        "threshold": 50.0,
+        "decimals": 0,
+        "sub": "Provinsi dengan Spoilage Index ≥ 50",
+        "accent": true
+      }
+    ],
+    "primary_chart": {
+      "eyebrow": "PRIMARY XY TELEMETRY | SPOILAGE INDEX & PLATE WASTE",
+      "controls_label": "X-AXIS DRIVER & GEOMETRY",
+      "default_mode": "composed",
+      "x_options": [
+        {
+          "key": "transit_min",
+          "label": "Transit (min)",
+          "title": "Degradasi Kualitas terhadap Durasi Transit (Menit)"
+        },
+        {
+          "key": "arrival_temp_c",
+          "label": "Temp (°C)",
+          "title": "Sensitivitas Limbah terhadap Suhu Kedatangan (°C)"
+        }
+      ],
+      "series": [
+        {
+          "key": "spoilage_index",
+          "label": "Spoilage Risk Index"
+        },
+        {
+          "key": "plate_waste_pct",
+          "label": "Plate Waste (%)"
+        }
+      ]
+    },
+    "secondary_chart": {
+      "eyebrow": "REGIONAL CLUSTER AGGREGATION",
+      "title": "Waste (%) vs Effective Cost (Rp k)",
+      "group_by": "cluster",
+      "series": [
+        {
+          "key": "plate_waste_pct",
+          "label": "Mean Waste (%)",
+          "agg": "mean",
+          "decimals": 1
+        },
+        {
+          "key": "effective_cost_k",
+          "label": "Effective Cost (Rp k)",
+          "agg": "mean",
+          "decimals": 2
+        }
+      ]
+    },
+    "table": {
+      "eyebrow": "PROVINCIAL TELEMETRY LEDGER",
+      "title": "Node-Level Audit Breakdown",
+      "columns": [
+        {
+          "key": "province",
+          "label": "PROVINCE",
+          "bold": true,
+          "mono": false
+        },
+        {
+          "key": "cluster",
+          "label": "CLUSTER"
+        },
+        {
+          "key": "transit_min",
+          "label": "TRANSIT",
+          "suffix": "m"
+        },
+        {
+          "key": "arrival_temp_c",
+          "label": "TEMP",
+          "suffix": "°C"
+        },
+        {
+          "key": "plate_waste_pct",
+          "label": "WASTE",
+          "suffix": "%",
+          "accent": true
+        },
+        {
+          "key": "effective_cost_k",
+          "label": "COST",
+          "prefix": "Rp ",
+          "suffix": "k"
+        }
+      ]
+    }
+  }
 }

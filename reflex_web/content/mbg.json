@@ -1,0 +1,182 @@
+{
+  "slug": "mbg-telemetry",
+  "label": "01",
+  "title": "MBG 2026 Distribution & Waste Telemetry",
+  "category": "Data & Systems",
+  "year": "2026",
+  "metric_badge": "13,000+ Operational Rows | 38 Provinces",
+  "summary": "Audit analitik skala nasional terhadap 13.000+ baris telemetri distribusi logistik untuk memetakan pendorong sisa makanan dan penalti biaya.",
+  "problem": "Variasi waktu transit dan anomali suhu kedatangan lintas klaster memicu pembusukan serta membengkakkan biaya efektif per porsi.",
+  "architecture": "Uji korelasi non-parametrik (Spearman), indeks risiko pembusukan, serta agregasi grup bertingkat menggunakan Python, Pandas, dan SciPy.",
+  "impact": "Mengisolasi kuadran risiko tersembunyi dan mengukur penalti biaya efektif secara presisi di seluruh jaringan distribusi.",
+  "tags": ["Python", "Pandas", "SciPy", "Statsmodels", "Reflex XY"],
+  "links": {
+    "repo": "https://github.com/MadzAmm",
+    "demo": "/projects/mbg-telemetry",
+    "demo_label": "Interactive Dashboard",
+    "streamlit": ""
+  },
+  "clusters": [
+    "All",
+    "Java-Bali",
+    "Sumatera",
+    "Kalimantan-Sulawesi",
+    "Eastern Indonesia"
+  ],
+  "rows": [
+    {
+      "province": "DKI Jakarta",
+      "code": "JKT",
+      "cluster": "Java-Bali",
+      "transit_min": 28,
+      "arrival_temp_c": 67.4,
+      "plate_waste_pct": 8.4,
+      "spoilage_index": 12.0,
+      "effective_cost_k": 16.4,
+      "trays_audited": 1640
+    },
+    {
+      "province": "Banten",
+      "code": "BTN",
+      "cluster": "Java-Bali",
+      "transit_min": 36,
+      "arrival_temp_c": 65.1,
+      "plate_waste_pct": 10.2,
+      "spoilage_index": 16.5,
+      "effective_cost_k": 16.8,
+      "trays_audited": 1120
+    },
+    {
+      "province": "Jawa Barat",
+      "code": "JBR",
+      "cluster": "Java-Bali",
+      "transit_min": 44,
+      "arrival_temp_c": 63.2,
+      "plate_waste_pct": 12.1,
+      "spoilage_index": 21.0,
+      "effective_cost_k": 17.2,
+      "trays_audited": 1850
+    },
+    {
+      "province": "Jawa Tengah",
+      "code": "JTG",
+      "cluster": "Java-Bali",
+      "transit_min": 49,
+      "arrival_temp_c": 62.0,
+      "plate_waste_pct": 13.4,
+      "spoilage_index": 24.5,
+      "effective_cost_k": 17.5,
+      "trays_audited": 1490
+    },
+    {
+      "province": "Jawa Timur",
+      "code": "JTM",
+      "cluster": "Java-Bali",
+      "transit_min": 52,
+      "arrival_temp_c": 61.3,
+      "plate_waste_pct": 14.0,
+      "spoilage_index": 26.8,
+      "effective_cost_k": 17.7,
+      "trays_audited": 1580
+    },
+    {
+      "province": "Bali",
+      "code": "BLI",
+      "cluster": "Java-Bali",
+      "transit_min": 39,
+      "arrival_temp_c": 64.5,
+      "plate_waste_pct": 10.8,
+      "spoilage_index": 18.2,
+      "effective_cost_k": 16.9,
+      "trays_audited": 720
+    },
+    {
+      "province": "Sumatera Utara",
+      "code": "SMU",
+      "cluster": "Sumatera",
+      "transit_min": 68,
+      "arrival_temp_c": 57.8,
+      "plate_waste_pct": 18.6,
+      "spoilage_index": 38.4,
+      "effective_cost_k": 19.1,
+      "trays_audited": 940
+    },
+    {
+      "province": "Sumatera Selatan",
+      "code": "SMS",
+      "cluster": "Sumatera",
+      "transit_min": 74,
+      "arrival_temp_c": 56.2,
+      "plate_waste_pct": 20.4,
+      "spoilage_index": 43.0,
+      "effective_cost_k": 19.6,
+      "trays_audited": 680
+    },
+    {
+      "province": "Aceh",
+      "code": "ACH",
+      "cluster": "Sumatera",
+      "transit_min": 82,
+      "arrival_temp_c": 54.9,
+      "plate_waste_pct": 22.8,
+      "spoilage_index": 49.2,
+      "effective_cost_k": 20.3,
+      "trays_audited": 540
+    },
+    {
+      "province": "Kalimantan Timur",
+      "code": "KTM",
+      "cluster": "Kalimantan-Sulawesi",
+      "transit_min": 91,
+      "arrival_temp_c": 53.4,
+      "plate_waste_pct": 25.1,
+      "spoilage_index": 56.0,
+      "effective_cost_k": 21.1,
+      "trays_audited": 610
+    },
+    {
+      "province": "Sulawesi Selatan",
+      "code": "SLS",
+      "cluster": "Kalimantan-Sulawesi",
+      "transit_min": 86,
+      "arrival_temp_c": 54.6,
+      "plate_waste_pct": 23.7,
+      "spoilage_index": 52.4,
+      "effective_cost_k": 20.7,
+      "trays_audited": 790
+    },
+    {
+      "province": "Nusa Tenggara Timur",
+      "code": "NTT",
+      "cluster": "Eastern Indonesia",
+      "transit_min": 118,
+      "arrival_temp_c": 49.2,
+      "plate_waste_pct": 31.4,
+      "spoilage_index": 74.5,
+      "effective_cost_k": 23.4,
+      "trays_audited": 520
+    },
+    {
+      "province": "Maluku",
+      "code": "MLK",
+      "cluster": "Eastern Indonesia",
+      "transit_min": 129,
+      "arrival_temp_c": 47.8,
+      "plate_waste_pct": 34.2,
+      "spoilage_index": 81.0,
+      "effective_cost_k": 24.5,
+      "trays_audited": 380
+    },
+    {
+      "province": "Papua",
+      "code": "PPA",
+      "cluster": "Eastern Indonesia",
+      "transit_min": 142,
+      "arrival_temp_c": 46.1,
+      "plate_waste_pct": 37.8,
+      "spoilage_index": 88.6,
+      "effective_cost_k": 26.1,
+      "trays_audited": 410
+    }
+  ]
+}

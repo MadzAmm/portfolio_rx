@@ -10,7 +10,12 @@ from reflex_web.state import (
     CvEntryItem,
     ContactMessageItem,
 )
-from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL
+from reflex_web.styles import (
+    COLORS,
+    CONTAINER_STYLE,
+    MONO_LABEL,
+    THEME_TOGGLE_SCRIPT,
+)
 from reflex_web.components.motion import interactive_button, rolling_link, smooth_scroll
 
 ACCENT = PortfolioState.site_config.accent_color
@@ -2882,28 +2887,7 @@ def _admin_workspace() -> rx.Component:
                     rx.el.button(
                         "◐ LIGHT / DARK",
                         type="button",
-                        on_click=rx.call_script("""
-                                            (function() {
-                                              var cur = Number(localStorage.getItem('mhd_theme_intensity') || 0);
-                                              var next = cur >= 50 ? 0 : 100;
-                                              localStorage.setItem('mhd_theme_intensity', String(next));
-                                              var t = next / 100;
-                                              var easeBg = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                                              var bgL = 95.5 - easeBg * 88.0;
-                                              var surfL = 91.2 - easeBg * 79.2;
-                                              var bgS = 15 * (1 - t) + 4 * t;
-                                              var inkL = t < 0.48 ? 7.0 + (t / 0.48) * 10.0 : 84.0 + ((t - 0.48) / 0.52) * 11.0;
-                                              var mutedL = t < 0.48 ? 36.0 + (t / 0.48) * 10.0 : 56.0 + ((t - 0.48) / 0.52) * 10.0;
-                                              var borderL = 82.0 - easeBg * 62.0;
-                                              var r = document.documentElement;
-                                              r.style.setProperty('--theme-intensity', String(next));
-                                              r.style.setProperty('--theme-bg', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%)');
-                                              r.style.setProperty('--theme-surface', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + surfL.toFixed(1) + '%)');
-                                              r.style.setProperty('--theme-ink', 'hsl(44, 6%, ' + inkL.toFixed(1) + '%)');
-                                              r.style.setProperty('--theme-muted', 'hsl(44, 5%, ' + mutedL.toFixed(1) + '%)');
-                                              r.style.setProperty('--theme-border', 'hsl(44, 8%, ' + borderL.toFixed(1) + '%)');
-                                            })();
-                                            """),
+                        on_click=rx.call_script(THEME_TOGGLE_SCRIPT),
                         style={
                             **MONO_LABEL,
                             "padding": "8px 13px",

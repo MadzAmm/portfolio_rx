@@ -49,7 +49,7 @@ def view_mode_toggle() -> rx.Component:
                     "background_color": rx.cond(
                         is_desc, cfg.accent_color, "transparent"
                     ),
-                    "color": rx.cond(is_desc, COLORS["bg"], COLORS["ink"]),
+                    "color": rx.cond(is_desc, "#F4F3EF", COLORS["ink"]),
                     "border": f"1px solid {COLORS['ink']}",
                     "border_radius": "0px",
                 },
@@ -64,7 +64,7 @@ def view_mode_toggle() -> rx.Component:
                     "background_color": rx.cond(
                         ~is_desc, cfg.accent_color, "transparent"
                     ),
-                    "color": rx.cond(~is_desc, COLORS["bg"], COLORS["ink"]),
+                    "color": rx.cond(~is_desc, "#F4F3EF", COLORS["ink"]),
                     "border": f"1px solid {COLORS['ink']}",
                     "border_left": "none",
                     "border_radius": "0px",
@@ -82,7 +82,11 @@ def _project_launch_action(project: ProjectItem) -> rx.Component:
         rx.cond(
             project.demo_url.startswith("http"),
             rolling_link(
-                "Launch App ↗",
+                rx.cond(
+                    project.demo_label != "",
+                    f"{project.demo_label} ↗",
+                    "Launch App ↗",
+                ),
                 href=project.demo_url,
                 is_external=True,
                 hover_color=cfg.accent_color,
@@ -93,7 +97,11 @@ def _project_launch_action(project: ProjectItem) -> rx.Component:
                 },
             ),
             rolling_link(
-                "Interactive View →",
+                rx.cond(
+                    project.demo_label != "",
+                    f"{project.demo_label} →",
+                    "Interactive View →",
+                ),
                 href=project.demo_url,
                 is_external=False,
                 hover_color=cfg.accent_color,
@@ -275,7 +283,11 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                                 arrow_svg,
                                 href=project.demo_url,
                                 is_external=True,
-                                aria_label="Launch External Application",
+                                aria_label=rx.cond(
+                                    project.demo_label != "",
+                                    project.demo_label,
+                                    "Launch External Application",
+                                ),
                                 style=tile_link_style,
                                 _hover={"background_color": cfg.accent_color},
                                 custom_attrs={"data-cursor": "LAUNCH"},
@@ -284,7 +296,11 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
                                 arrow_svg,
                                 href=project.demo_url,
                                 is_external=False,
-                                aria_label="Open Interactive Dashboard",
+                                aria_label=rx.cond(
+                                    project.demo_label != "",
+                                    project.demo_label,
+                                    "Open Interactive Dashboard",
+                                ),
                                 style=tile_link_style,
                                 _hover={"background_color": cfg.accent_color},
                                 custom_attrs={"data-cursor": "LAUNCH"},
@@ -396,20 +412,23 @@ def honor_credential_card(honor: HonorItem) -> rx.Component:
                         },
                     ),
                     rx.cond(
-                        honor.verify_url.startswith("http"),
-                        rolling_link(
-                            "VERIFY ↗",
-                            href=honor.verify_url,
-                            is_external=True,
-                            hover_color=cfg.accent_color,
-                            style={**MONO_LABEL, "font_weight": "700"},
-                        ),
-                        rolling_link(
-                            "PROFILE →",
-                            href=honor.verify_url,
-                            is_external=False,
-                            hover_color=cfg.accent_color,
-                            style={**MONO_LABEL, "font_weight": "700"},
+                        honor.verify_url != "",
+                        rx.cond(
+                            honor.verify_url.startswith("http"),
+                            rolling_link(
+                                "VERIFY ↗",
+                                href=honor.verify_url,
+                                is_external=True,
+                                hover_color=cfg.accent_color,
+                                style={**MONO_LABEL, "font_weight": "700"},
+                            ),
+                            rolling_link(
+                                "PROFILE →",
+                                href=honor.verify_url,
+                                is_external=False,
+                                hover_color=cfg.accent_color,
+                                style={**MONO_LABEL, "font_weight": "700"},
+                            ),
                         ),
                     ),
                     justify="between",
@@ -561,7 +580,11 @@ def case_study_modal() -> rx.Component:
                             rx.cond(
                                 p.demo_url.startswith("http"),
                                 rolling_link(
-                                    "LIVE APP ↗",
+                                    rx.cond(
+                                        p.demo_label != "",
+                                        f"{p.demo_label} ↗",
+                                        "LIVE APP ↗",
+                                    ),
                                     href=p.demo_url,
                                     is_external=True,
                                     hover_color=cfg.accent_color,
@@ -572,7 +595,11 @@ def case_study_modal() -> rx.Component:
                                     },
                                 ),
                                 rolling_link(
-                                    "INTERACTIVE VIEW →",
+                                    rx.cond(
+                                        p.demo_label != "",
+                                        f"{p.demo_label} →",
+                                        "INTERACTIVE VIEW →",
+                                    ),
                                     href=p.demo_url,
                                     is_external=False,
                                     hover_color=cfg.accent_color,
@@ -584,16 +611,19 @@ def case_study_modal() -> rx.Component:
                                 ),
                             ),
                         ),
-                        rolling_link(
-                            "SOURCE REPOSITORY",
-                            href=p.repo_url,
-                            is_external=True,
-                            hover_color=cfg.accent_color,
-                            style={
-                                **MONO_LABEL,
-                                "color": COLORS["ink"],
-                                "font_weight": "700",
-                            },
+                        rx.cond(
+                            p.repo_url != "",
+                            rolling_link(
+                                "SOURCE REPOSITORY",
+                                href=p.repo_url,
+                                is_external=True,
+                                hover_color=cfg.accent_color,
+                                style={
+                                    **MONO_LABEL,
+                                    "color": COLORS["ink"],
+                                    "font_weight": "700",
+                                },
+                            ),
                         ),
                         gap="18px",
                         align="center",

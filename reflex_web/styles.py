@@ -227,3 +227,42 @@ GRAIN_OVERLAY = {
         "height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
     ),
 }
+
+
+THEME_INIT_SCRIPT = """
+(function() {
+  window.__applyMhdTheme = function(raw) {
+    var v = Math.max(0, Math.min(100, Number(raw) || 0));
+    var t = v / 100;
+    var easeBg = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var bgL = 95.5 - easeBg * 88.0;
+    var surfL = 91.2 - easeBg * 79.2;
+    var bgS = 15 * (1 - t) + 4 * t;
+    var inkL = t < 0.48 ? 7.0 + (t / 0.48) * 10.0 : 84.0 + ((t - 0.48) / 0.52) * 11.0;
+    var mutedL = t < 0.48 ? 36.0 + (t / 0.48) * 10.0 : 56.0 + ((t - 0.48) / 0.52) * 10.0;
+    var borderL = 82.0 - easeBg * 62.0;
+    var r = document.documentElement;
+    r.style.setProperty('--theme-intensity', String(v));
+    r.style.setProperty('--theme-bg', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%)');
+    r.style.setProperty('--theme-surface', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + surfL.toFixed(1) + '%)');
+    r.style.setProperty('--theme-ink', 'hsl(44, 6%, ' + inkL.toFixed(1) + '%)');
+    r.style.setProperty('--theme-muted', 'hsl(44, 5%, ' + mutedL.toFixed(1) + '%)');
+    r.style.setProperty('--theme-border', 'hsl(44, 8%, ' + borderL.toFixed(1) + '%)');
+  };
+  try {
+    var saved = localStorage.getItem('mhd_theme_intensity');
+    window.__applyMhdTheme(saved !== null ? saved : 0);
+  } catch (e) {}
+})();
+"""
+
+THEME_TOGGLE_SCRIPT = """
+(function() {
+  try {
+    var cur = Number(localStorage.getItem('mhd_theme_intensity') || 0);
+    var next = cur >= 50 ? 0 : 100;
+    localStorage.setItem('mhd_theme_intensity', String(next));
+    if (window.__applyMhdTheme) window.__applyMhdTheme(next);
+  } catch (e) {}
+})();
+"""

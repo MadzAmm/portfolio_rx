@@ -12,8 +12,180 @@ from reflex_web.components.motion import (
     wave_text_reveal,
 )
 
-
 cfg = PortfolioState.site_config
+
+MBG_UI_CSS = """
+.radix-themes .rt-SliderRoot.mbg-slider,
+.radix-themes .mbg-slider .rt-SliderRoot {
+  min-height: 22px;
+  cursor: pointer;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderTrack,
+.radix-themes .mbg-slider .rt-SliderTrack {
+  height: 8px !important;
+  box-sizing: border-box !important;
+  background-color: color-mix(in srgb, var(--theme-ink, #121212) 16%, var(--theme-bg, #F4F3EF)) !important;
+  border: 1px solid var(--theme-ink, #121212) !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderRange,
+.radix-themes .mbg-slider .rt-SliderRange {
+  background-color: var(--mbg-accent, var(--theme-accent, #D94E28)) !important;
+  border-radius: 0px !important;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderThumb,
+.radix-themes .mbg-slider .rt-SliderThumb {
+  width: 16px !important;
+  height: 16px !important;
+  background-color: var(--theme-bg, #F4F3EF) !important;
+  border: 2px solid var(--theme-ink, #121212) !important;
+  border-radius: 0px !important;
+  box-shadow: 2px 2px 0px var(--mbg-accent, var(--theme-accent, #D94E28)) !important;
+  cursor: grab;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderThumb:active,
+.radix-themes .mbg-slider .rt-SliderThumb:active {
+  cursor: grabbing;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderThumb:focus-visible,
+.radix-themes .mbg-slider .rt-SliderThumb:focus-visible {
+  outline: 2px solid var(--mbg-accent, var(--theme-accent, #D94E28)) !important;
+  outline-offset: 2px !important;
+}
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderThumb::before,
+.radix-themes .rt-SliderRoot.mbg-slider .rt-SliderThumb::after,
+.radix-themes .mbg-slider .rt-SliderThumb::before,
+.radix-themes .mbg-slider .rt-SliderThumb::after {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.mbg-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  max-height: 310px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  border-bottom: 1px solid var(--theme-border, #C9C5B8);
+  background-color: var(--theme-bg, #F4F3EF);
+  background-image:
+    linear-gradient(to bottom, var(--theme-bg, #F4F3EF) 35%, color-mix(in srgb, var(--theme-bg, #F4F3EF) 0%, transparent)),
+    linear-gradient(to top, var(--theme-bg, #F4F3EF) 35%, color-mix(in srgb, var(--theme-bg, #F4F3EF) 0%, transparent)),
+    linear-gradient(to right, var(--theme-bg, #F4F3EF) 35%, color-mix(in srgb, var(--theme-bg, #F4F3EF) 0%, transparent)),
+    linear-gradient(to left, var(--theme-bg, #F4F3EF) 35%, color-mix(in srgb, var(--theme-bg, #F4F3EF) 0%, transparent)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--theme-ink, #121212) 9%, transparent), transparent),
+    linear-gradient(to top, color-mix(in srgb, var(--theme-ink, #121212) 9%, transparent), transparent),
+    linear-gradient(to right, color-mix(in srgb, var(--theme-ink, #121212) 9%, transparent), transparent),
+    linear-gradient(to left, color-mix(in srgb, var(--theme-ink, #121212) 9%, transparent), transparent);
+  background-position:
+    0 40px,
+    0 100%,
+    0 0,
+    100% 0,
+    0 40px,
+    0 100%,
+    0 0,
+    100% 0;
+  background-size:
+    100% 26px,
+    100% 26px,
+    26px 100%,
+    26px 100%,
+    100% 10px,
+    100% 10px,
+    10px 100%,
+    10px 100%;
+  background-repeat:
+    repeat-x, repeat-x, repeat-y, repeat-y,
+    repeat-x, repeat-x, repeat-y, repeat-y;
+  background-attachment:
+    local, local, local, local,
+    scroll, scroll, scroll, scroll;
+}
+.mbg-table-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.mbg-table-scroll .rt-TableRoot,
+.mbg-table-scroll .rt-ScrollAreaRoot,
+.mbg-table-scroll .rt-ScrollAreaViewport {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  background: transparent !important;
+}
+.mbg-table-scroll .rt-ScrollAreaViewport > div {
+  display: block !important;
+  width: max-content !important;
+  min-width: 100% !important;
+}
+.mbg-table-scroll .rt-ScrollAreaScrollbar,
+.mbg-table-scroll .rt-ScrollAreaCorner {
+  display: none !important;
+}
+.mbg-table-scroll .rt-TableRootTable {
+  width: max-content !important;
+  min-width: 100% !important;
+  background: transparent !important;
+}
+.mbg-table-scroll tbody,
+.mbg-table-scroll tbody tr,
+.mbg-table-scroll tbody td {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+.mbg-table-scroll th,
+.mbg-table-scroll td {
+  white-space: nowrap;
+}
+.mbg-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  padding: 0 12px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  background-color: var(--theme-bg, #F4F3EF) !important;
+  box-shadow: inset 0 -1px 0 var(--theme-ink, #121212);
+}
+"""
+
+
+def _recharts_tooltip() -> rx.Component:
+    return rx.recharts.tooltip(
+        content_style={
+            "backgroundColor": COLORS["bg"],
+            "border": f"1px solid {COLORS['ink']}",
+            "borderRadius": "0px",
+            "boxShadow": f"3px 3px 0px {COLORS['ink']}",
+            "color": COLORS["ink"],
+            "fontFamily": "'JetBrains Mono', monospace",
+            "fontSize": "11px",
+            "padding": "10px 12px",
+        },
+        label_style={
+            "color": COLORS["ink"],
+            "fontFamily": "'JetBrains Mono', monospace",
+            "fontSize": "11px",
+            "fontWeight": "700",
+            "marginBottom": "6px",
+        },
+        item_style={
+            "color": COLORS["ink"],
+            "fontFamily": "'JetBrains Mono', monospace",
+            "fontSize": "11px",
+            "padding": "2px 0px",
+        },
+    )
 
 
 def _cluster_chip(cluster: str) -> rx.Component:
@@ -57,7 +229,7 @@ def _primary_xy_chart() -> rx.Component:
             stroke=COLORS["ink"],
             tick={"fontSize": 11, "fontFamily": "JetBrains Mono, monospace"},
         ),
-        rx.recharts.tooltip(),
+        _recharts_tooltip(),
         rx.recharts.legend(),
     ]
 
@@ -160,7 +332,7 @@ def _cluster_xy_chart() -> rx.Component:
                 stroke=COLORS["ink"],
                 tick={"fontSize": 11, "fontFamily": "JetBrains Mono, monospace"},
             ),
-            rx.recharts.tooltip(),
+            _recharts_tooltip(),
             rx.recharts.legend(),
             rx.recharts.bar(
                 data_key="avg_waste",
@@ -209,6 +381,7 @@ def _audit_row(row: dict) -> rx.Component:
 def mbg_dashboard_page() -> rx.Component:
     return smooth_scroll(
         rx.box(
+            rx.el.style(MBG_UI_CSS),
             navbar("/projects"),
             page_transition(
                 rx.box(
@@ -348,6 +521,7 @@ def mbg_dashboard_page() -> rx.Component:
                                     max=150,
                                     step=5,
                                     on_change=MbgState.set_max_transit,
+                                    class_name="mbg-slider",
                                     width="100%",
                                     margin_top="12px",
                                 ),
@@ -373,6 +547,7 @@ def mbg_dashboard_page() -> rx.Component:
                                     max=68,
                                     step=1,
                                     on_change=MbgState.set_min_temp,
+                                    class_name="mbg-slider",
                                     width="100%",
                                     margin_top="12px",
                                 ),
@@ -492,9 +667,9 @@ def mbg_dashboard_page() -> rx.Component:
                                     ),
                                     width="100%",
                                 ),
+                                class_name="mbg-table-scroll",
                                 width="100%",
-                                max_height="310px",
-                                overflow_y="auto",
+                                custom_attrs={"data-lenis-prevent": ""},
                             ),
                             min_width="0",
                             padding="clamp(16px, 3vw, 24px)",
@@ -510,5 +685,6 @@ def mbg_dashboard_page() -> rx.Component:
                 ),
                 page_key="mbg-telemetry",
             ),
+            style={"--mbg-accent": cfg.accent_color},
         ),
     )

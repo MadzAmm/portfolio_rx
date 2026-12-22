@@ -338,7 +338,7 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "id": "proj-mbg-telemetry",
         "index": "01",
         "title": "MBG 2026 Distribution & Waste Telemetry",
-        "category": "Data & Systems",
+        "category": "Data",
         "year": "2026",
         "metric_badge": "13,000+ Operational Rows | 38 Provinces",
         "col_span": "2",
@@ -401,7 +401,7 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "id": "proj-eda-engine",
         "index": "04",
         "title": "End-to-End Statistical Hypothesis Engine",
-        "category": "Data & Systems",
+        "category": "Data",
         "year": "2026",
         "metric_badge": "Parametric & Non-Parametric Decision Matrix",
         "col_span": "2",
@@ -443,7 +443,7 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "id": "proj-survey-reconcile",
         "index": "06",
         "title": "Multi-Choice Survey & BI Dashboard Pipeline",
-        "category": "Data & Systems",
+        "category": "Data",
         "year": "2026",
         "metric_badge": "100% Jupyter & Looker Studio Reconciliation",
         "col_span": "3",
@@ -523,6 +523,7 @@ DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
         ],
     },
 ]
+
 
 def _default_cms_payload() -> dict[str, Any]:
     return {
@@ -697,7 +698,6 @@ class PortfolioState(rx.State):
     cv_role: str = ""
     cv_org: str = ""
     cv_bullets_raw: str = ""
-
 
     # --- Admin Color Studio State ---
     accent_hue: int = 13

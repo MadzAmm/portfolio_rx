@@ -1,6 +1,7 @@
 import reflex as rx
 from reflex_web.state import PortfolioState
-from reflex_web.states.mbg import MbgState
+from reflex_web.states.mbg import MbgState, MBG_CLUSTERS as CLUSTERS
+from reflex_web.components.blocks import kpi_tile, filter_chip
 from reflex_web.styles import COLORS, CONTAINER_STYLE, MONO_LABEL
 from reflex_web.components.navbar import navbar
 from reflex_web.components.motion import (
@@ -11,90 +12,32 @@ from reflex_web.components.motion import (
     wave_text_reveal,
 )
 
-CLUSTERS = [
-    "All",
-    "Java-Bali",
-    "Sumatera",
-    "Kalimantan-Sulawesi",
-    "Eastern Indonesia",
-]
 
 cfg = PortfolioState.site_config
 
 
-def _kpi_tile(
-    label: str, value: rx.Var | str, sub: str, accent: bool = False
-) -> rx.Component:
-    return rx.box(
-        rx.text(label, style=MONO_LABEL),
-        rx.heading(
-            value,
-            size="7",
-            letter_spacing="-0.03em",
-            color=cfg.accent_color if accent else COLORS["ink"],
-            margin_top="10px",
-        ),
-        rx.text(
-            sub,
-            font_size="0.82rem",
-            color=COLORS["muted"],
-            margin_top="6px",
-        ),
-        padding="22px",
-        background_color=COLORS["surface"],
-        border=f"1px solid {COLORS['ink']}",
-        border_radius="0px",
-    )
-
-
 def _cluster_chip(cluster: str) -> rx.Component:
-    active = MbgState.selected_cluster == cluster
-    return interactive_button(
+    return filter_chip(
         cluster,
+        active=MbgState.selected_cluster == cluster,
         on_click=MbgState.set_cluster(cluster),
-        style={
-            **MONO_LABEL,
-            "padding": "7px 12px",
-            "cursor": "pointer",
-            "background_color": rx.cond(active, COLORS["ink"], "transparent"),
-            "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
-            "border": f"1px solid {COLORS['ink']}",
-            "border_radius": "0px",
-        },
     )
 
 
 def _x_metric_button(label: str, value: str) -> rx.Component:
-    active = MbgState.x_metric == value
-    return interactive_button(
+    return filter_chip(
         label,
+        active=MbgState.x_metric == value,
         on_click=MbgState.set_x_metric(value),
-        style={
-            **MONO_LABEL,
-            "padding": "7px 12px",
-            "cursor": "pointer",
-            "background_color": rx.cond(active, cfg.accent_color, "transparent"),
-            "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
-            "border": f"1px solid {COLORS['ink']}",
-            "border_radius": "0px",
-        },
+        accent=True,
     )
 
 
 def _chart_mode_button(label: str, mode: str) -> rx.Component:
-    active = MbgState.chart_mode == mode
-    return interactive_button(
+    return filter_chip(
         label,
+        active=MbgState.chart_mode == mode,
         on_click=MbgState.set_chart_mode(mode),
-        style={
-            **MONO_LABEL,
-            "padding": "7px 12px",
-            "cursor": "pointer",
-            "background_color": rx.cond(active, COLORS["ink"], "transparent"),
-            "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
-            "border": f"1px solid {COLORS['ink']}",
-            "border_radius": "0px",
-        },
     )
 
 
@@ -329,23 +272,23 @@ def mbg_dashboard_page() -> rx.Component:
                     ),
                     # KPI Strip
                     rx.grid(
-                        _kpi_tile(
+                        kpi_tile(
                             "01 | AUDITED TRAYS",
                             MbgState.total_trays_label,
                             "Sampel porsi tervalidasi pada filter aktif",
                         ),
-                        _kpi_tile(
+                        kpi_tile(
                             "02 | MEAN PLATE WASTE",
                             MbgState.avg_waste_label,
                             "Persentase rata-rata sisa makanan",
                             accent=True,
                         ),
-                        _kpi_tile(
+                        kpi_tile(
                             "03 | EFFECTIVE COST",
                             MbgState.avg_cost_label,
                             "Biaya efektif per porsi setelah penalti limbah",
                         ),
-                        _kpi_tile(
+                        kpi_tile(
                             "04 | HIGH-RISK NODES",
                             MbgState.high_risk_count,
                             "Provinsi dengan Spoilage Index ≥ 50",

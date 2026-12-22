@@ -14,3 +14,13 @@ wheels/
 # Virtual environments
 .venv
 data/
+
+# Environment & runtime media
+.env
+.env.*
+!.env.example
+uploaded_files/
+
+# OS & logs
+*.log
+.DS_Store

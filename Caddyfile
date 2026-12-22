@@ -1,0 +1,14 @@
+:10000 {
+    encode gzip
+
+    @backend path /_event* /ping /_upload* /api*
+    handle @backend {
+        reverse_proxy localhost:8000
+    }
+
+    handle {
+        root * /app/.web/build/client
+        try_files {path} {path}.html /index.html
+        file_server
+    }
+}

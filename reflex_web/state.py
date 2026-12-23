@@ -350,7 +350,7 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "stack": ["Python", "Pandas", "SciPy", "Statsmodels", "Reflex XY"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "/projects/mbg-telemetry",
-        "demo_label": "Interactive Dashboard",
+        "demo_label": "Dashboard",
         "media_type": "chart",
         "media_url": "",
         "chart_preset": "telemetry_line",

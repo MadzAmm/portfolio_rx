@@ -14,3 +14,4 @@ uploaded_files/
 .env.*
 README.md
 docker-compose.yml
+reflex_web/content/_preview-*.json

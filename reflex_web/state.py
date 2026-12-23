@@ -8,6 +8,12 @@ from pathlib import Path
 import re
 from typing import Any
 import reflex as rx
+from reflex_web.lib.loader import (
+    derive_project_slug,
+    get_blueprint_slugs,
+    has_blueprint,
+    reload_catalog,
+)
 
 CMS_STORAGE_PATH = Path("data/portfolio_cms.json")
 DEFAULT_ADMIN_PASSCODE = os.getenv("ADMIN_PASSCODE", "sapere2026")
@@ -45,6 +51,11 @@ class ProjectItem:
     media_type: str = "chart"
     media_url: str = ""
     chart_preset: str = "telemetry_line"
+    media_type: str = "chart"
+    media_url: str = ""
+    chart_preset: str = "telemetry_line"
+    slug: str = ""
+    enable_detail_page: bool = False
 
 
 @dataclass
@@ -570,6 +581,10 @@ def _read_cms_from_disk() -> dict[str, Any]:
                     "chart_preset",
                     default_presets_by_id.get(p_copy.get("id", ""), "telemetry_line"),
                 )
+                p_copy["slug"] = derive_project_slug(p_copy)
+                p_copy["enable_detail_page"] = bool(
+                    p_copy.get("enable_detail_page", False)
+                )
                 raw_projects.append(p_copy)
 
             return {
@@ -606,6 +621,84 @@ def _write_cms_to_disk(payload: dict[str, Any]) -> None:
 
 _INITIAL_CMS = _read_cms_from_disk()
 
+
+
+import json
+from dataclasses import asdict
+from typing import Any
+
+import copy
+from reflex_web.lib.loader import (
+    delete_runtime_blueprint,
+    derive_project_slug,
+    get_blueprint_effective,
+    get_blueprint_raw,
+    get_blueprint_slugs,
+    get_blueprint_source,
+    has_blueprint,
+    normalize_slug,
+    reload_catalog,
+    save_runtime_blueprint,
+    sync_eyebrow_index,
+)
+from reflex_web.lib.blueprint_editor import (
+    BpChartSeriesItem,
+    BpChartXOptItem,
+    BpFeatureItem,
+    BpKpiDefItem,
+    BpModelRowItem,
+    BpNarrativeItem,
+    BpSecondarySeriesItem,
+    BpSliderItem,
+    BpStatTestItem,
+    BpTableColItem,
+    BpTextItem,
+    build_blueprint_dict,
+    dict_to_blueprint_fields,
+    format_rows_meta,
+    parse_rows_upload,
+)
+
+_BP_LIST_SPECS: dict[str, tuple[str, type]] = {
+    "insights": ("bp_insights", BpNarrativeItem),
+    "recommendations": ("bp_recommendations", BpNarrativeItem),
+    "limitations": ("bp_limitations", BpTextItem),
+    "stat_tests": ("bp_stat_tests", BpStatTestItem),
+    "model_leaderboard": ("bp_model_leaderboard", BpModelRowItem),
+    "feature_importance": ("bp_feature_importance", BpFeatureItem),
+    "sliders": ("bp_lab_sliders", BpSliderItem),
+    "kpis": ("bp_lab_kpis", BpKpiDefItem),
+    "x_options": ("bp_primary_x_options", BpChartXOptItem),
+    "primary_series": ("bp_primary_series", BpChartSeriesItem),
+    "secondary_series": ("bp_secondary_series", BpSecondarySeriesItem),
+    "table_columns": ("bp_table_columns", BpTableColItem),
+}
+
+_BP_SCALAR_FIELDS: tuple[str, ...] = (
+    "bp_eyebrow",
+    "bp_accent_word",
+    "bp_updated_at",
+    "bp_primary_stat_note",
+    "bp_scope",
+    "bp_diagnostics_image_url",
+    "bp_diagnostics_caption",
+    "bp_link_streamlit",
+    "bp_link_notebook",
+    "bp_link_dataset",
+    "bp_link_embed",
+    "bp_lab_filter_key",
+    "bp_lab_filter_label",
+    "bp_lab_filter_all_label",
+    "bp_lab_filter_options_csv",
+    "bp_primary_eyebrow",
+    "bp_primary_controls_label",
+    "bp_primary_default_mode",
+    "bp_secondary_eyebrow",
+    "bp_secondary_title",
+    "bp_secondary_group_by",
+    "bp_table_eyebrow",
+    "bp_table_title",
+)
 
 class PortfolioState(rx.State):
     # --- Persistent CMS Data ---
@@ -677,6 +770,63 @@ class PortfolioState(rx.State):
     proj_form_media_type: str = "chart"
     proj_form_media_url: str = ""
     proj_form_chart_preset: str = "telemetry_line"
+    proj_form_slug: str = ""
+    proj_form_enable_detail_page: bool = False
+
+    # --- Blueprint Editor Modal State ---
+    bp_modal_open: bool = False
+    bp_modal_tab: str = "meta"
+    bp_modal_slug: str = ""
+    bp_modal_source: str = "none"
+    bp_modal_toast: str = ""
+
+    bp_eyebrow: str = ""
+    bp_accent_word: str = ""
+    bp_updated_at: str = ""
+    bp_primary_stat_note: str = ""
+    bp_scope: str = ""
+    bp_diagnostics_image_url: str = ""
+    bp_diagnostics_caption: str = ""
+    bp_link_streamlit: str = ""
+    bp_link_notebook: str = ""
+    bp_link_dataset: str = ""
+    bp_link_embed: str = ""
+
+    bp_insights: list[BpNarrativeItem] = []
+    bp_recommendations: list[BpNarrativeItem] = []
+    bp_limitations: list[BpTextItem] = []
+
+    bp_stat_tests: list[BpStatTestItem] = []
+    bp_model_leaderboard: list[BpModelRowItem] = []
+    bp_feature_importance: list[BpFeatureItem] = []
+
+    bp_lab_filter_key: str = ""
+    bp_lab_filter_label: str = ""
+    bp_lab_filter_all_label: str = "All"
+    bp_lab_filter_options_csv: str = ""
+    bp_lab_sliders: list[BpSliderItem] = []
+    bp_lab_kpis: list[BpKpiDefItem] = []
+    bp_primary_eyebrow: str = ""
+    bp_primary_controls_label: str = ""
+    bp_primary_default_mode: str = "composed"
+    bp_primary_x_options: list[BpChartXOptItem] = []
+    bp_primary_series: list[BpChartSeriesItem] = []
+    bp_secondary_eyebrow: str = ""
+    bp_secondary_title: str = ""
+    bp_secondary_group_by: str = ""
+    bp_secondary_series: list[BpSecondarySeriesItem] = []
+    bp_table_eyebrow: str = ""
+    bp_table_title: str = ""
+    bp_table_columns: list[BpTableColItem] = []
+
+    bp_rows_count: int = 0
+    bp_rows_columns_csv: str = ""
+    bp_rows_preview: str = ""
+    bp_rows_dirty: bool = False
+    _bp_pending_rows: list[dict[str, Any]] = []
+    _bp_raw_base: dict[str, Any] = {}
+
+    bp_raw_json: str = ""
 
     # Honor / Credential Quick-Add Form State
     honor_title: str = ""
@@ -822,6 +972,40 @@ class PortfolioState(rx.State):
             if p.id == self.selected_project_id:
                 return p
         return EMPTY_PROJECT
+
+    @rx.var
+    def active_detail_slugs(self) -> list[str]:
+        blueprint_slugs = get_blueprint_slugs()
+        active: list[str] = []
+        for p in self.projects:
+            slug = p.slug or derive_project_slug(asdict(p))
+            if slug and (p.enable_detail_page or slug in blueprint_slugs):
+                active.append(slug)
+        return active
+
+    @rx.var
+    def active_project_detail_url(self) -> str:
+        p = self.active_project
+        if not p.id:
+            return ""
+        slug = p.slug or derive_project_slug(asdict(p))
+        if slug and (p.enable_detail_page or has_blueprint(slug)):
+            return f"/projects/{slug}"
+        return ""
+
+    @rx.var
+    def proj_form_effective_slug(self) -> str:
+        return derive_project_slug(
+            {
+                "id": self.proj_form_id,
+                "slug": self.proj_form_slug,
+                "demo_url": self.proj_form_demo_url,
+            }
+        )
+
+    @rx.var
+    def proj_form_has_blueprint(self) -> bool:
+        return has_blueprint(self.proj_form_effective_slug)
 
     @rx.var
     def unread_messages_count(self) -> int:
@@ -1034,6 +1218,8 @@ class PortfolioState(rx.State):
         self.proj_form_media_type = "chart"
         self.proj_form_media_url = ""
         self.proj_form_chart_preset = "telemetry_line"
+        self.proj_form_slug = ""
+        self.proj_form_enable_detail_page = False
         self.admin_toast = ""
 
     @rx.event
@@ -1060,6 +1246,8 @@ class PortfolioState(rx.State):
                 self.proj_form_media_type = p.media_type or "chart"
                 self.proj_form_media_url = p.media_url or ""
                 self.proj_form_chart_preset = p.chart_preset or "telemetry_line"
+                self.proj_form_slug = p.slug or derive_project_slug(asdict(p))
+                self.proj_form_enable_detail_page = bool(p.enable_detail_page)
                 self.admin_toast = ""
                 return
 
@@ -1070,6 +1258,355 @@ class PortfolioState(rx.State):
     @rx.event
     def set_proj_form_field(self, field: str, value: str):
         setattr(self, f"proj_form_{field}", value)
+
+    @rx.event
+    def set_proj_form_enable_detail_page(self, value: bool):
+        self.proj_form_enable_detail_page = bool(value)
+
+
+    @rx.var
+    def proj_form_blueprint_source(self) -> str:
+        return get_blueprint_source(self.proj_form_effective_slug)
+
+    def _effective_blueprint(self, slug: str) -> dict[str, Any]:
+        return get_blueprint_effective(slug)
+
+    def _sync_cms_from_blueprint(self, slug: str, doc: dict[str, Any]) -> bool:
+        clean_slug = normalize_slug(slug)
+        if not clean_slug or not isinstance(doc, dict):
+            return False
+
+        updated = list(self.projects)
+        target_idx = -1
+        for idx, p in enumerate(updated):
+            p_slug = p.slug or derive_project_slug(asdict(p))
+            if p_slug == clean_slug:
+                target_idx = idx
+                break
+        if target_idx < 0:
+            return False
+
+        data = asdict(updated[target_idx])
+        changed = False
+        scalar_map = (
+            ("label", "index"),
+            ("title", "title"),
+            ("category", "category"),
+            ("year", "year"),
+            ("metric_badge", "metric_badge"),
+            ("summary", "summary"),
+            ("problem", "problem"),
+            ("architecture", "architecture"),
+            ("impact", "impact"),
+        )
+        for bp_key, cms_key in scalar_map:
+            if bp_key in doc:
+                new_val = str(doc.get(bp_key) or "").strip()
+                if data.get(cms_key) != new_val:
+                    data[cms_key] = new_val
+                    changed = True
+
+        if "tags" in doc and isinstance(doc.get("tags"), list):
+            new_tags = [str(s).strip() for s in doc["tags"] if str(s).strip()]
+            if data.get("stack") != new_tags:
+                data["stack"] = new_tags
+                changed = True
+
+        links = doc.get("links")
+        if isinstance(links, dict):
+            for link_key, cms_key in (
+                ("repo", "repo_url"),
+                ("demo", "demo_url"),
+                ("demo_label", "demo_label"),
+            ):
+                if link_key in links:
+                    new_val = str(links.get(link_key) or "").strip()
+                    if data.get(cms_key) != new_val:
+                        data[cms_key] = new_val
+                        changed = True
+
+        if not changed:
+            return False
+
+        new_item = ProjectItem(**data)
+        updated[target_idx] = new_item
+        self.projects = updated
+
+        if self.editing_project_id == new_item.id:
+            self.proj_form_index = new_item.index
+            self.proj_form_title = new_item.title
+            self.proj_form_category = new_item.category
+            self.proj_form_year = new_item.year
+            self.proj_form_metric = new_item.metric_badge
+            self.proj_form_summary = new_item.summary
+            self.proj_form_problem = new_item.problem
+            self.proj_form_architecture = new_item.architecture
+            self.proj_form_impact = new_item.impact
+            self.proj_form_stack_csv = ", ".join(new_item.stack)
+            self.proj_form_repo_url = new_item.repo_url
+            self.proj_form_demo_url = new_item.demo_url
+            self.proj_form_demo_label = new_item.demo_label
+
+        self._persist_all()
+        reload_catalog()
+        return True
+
+    def _apply_blueprint_fields(self, raw: dict[str, Any]) -> None:
+        clean_raw = copy.deepcopy(raw) if isinstance(raw, dict) else {}
+        self._bp_raw_base = clean_raw
+        mapped = dict_to_blueprint_fields(clean_raw)
+        for key, value in mapped.items():
+            setattr(self, key, value)
+        self.bp_rows_dirty = False
+        self._bp_pending_rows = []
+        self.bp_raw_json = (
+            json.dumps(clean_raw, ensure_ascii=False, indent=2) if clean_raw else "{}"
+        )
+
+    def _collect_blueprint_fields(self) -> dict[str, Any]:
+        fields: dict[str, Any] = {
+            name: getattr(self, name) for name in _BP_SCALAR_FIELDS
+        }
+        for attr, _ in _BP_LIST_SPECS.values():
+            fields[attr] = getattr(self, attr)
+        return fields
+
+    def _build_current_blueprint_dict(self) -> dict[str, Any]:
+        base_raw = (
+            self._bp_raw_base
+            if isinstance(self._bp_raw_base, dict) and self._bp_raw_base
+            else self._effective_blueprint(self.bp_modal_slug)
+        )
+        return build_blueprint_dict(
+            base_raw=base_raw,
+            slug=self.bp_modal_slug,
+            fields=self._collect_blueprint_fields(),
+            replace_rows=self.bp_rows_dirty,
+            pending_rows=self._bp_pending_rows,
+        )
+
+    @rx.event
+    def open_blueprint_modal(self):
+        slug = self.proj_form_effective_slug
+        if not slug:
+            self.admin_toast = (
+                "Isi ID atau DETAIL SLUG terlebih dahulu sebelum membuka editor blueprint."
+            )
+            return
+
+        self.bp_modal_slug = slug
+        self.proj_form_slug = slug
+        self.bp_modal_tab = "meta"
+        self.bp_modal_toast = ""
+        self.bp_modal_source = get_blueprint_source(slug)
+        self._apply_blueprint_fields(self._effective_blueprint(slug))
+        self.bp_modal_open = True
+
+    @rx.event
+    def close_blueprint_modal(self):
+        self.bp_modal_open = False
+        self.bp_modal_toast = ""
+        self._bp_pending_rows = []
+        self._bp_raw_base = {}
+        self.bp_rows_dirty = False
+
+    @rx.event
+    def set_bp_modal_tab(self, tab: str):
+        if self.bp_modal_tab == "raw" and tab != "raw":
+            try:
+                parsed = json.loads(self.bp_raw_json)
+            except json.JSONDecodeError as exc:
+                self.bp_modal_toast = (
+                    f"JSON tidak valid (baris {exc.lineno}): {exc.msg}. "
+                    "Perbaiki dulu sebelum pindah tab."
+                )
+                return
+            if not isinstance(parsed, dict):
+                self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+                return
+            self._apply_blueprint_fields(parsed)
+        elif tab == "raw":
+            merged = self._build_current_blueprint_dict()
+            self.bp_raw_json = json.dumps(merged, ensure_ascii=False, indent=2)
+        self.bp_modal_tab = tab
+        self.bp_modal_toast = ""
+
+    @rx.event
+    def set_bp_field(self, field_name: str, value: str):
+        if field_name in _BP_SCALAR_FIELDS or field_name == "bp_raw_json":
+            setattr(self, field_name, value)
+
+    @rx.event
+    def add_bp_list_item(self, section: str):
+        spec = _BP_LIST_SPECS.get(section)
+        if not spec:
+            return
+        attr, cls = spec
+        items = list(getattr(self, attr))
+        items.append(cls())
+        setattr(self, attr, items)
+
+    @rx.event
+    def remove_bp_list_item(self, section: str, idx: int):
+        spec = _BP_LIST_SPECS.get(section)
+        if not spec:
+            return
+        attr, _ = spec
+        items = list(getattr(self, attr))
+        if 0 <= idx < len(items):
+            items.pop(idx)
+            setattr(self, attr, items)
+
+    @rx.event
+    def set_bp_list_field(self, section: str, idx: int, field_name: str, value: str):
+        spec = _BP_LIST_SPECS.get(section)
+        if not spec:
+            return
+        attr, cls = spec
+        items = list(getattr(self, attr))
+        if 0 <= idx < len(items):
+            data = asdict(items[idx])
+            if field_name in data:
+                data[field_name] = value
+                items[idx] = cls(**data)
+                setattr(self, attr, items)
+
+    @rx.event
+    def toggle_bp_list_bool(self, section: str, idx: int, field_name: str):
+        spec = _BP_LIST_SPECS.get(section)
+        if not spec:
+            return
+        attr, cls = spec
+        items = list(getattr(self, attr))
+        if 0 <= idx < len(items):
+            data = asdict(items[idx])
+            if field_name in data:
+                data[field_name] = not bool(data[field_name])
+                items[idx] = cls(**data)
+                setattr(self, attr, items)
+
+    @rx.event
+    async def handle_bp_rows_upload(self, files: list[rx.UploadFile]):
+        if not files:
+            self.bp_modal_toast = "Pilih file .csv atau .json terlebih dahulu."
+            return
+        f = files[0]
+        raw_bytes = await f.read()
+        rows, err = parse_rows_upload(f.filename or "rows.csv", raw_bytes)
+        if err:
+            self.bp_modal_toast = err
+            return
+        self._bp_pending_rows = rows
+        self.bp_rows_dirty = True
+        cnt, cols_csv, preview = format_rows_meta(rows)
+        self.bp_rows_count = cnt
+        self.bp_rows_columns_csv = cols_csv
+        self.bp_rows_preview = preview
+        self.bp_modal_toast = (
+            f"{cnt} baris dimuat dari '{f.filename}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
+        )
+
+    @rx.event
+    def clear_bp_rows(self):
+        self._bp_pending_rows = []
+        self.bp_rows_dirty = True
+        self.bp_rows_count = 0
+        self.bp_rows_columns_csv = ""
+        self.bp_rows_preview = ""
+        self.bp_modal_toast = (
+            "Dataset rows ditandai kosong. Klik SIMPAN BLUEPRINT untuk menyimpan."
+        )
+
+    @rx.event
+    async def handle_bp_json_upload(self, files: list[rx.UploadFile]):
+        if not files:
+            self.bp_modal_toast = "Pilih file blueprint .json terlebih dahulu."
+            return
+        raw_bytes = await files[0].read()
+        try:
+            parsed = json.loads(raw_bytes.decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            self.bp_modal_toast = f"File JSON tidak valid: {exc}"
+            return
+        if not isinstance(parsed, dict):
+            self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+            return
+
+        target_slug = self.bp_modal_slug or normalize_slug(str(parsed.get("slug") or ""))
+        ok, msg = save_runtime_blueprint(target_slug, parsed)
+        if not ok:
+            self.bp_modal_toast = msg
+            return
+        self.bp_modal_slug = normalize_slug(target_slug)
+        self.proj_form_slug = self.bp_modal_slug
+        synced = self._sync_cms_from_blueprint(self.bp_modal_slug, parsed)
+        self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
+        self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
+        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
+        self.bp_modal_toast = msg + suffix
+        self.admin_toast = msg + suffix
+
+    @rx.event
+    def save_blueprint_raw_json(self):
+        try:
+            parsed = json.loads(self.bp_raw_json)
+        except json.JSONDecodeError as exc:
+            self.bp_modal_toast = f"JSON tidak valid (baris {exc.lineno}): {exc.msg}"
+            return
+        if not isinstance(parsed, dict):
+            self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+            return
+
+        prev_eff = self._effective_blueprint(self.bp_modal_slug)
+        prev_label = str(prev_eff.get("label") or "").strip()
+        prev_eyebrow = str(prev_eff.get("eyebrow") or "").strip()
+        new_label = str(parsed.get("label") or "").strip()
+        new_eyebrow = str(parsed.get("eyebrow") or "").strip()
+        if new_label and new_label != prev_label and new_eyebrow == prev_eyebrow:
+            parsed["eyebrow"] = sync_eyebrow_index(new_eyebrow, prev_label, new_label)
+
+        ok, msg = save_runtime_blueprint(self.bp_modal_slug, parsed)
+        if not ok:
+            self.bp_modal_toast = msg
+            return
+        synced = self._sync_cms_from_blueprint(self.bp_modal_slug, parsed)
+        self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
+        self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
+        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
+        self.bp_modal_toast = msg + suffix
+        self.admin_toast = msg + suffix
+
+    @rx.event
+    def save_blueprint_modal(self):
+        if self.bp_modal_tab == "raw":
+            return self.save_blueprint_raw_json()
+
+        doc = self._build_current_blueprint_dict()
+        ok, msg = save_runtime_blueprint(self.bp_modal_slug, doc)
+        if not ok:
+            self.bp_modal_toast = msg
+            return
+        synced = self._sync_cms_from_blueprint(self.bp_modal_slug, doc)
+        self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
+        self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
+        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
+        self.bp_modal_toast = msg + suffix
+        self.admin_toast = msg + suffix
+
+    @rx.event
+    def delete_bp_runtime_override(self):
+        ok, msg = delete_runtime_blueprint(self.bp_modal_slug)
+        self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
+        if ok:
+            self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
+            self.admin_toast = msg
+        self.bp_modal_toast = msg
+
+    @rx.event
+    def download_blueprint_json(self):
+        doc = self._build_current_blueprint_dict()
+        payload = json.dumps(doc, ensure_ascii=False, indent=2)
+        return rx.download(data=payload, filename=f"{self.bp_modal_slug or 'blueprint'}.json")
 
     @rx.event
     def set_proj_form_media_type(self, value: str):
@@ -1142,6 +1679,22 @@ class PortfolioState(rx.State):
         if media_type in ("image", "video") and not media_url:
             media_type = "chart"
 
+        clean_slug = derive_project_slug(
+            {
+                "id": clean_id,
+                "slug": self.proj_form_slug,
+                "demo_url": demo_url,
+            }
+        )
+        if clean_slug:
+            for existing in self.projects:
+                if existing.id == self.editing_project_id:
+                    continue
+                existing_slug = existing.slug or derive_project_slug(asdict(existing))
+                if existing_slug == clean_slug:
+                    self.admin_toast = f"Detail slug '{clean_slug}' sudah dipakai projek '{existing.title}'."
+                    return
+
         item = ProjectItem(
             id=clean_id,
             index=self.proj_form_index.strip() or f"{len(self.projects) + 1:02d}",
@@ -1170,6 +1723,8 @@ class PortfolioState(rx.State):
             media_type=media_type,
             media_url=media_url,
             chart_preset=self.proj_form_chart_preset or "telemetry_line",
+            slug=clean_slug,
+            enable_detail_page=bool(self.proj_form_enable_detail_page),
         )
 
         updated = list(self.projects)
@@ -1188,6 +1743,32 @@ class PortfolioState(rx.State):
         self.projects = updated
         self.editing_project_id = ""
         self._persist_all()
+        reload_catalog()
+        if clean_slug and get_blueprint_source(clean_slug) == "runtime":
+            rt_raw = get_blueprint_raw(clean_slug)
+            if rt_raw:
+                old_label = str(rt_raw.get("label") or "").strip()
+                rt_raw["label"] = item.index
+                rt_raw["title"] = item.title
+                rt_raw["category"] = item.category
+                rt_raw["year"] = item.year
+                rt_raw["metric_badge"] = item.metric_badge
+                rt_raw["summary"] = item.summary
+                rt_raw["problem"] = item.problem
+                rt_raw["architecture"] = item.architecture
+                rt_raw["impact"] = item.impact
+                rt_raw["tags"] = list(item.stack)
+                rt_raw["eyebrow"] = sync_eyebrow_index(
+                    str(rt_raw.get("eyebrow") or ""), old_label, item.index
+                )
+                rt_links = (
+                    dict(rt_raw.get("links")) if isinstance(rt_raw.get("links"), dict) else {}
+                )
+                rt_links["repo"] = item.repo_url
+                rt_links["demo"] = item.demo_url
+                rt_links["demo_label"] = item.demo_label
+                rt_raw["links"] = rt_links
+                save_runtime_blueprint(clean_slug, rt_raw)
         self.admin_toast = f"Projek '{item.title}' berhasil disimpan."
 
     @rx.event
@@ -1196,6 +1777,7 @@ class PortfolioState(rx.State):
         if self.editing_project_id == project_id:
             self.editing_project_id = ""
         self._persist_all()
+        reload_catalog()
         self.admin_toast = "Projek dihapus."
 
     @rx.event
@@ -1210,6 +1792,7 @@ class PortfolioState(rx.State):
                 items[i] = ProjectItem(**d)
             self.projects = items
             self._persist_all()
+            reload_catalog()
             self.admin_toast = "Urutan projek diperbarui."
 
     # --- Admin Honors & Credentials CRUD ---

@@ -591,7 +591,7 @@ def _not_found_view() -> rx.Component:
         rx.text(
             rx.cond(
                 ProjectDetailState.current_slug != "",
-                f"Slug '{ProjectDetailState.current_slug}' belum terdaftar di content/*.json.",
+                f"Slug '{ProjectDetailState.current_slug}' belum disiapkan, masih dalam proses pengembangan",
                 "URL studi kasus tidak valid.",
             ),
             color=COLORS["muted"],

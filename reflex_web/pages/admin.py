@@ -18,6 +18,20 @@ from reflex_web.styles import (
 )
 from reflex_web.components.motion import interactive_button, rolling_link, smooth_scroll
 
+from reflex_web.lib.blueprint_editor import (
+    BpChartSeriesItem,
+    BpChartXOptItem,
+    BpFeatureItem,
+    BpKpiDefItem,
+    BpModelRowItem,
+    BpNarrativeItem,
+    BpSecondarySeriesItem,
+    BpSliderItem,
+    BpStatTestItem,
+    BpTableColItem,
+    BpTextItem,
+)
+
 ACCENT = PortfolioState.site_config.accent_color
 
 
@@ -1201,6 +1215,90 @@ def _project_editor_panel() -> rx.Component:
                 gap="16px",
                 margin_top="16px",
             ),
+            rx.box(
+                rx.grid(
+                    _field_block(
+                        "DETAIL SLUG (/projects/<slug>)",
+                        _text_input(
+                            value=PortfolioState.proj_form_slug,
+                            on_change=lambda v: PortfolioState.set_proj_form_field(
+                                "slug", v
+                            ),
+                            placeholder="mbg-telemetry",
+                        ),
+                    ),
+                    _toggle_row(
+                        "Aktifkan Halaman Detail Universal",
+                        "Membuka route /projects/<slug> tanpa blueprint. Jika blueprint sudah ada, halaman detail otomatis aktif.",
+                        PortfolioState.proj_form_enable_detail_page,
+                        PortfolioState.set_proj_form_enable_detail_page,
+                    ),
+                    columns=rx.breakpoints(initial="1", md="2"),
+                    gap="16px",
+                    align_items="center",
+                ),
+                rx.flex(
+                    rx.cond(
+                        PortfolioState.proj_form_blueprint_source == "runtime",
+                        rx.text(
+                            f"STATUS: BLUEPRINT RUNTIME AKTIF (data/content/{PortfolioState.proj_form_effective_slug}.json).",
+                            style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                        ),
+                        rx.cond(
+                            PortfolioState.proj_form_blueprint_source == "git",
+                            rx.text(
+                                f"STATUS: BASELINE GIT AKTIF (/projects/{PortfolioState.proj_form_effective_slug}) — edit di modal akan tersimpan ke data/content/.",
+                                style={
+                                    **MONO_LABEL,
+                                    "color": ACCENT,
+                                    "font_weight": "700",
+                                },
+                            ),
+                            rx.cond(
+                                PortfolioState.proj_form_enable_detail_page,
+                                rx.text(
+                                    f"STATUS: ROUTE AKTIF VIA CMS (/projects/{PortfolioState.proj_form_effective_slug}).",
+                                    style={
+                                        **MONO_LABEL,
+                                        "color": COLORS["ink"],
+                                        "font_weight": "700",
+                                    },
+                                ),
+                                rx.text(
+                                    "STATUS: NONAKTIF (hanya tampil sebagai kartu masonry & modal di /projects).",
+                                    style={**MONO_LABEL, "color": COLORS["muted"]},
+                                ),
+                            ),
+                        ),
+                    ),
+                    interactive_button(
+                        "KELOLA BLUEPRINT JSON",
+                        on_click=PortfolioState.open_blueprint_modal,
+                        style={
+                            **MONO_LABEL,
+                            "padding": "9px 16px",
+                            "background_color": COLORS["ink"],
+                            "color": COLORS["bg"],
+                            "border": f"1px solid {COLORS['ink']}",
+                            "border_radius": "0px",
+                            "cursor": "pointer",
+                            "font_weight": "700",
+                            "flex_shrink": "0",
+                        },
+                    ),
+                    justify="between",
+                    align="center",
+                    wrap="wrap",
+                    gap="12px",
+                    margin_top="14px",
+                    padding_top="14px",
+                    border_top=f"1px solid {COLORS['border']}",
+                ),
+                padding="16px",
+                background_color=COLORS["surface"],
+                border=f"1px solid {COLORS['border']}",
+                margin_top="18px",
+            ),
             rx.flex(
                 interactive_button(
                     "SIMPAN PERUBAHAN PROJEK",
@@ -1223,6 +1321,1566 @@ def _project_editor_panel() -> rx.Component:
             border=f"1px solid {COLORS['ink']}",
             box_shadow=f"4px 4px 0px {ACCENT}",
             margin_bottom="26px",
+        ),
+    )
+
+
+_BP_MODAL_CSS = """
+html:has([data-bp-modal="open"]),
+body:has([data-bp-modal="open"]) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+[data-bp-modal="open"] {
+  overscroll-behavior: contain;
+}
+[data-bp-modal-body="true"] {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+[data-bp-modal-tabs="true"] {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+}
+[data-bp-modal-tabs="true"]::-webkit-scrollbar {
+  height: 5px;
+}
+[data-bp-modal-tabs="true"]::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.45);
+}
+@media (max-height: 540px) {
+  [data-bp-modal="open"] {
+    padding: 6px !important;
+  }
+  [data-bp-modal-card="true"] {
+    height: calc(100dvh - 12px) !important;
+    max-height: calc(100dvh - 12px) !important;
+    box-shadow: none !important;
+  }
+  [data-bp-modal-header="true"] {
+    padding: 8px 14px !important;
+  }
+  [data-bp-modal-tabs="true"] {
+    padding: 6px 14px 8px 14px !important;
+  }
+  [data-bp-modal-body="true"] {
+    padding: 12px 14px !important;
+  }
+  [data-bp-modal-footer="true"] {
+    padding: 8px 14px !important;
+  }
+}
+"""
+
+
+def _bp_tab_button(label: str, tab_key: str) -> rx.Component:
+    active = PortfolioState.bp_modal_tab == tab_key
+    return rx.box(
+        interactive_button(
+            label,
+            on_click=PortfolioState.set_bp_modal_tab(tab_key),
+            style={
+                **MONO_LABEL,
+                "padding": "9px 13px",
+                "background_color": rx.cond(active, COLORS["ink"], COLORS["bg"]),
+                "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
+                "border": f"1px solid {COLORS['ink']}",
+                "border_radius": "0px",
+                "cursor": "pointer",
+                "font_weight": "700",
+                "white_space": "nowrap",
+                "line_height": "1.2",
+                "flex_shrink": "0",
+            },
+        ),
+        flex_shrink="0",
+    )
+
+
+def _blueprint_editor_modal() -> rx.Component:
+    return rx.cond(
+        PortfolioState.bp_modal_open,
+        rx.fragment(
+            rx.el.style(_BP_MODAL_CSS),
+            rx.box(
+                rx.box(
+                    # Header
+                    rx.flex(
+                        rx.box(
+                            rx.text(
+                                f"BLUEPRINT EDITOR | /projects/{PortfolioState.bp_modal_slug}",
+                                style={
+                                    **MONO_LABEL,
+                                    "color": ACCENT,
+                                    "font_weight": "700",
+                                    "overflow_wrap": "anywhere",
+                                },
+                            ),
+                            rx.flex(
+                                rx.heading(
+                                    "Konfigurasi JSON Studi Kasus",
+                                    size=rx.breakpoints(initial="4", md="5"),
+                                ),
+                                rx.text(
+                                    rx.cond(
+                                        PortfolioState.bp_modal_source == "runtime",
+                                        "[RUNTIME: data/content/]",
+                                        rx.cond(
+                                            PortfolioState.bp_modal_source == "git",
+                                            "[BASELINE GIT]",
+                                            "[DRAFT BARU]",
+                                        ),
+                                    ),
+                                    style={**MONO_LABEL, "color": COLORS["muted"]},
+                                ),
+                                align="center",
+                                wrap="wrap",
+                                gap="8px",
+                                margin_top="2px",
+                            ),
+                            min_width="0",
+                            flex="1",
+                        ),
+                        rx.box(
+                            _bp_mini_btn(
+                                "× TUTUP", PortfolioState.close_blueprint_modal
+                            ),
+                            flex_shrink="0",
+                        ),
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        gap="10px",
+                        flex_shrink="0",
+                        padding=rx.breakpoints(initial="12px 14px", md="16px 22px"),
+                        border_bottom=f"1px solid {COLORS['ink']}",
+                        background_color=COLORS["bg"],
+                        custom_attrs={"data-bp-modal-header": "true"},
+                    ),
+                    # Tab Strip (satu baris horizontal, anti-terpotong)
+                    rx.flex(
+                        _bp_tab_button("01 | META & LINKS", "meta"),
+                        _bp_tab_button("02 | TEMUAN & NARASI", "narrative"),
+                        _bp_tab_button("03 | STAT & MODEL", "stats"),
+                        _bp_tab_button("04 | LAB & DATASET", "lab"),
+                        _bp_tab_button("05 | RAW & UTILITAS", "raw"),
+                        gap="8px",
+                        align="center",
+                        wrap="nowrap",
+                        flex_shrink="0",
+                        width="100%",
+                        min_width="0",
+                        overflow_x="auto",
+                        overflow_y="hidden",
+                        padding=rx.breakpoints(
+                            initial="10px 14px 12px 14px",
+                            md="12px 22px",
+                        ),
+                        border_bottom=f"1px solid {COLORS['border']}",
+                        background_color=COLORS["surface"],
+                        custom_attrs={
+                            "data-bp-modal-tabs": "true",
+                            "data-lenis-prevent": "true",
+                        },
+                    ),
+                    # Scrollable Body
+                    rx.box(
+                        rx.cond(
+                            PortfolioState.bp_modal_tab == "meta",
+                            _bp_tab_meta(),
+                            rx.cond(
+                                PortfolioState.bp_modal_tab == "narrative",
+                                _bp_tab_narrative(),
+                                rx.cond(
+                                    PortfolioState.bp_modal_tab == "stats",
+                                    _bp_tab_stats(),
+                                    rx.cond(
+                                        PortfolioState.bp_modal_tab == "lab",
+                                        _bp_tab_lab(),
+                                        _bp_tab_raw(),
+                                    ),
+                                ),
+                            ),
+                        ),
+                        flex="1 1 0%",
+                        min_height="0",
+                        min_width="0",
+                        overflow_y="auto",
+                        overflow_x="hidden",
+                        padding=rx.breakpoints(initial="14px", md="20px 22px"),
+                        custom_attrs={
+                            "data-bp-modal-body": "true",
+                            "data-lenis-prevent": "true",
+                        },
+                    ),
+                    # Footer
+                    rx.flex(
+                        rx.text(
+                            PortfolioState.bp_modal_toast,
+                            style={
+                                **MONO_LABEL,
+                                "color": ACCENT,
+                                "font_weight": "700",
+                                "overflow_wrap": "anywhere",
+                            },
+                            flex="1",
+                            min_width="0",
+                        ),
+                        rx.flex(
+                            _bp_mini_btn("BATAL", PortfolioState.close_blueprint_modal),
+                            interactive_button(
+                                "SIMPAN BLUEPRINT",
+                                on_click=PortfolioState.save_blueprint_modal,
+                                style={
+                                    **MONO_LABEL,
+                                    "padding": "10px 18px",
+                                    "background_color": ACCENT,
+                                    "color": "#F4F3EF",
+                                    "border": f"1px solid {COLORS['ink']}",
+                                    "border_radius": "0px",
+                                    "cursor": "pointer",
+                                    "font_weight": "700",
+                                    "white_space": "nowrap",
+                                },
+                            ),
+                            gap="8px",
+                            align="center",
+                            flex_shrink="0",
+                        ),
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        gap="10px",
+                        flex_shrink="0",
+                        padding=rx.breakpoints(initial="10px 14px", md="14px 22px"),
+                        border_top=f"1px solid {COLORS['ink']}",
+                        background_color=COLORS["bg"],
+                        custom_attrs={"data-bp-modal-footer": "true"},
+                    ),
+                    width="min(1120px, 100%)",
+                    height=rx.breakpoints(
+                        initial="calc(100dvh - 20px)",
+                        md="min(88dvh, 880px)",
+                    ),
+                    max_height=rx.breakpoints(
+                        initial="calc(100dvh - 20px)",
+                        md="min(90dvh, 920px)",
+                    ),
+                    min_width="0",
+                    display="flex",
+                    flex_direction="column",
+                    background_color=COLORS["bg"],
+                    border=f"1px solid {COLORS['ink']}",
+                    box_shadow=rx.breakpoints(
+                        initial=f"3px 3px 0px {ACCENT}",
+                        md=f"6px 6px 0px {ACCENT}",
+                    ),
+                    overflow="hidden",
+                    custom_attrs={"data-bp-modal-card": "true"},
+                ),
+                position="fixed",
+                inset="0",
+                z_index="9999",
+                width="100vw",
+                height="100dvh",
+                overflow="hidden",
+                background_color="rgba(0, 0, 0, 0.72)",
+                display="flex",
+                align_items="center",
+                justify_content="center",
+                padding=rx.breakpoints(initial="10px", sm="16px", md="24px"),
+                custom_attrs={
+                    "data-bp-modal": "open",
+                    "data-lenis-prevent": "true",
+                },
+            ),
+        ),
+    )
+
+
+def _bp_bool_chip(label: str, is_on, on_click) -> rx.Component:
+    return interactive_button(
+        rx.cond(is_on, f"{label}: YA", f"{label}: TIDAK"),
+        on_click=on_click,
+        style={
+            **MONO_LABEL,
+            "padding": "7px 12px",
+            "background_color": rx.cond(is_on, ACCENT, COLORS["bg"]),
+            "color": rx.cond(is_on, "#F4F3EF", COLORS["ink"]),
+            "border": f"1px solid {COLORS['ink']}",
+            "border_radius": "0px",
+            "cursor": "pointer",
+            "font_weight": "700",
+        },
+    )
+
+
+def _bp_mini_btn(label: str, on_click, danger: bool = False) -> rx.Component:
+    return interactive_button(
+        label,
+        on_click=on_click,
+        style={
+            **MONO_LABEL,
+            "padding": "6px 12px",
+            "background_color": "transparent",
+            "color": ACCENT if danger else COLORS["ink"],
+            "border": f"1px solid {ACCENT if danger else COLORS['ink']}",
+            "border_radius": "0px",
+            "cursor": "pointer",
+            "font_weight": "700",
+        },
+    )
+
+
+def _bp_tab_meta() -> rx.Component:
+    return rx.box(
+        rx.box(
+            rx.text(
+                "Title, summary, problem, architecture, impact, tags, repo, demo, dan kontrol masonry tetap dikelola dari form utama projek agar tidak duplikat.",
+                style={**MONO_LABEL, "color": COLORS["muted"]},
+            ),
+            padding="12px 14px",
+            background_color=COLORS["surface"],
+            border=f"1px solid {COLORS['border']}",
+            margin_bottom="18px",
+        ),
+        rx.grid(
+            _field_block(
+                "EYEBROW HEADER",
+                _text_input(
+                    value=PortfolioState.bp_eyebrow,
+                    on_change=lambda v: PortfolioState.set_bp_field("bp_eyebrow", v),
+                    placeholder="CASE STUDY 01 | INTERACTIVE LAB",
+                ),
+            ),
+            _field_block(
+                "ACCENT WORD",
+                _text_input(
+                    value=PortfolioState.bp_accent_word,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_accent_word", v
+                    ),
+                    placeholder="Telemetry",
+                ),
+            ),
+            _field_block(
+                "UPDATED AT",
+                _text_input(
+                    value=PortfolioState.bp_updated_at,
+                    on_change=lambda v: PortfolioState.set_bp_field("bp_updated_at", v),
+                    placeholder="2026-12",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="3"),
+            gap="14px",
+        ),
+        rx.grid(
+            _field_block(
+                "PRIMARY STAT NOTE",
+                _text_input(
+                    value=PortfolioState.bp_primary_stat_note,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_primary_stat_note", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DIAGNOSTICS IMAGE URL",
+                _text_input(
+                    value=PortfolioState.bp_diagnostics_image_url,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_diagnostics_image_url", v
+                    ),
+                    placeholder="/_upload/... atau https://...",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="14px",
+            margin_top="14px",
+        ),
+        rx.box(
+            _field_block(
+                "SCOPE & KONTEKS DATASET",
+                _text_area(
+                    value=PortfolioState.bp_scope,
+                    on_change=lambda v: PortfolioState.set_bp_field("bp_scope", v),
+                    min_h="90px",
+                ),
+            ),
+            margin_top="14px",
+        ),
+        rx.box(
+            _field_block(
+                "DIAGNOSTICS CAPTION",
+                _text_input(
+                    value=PortfolioState.bp_diagnostics_caption,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_diagnostics_caption", v
+                    ),
+                ),
+            ),
+            margin_top="14px",
+        ),
+        rx.text(
+            "TAUTAN TAMBAHAN (LINKS)",
+            style={
+                **MONO_LABEL,
+                "color": ACCENT,
+                "font_weight": "700",
+                "margin_top": "22px",
+                "margin_bottom": "10px",
+            },
+        ),
+        rx.grid(
+            _field_block(
+                "STREAMLIT URL",
+                _text_input(
+                    value=PortfolioState.bp_link_streamlit,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_link_streamlit", v
+                    ),
+                    placeholder="https://....streamlit.app",
+                ),
+            ),
+            _field_block(
+                "NOTEBOOK URL",
+                _text_input(
+                    value=PortfolioState.bp_link_notebook,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_link_notebook", v
+                    ),
+                    placeholder="https://github.com/...",
+                ),
+            ),
+            _field_block(
+                "DATASET URL",
+                _text_input(
+                    value=PortfolioState.bp_link_dataset,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_link_dataset", v
+                    ),
+                    placeholder="https://www.kaggle.com/...",
+                ),
+            ),
+            _field_block(
+                "EMBED IFRAME URL",
+                _text_input(
+                    value=PortfolioState.bp_link_embed,
+                    on_change=lambda v: PortfolioState.set_bp_field("bp_link_embed", v),
+                    placeholder="https://...",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="14px",
+        ),
+    )
+
+
+def _bp_narrative_card(item: BpNarrativeItem, idx: int, section: str) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(f"{section.upper()} #{idx + 1}", style=MONO_LABEL),
+            _bp_mini_btn(
+                "HAPUS",
+                PortfolioState.remove_bp_list_item(section, idx),
+                danger=True,
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.grid(
+            _field_block(
+                "TAG",
+                _text_input(
+                    value=item.tag,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        section, idx, "tag", v
+                    ),
+                    placeholder="LOGISTICS 01",
+                ),
+            ),
+            _field_block(
+                "JUDUL",
+                _text_input(
+                    value=item.title,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        section, idx, "title", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="12px",
+        ),
+        rx.box(
+            _field_block(
+                "DETAIL",
+                _text_area(
+                    value=item.detail,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        section, idx, "detail", v
+                    ),
+                    min_h="78px",
+                ),
+            ),
+            margin_top="10px",
+        ),
+        padding="14px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['border']}",
+        margin_bottom="12px",
+    )
+
+
+def _bp_tab_narrative() -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(
+                "INSIGHTS", style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"}
+            ),
+            _bp_mini_btn(
+                "+ TAMBAH INSIGHT", PortfolioState.add_bp_list_item("insights")
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_insights,
+            lambda item, idx: _bp_narrative_card(item, idx, "insights"),
+        ),
+        rx.flex(
+            rx.text(
+                "RECOMMENDATIONS",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            _bp_mini_btn(
+                "+ TAMBAH REKOMENDASI",
+                PortfolioState.add_bp_list_item("recommendations"),
+            ),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_recommendations,
+            lambda item, idx: _bp_narrative_card(item, idx, "recommendations"),
+        ),
+        rx.flex(
+            rx.text(
+                "LIMITATIONS",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            _bp_mini_btn(
+                "+ TAMBAH LIMITASI",
+                PortfolioState.add_bp_list_item("limitations"),
+            ),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_limitations,
+            lambda item, idx: rx.flex(
+                rx.box(
+                    _text_input(
+                        value=item.text,
+                        on_change=lambda v: PortfolioState.set_bp_list_field(
+                            "limitations", idx, "text", v
+                        ),
+                        placeholder="Catatan batasan data atau metodologi...",
+                    ),
+                    flex="1",
+                    min_width="0",
+                ),
+                _bp_mini_btn(
+                    "HAPUS",
+                    PortfolioState.remove_bp_list_item("limitations", idx),
+                    danger=True,
+                ),
+                gap="10px",
+                align="center",
+                margin_bottom="10px",
+            ),
+        ),
+    )
+
+
+def _bp_stat_test_card(item: BpStatTestItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            _bp_bool_chip(
+                "SIGNIFIKAN",
+                item.is_significant,
+                PortfolioState.toggle_bp_list_bool("stat_tests", idx, "is_significant"),
+            ),
+            _bp_mini_btn(
+                "HAPUS",
+                PortfolioState.remove_bp_list_item("stat_tests", idx),
+                danger=True,
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.grid(
+            _field_block(
+                "TEST NAME",
+                _text_input(
+                    value=item.test_name,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "test_name", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "VARIABLES",
+                _text_input(
+                    value=item.variables,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "variables", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "STATISTIC",
+                _text_input(
+                    value=item.statistic,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "statistic", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "P-VALUE",
+                _text_input(
+                    value=item.p_value,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "p_value", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "EFFECT SIZE",
+                _text_input(
+                    value=item.effect_size,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "effect_size", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DECISION",
+                _text_input(
+                    value=item.decision,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "stat_tests", idx, "decision", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", sm="2", lg="3"),
+            gap="10px",
+        ),
+        padding="14px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['border']}",
+        margin_bottom="12px",
+    )
+
+
+def _bp_model_card(item: BpModelRowItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            _bp_bool_chip(
+                "BEST",
+                item.is_best,
+                PortfolioState.toggle_bp_list_bool("model_leaderboard", idx, "is_best"),
+            ),
+            _bp_mini_btn(
+                "HAPUS",
+                PortfolioState.remove_bp_list_item("model_leaderboard", idx),
+                danger=True,
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.grid(
+            _field_block(
+                "MODEL",
+                _text_input(
+                    value=item.model,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "model", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "PRIMARY METRIC",
+                _text_input(
+                    value=item.primary_metric,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "primary_metric", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "PRIMARY VALUE",
+                _text_input(
+                    value=item.primary_value,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "primary_value", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "SECONDARY METRIC",
+                _text_input(
+                    value=item.secondary_metric,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "secondary_metric", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "SECONDARY VALUE",
+                _text_input(
+                    value=item.secondary_value,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "secondary_value", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "STATUS",
+                _text_input(
+                    value=item.status,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "model_leaderboard", idx, "status", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", sm="2", lg="3"),
+            gap="10px",
+        ),
+        padding="14px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['border']}",
+        margin_bottom="12px",
+    )
+
+
+def _bp_tab_stats() -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(
+                "STAT TESTS",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            _bp_mini_btn("+ TAMBAH UJI", PortfolioState.add_bp_list_item("stat_tests")),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.foreach(PortfolioState.bp_stat_tests, _bp_stat_test_card),
+        rx.flex(
+            rx.text(
+                "MODEL LEADERBOARD",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            _bp_mini_btn(
+                "+ TAMBAH MODEL",
+                PortfolioState.add_bp_list_item("model_leaderboard"),
+            ),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(PortfolioState.bp_model_leaderboard, _bp_model_card),
+        rx.flex(
+            rx.text(
+                "FEATURE IMPORTANCE",
+                style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+            ),
+            _bp_mini_btn(
+                "+ TAMBAH FITUR",
+                PortfolioState.add_bp_list_item("feature_importance"),
+            ),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_feature_importance,
+            lambda item, idx: rx.grid(
+                _text_input(
+                    value=item.feature,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "feature_importance", idx, "feature", v
+                    ),
+                    placeholder="transit_min",
+                ),
+                _text_input(
+                    value=item.importance,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "feature_importance", idx, "importance", v
+                    ),
+                    placeholder="0.36",
+                ),
+                _bp_mini_btn(
+                    "HAPUS",
+                    PortfolioState.remove_bp_list_item("feature_importance", idx),
+                    danger=True,
+                ),
+                columns=rx.breakpoints(initial="1", sm="3"),
+                gap="10px",
+                align_items="center",
+                margin_bottom="8px",
+            ),
+        ),
+    )
+
+
+def _bp_slider_card(item: BpSliderItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.text(f"SLIDER #{idx + 1}", style=MONO_LABEL),
+            _bp_mini_btn(
+                "HAPUS",
+                PortfolioState.remove_bp_list_item("sliders", idx),
+                danger=True,
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.grid(
+            _field_block(
+                "KEY",
+                _text_input(
+                    value=item.key,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "key", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "LABEL",
+                _text_input(
+                    value=item.label,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "label", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "OP",
+                _select_input(
+                    ["lte", "gte"],
+                    value=item.op,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "op", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "MIN",
+                _text_input(
+                    value=item.min_val,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "min_val", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "MAX",
+                _text_input(
+                    value=item.max_val,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "max_val", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "STEP",
+                _text_input(
+                    value=item.step,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "step", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DEFAULT",
+                _text_input(
+                    value=item.default_val,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "default_val", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DECIMALS",
+                _text_input(
+                    value=item.decimals,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "decimals", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "PREFIX",
+                _text_input(
+                    value=item.prefix,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "prefix", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "UNIT",
+                _text_input(
+                    value=item.unit,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "sliders", idx, "unit", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="2", md="5"),
+            gap="10px",
+        ),
+        padding="14px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['border']}",
+        margin_bottom="12px",
+    )
+
+
+def _bp_kpi_card(item: BpKpiDefItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.flex(
+            _bp_bool_chip(
+                "ACCENT",
+                item.accent,
+                PortfolioState.toggle_bp_list_bool("kpis", idx, "accent"),
+            ),
+            _bp_mini_btn(
+                "HAPUS",
+                PortfolioState.remove_bp_list_item("kpis", idx),
+                danger=True,
+            ),
+            justify="between",
+            align="center",
+            margin_bottom="10px",
+        ),
+        rx.grid(
+            _field_block(
+                "LABEL",
+                _text_input(
+                    value=item.label,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "kpis", idx, "label", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "KEY",
+                _text_input(
+                    value=item.key,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "kpis", idx, "key", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "AGG",
+                _text_input(
+                    value=item.agg,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "kpis", idx, "agg", v
+                    ),
+                    placeholder="sum / mean",
+                ),
+            ),
+            _field_block(
+                "DECIMALS",
+                _text_input(
+                    value=item.decimals,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "kpis", idx, "decimals", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="2", md="4"),
+            gap="10px",
+        ),
+        rx.box(
+            _field_block(
+                "SUBTITLE",
+                _text_input(
+                    value=item.sub,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "kpis", idx, "sub", v
+                    ),
+                ),
+            ),
+            margin_top="10px",
+        ),
+        padding="14px",
+        background_color=COLORS["surface"],
+        border=f"1px solid {COLORS['border']}",
+        margin_bottom="12px",
+    )
+
+
+def _bp_tab_lab() -> rx.Component:
+    return rx.box(
+        # Dataset Rows Uploader
+        rx.box(
+            rx.flex(
+                rx.text(
+                    "DATASET ROWS (.CSV / .JSON)",
+                    style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                ),
+                rx.text(
+                    f"TOTAL: {PortfolioState.bp_rows_count} BARIS",
+                    style={**MONO_LABEL, "font_weight": "700"},
+                ),
+                justify="between",
+                align="center",
+                wrap="wrap",
+                gap="10px",
+            ),
+            rx.cond(
+                PortfolioState.bp_rows_columns_csv != "",
+                rx.text(
+                    f"KOLOM: {PortfolioState.bp_rows_columns_csv}",
+                    style={**MONO_LABEL, "color": COLORS["muted"], "margin_top": "6px"},
+                ),
+            ),
+            rx.flex(
+                rx.upload(
+                    rx.text("Pilih file .csv atau .json", style=MONO_LABEL),
+                    id="bp_rows_upload",
+                    accept={
+                        "text/csv": [".csv"],
+                        "application/json": [".json"],
+                    },
+                    max_files=1,
+                    border=f"1px dashed {COLORS['ink']}",
+                    padding="12px 16px",
+                    border_radius="0px",
+                    cursor="pointer",
+                    max_width="100%",
+                    box_sizing="border-box",
+                ),
+                interactive_button(
+                    "MUAT DATASET",
+                    on_click=PortfolioState.handle_bp_rows_upload(
+                        rx.upload_files(upload_id="bp_rows_upload")
+                    ),
+                    style={
+                        **MONO_LABEL,
+                        "padding": "10px 16px",
+                        "background_color": COLORS["ink"],
+                        "color": COLORS["bg"],
+                        "border": f"1px solid {COLORS['ink']}",
+                        "border_radius": "0px",
+                        "cursor": "pointer",
+                        "font_weight": "700",
+                    },
+                ),
+                _bp_mini_btn(
+                    "KOSONGKAN ROWS", PortfolioState.clear_bp_rows, danger=True
+                ),
+                gap="10px",
+                wrap="wrap",
+                align="center",
+                margin_top="12px",
+            ),
+            rx.cond(
+                PortfolioState.bp_rows_preview != "",
+                rx.box(
+                    rx.text(
+                        PortfolioState.bp_rows_preview,
+                        font_family="monospace",
+                        font_size="0.75rem",
+                        white_space="pre-wrap",
+                        color=COLORS["ink"],
+                    ),
+                    padding="10px",
+                    background_color=COLORS["bg"],
+                    border=f"1px solid {COLORS['border']}",
+                    max_height="150px",
+                    overflow_y="auto",
+                    margin_top="12px",
+                ),
+            ),
+            padding="14px",
+            background_color=COLORS["surface"],
+            border=f"1px solid {COLORS['ink']}",
+            margin_bottom="20px",
+        ),
+        # Lab Filter
+        rx.text(
+            "LAB FILTER",
+            style={
+                **MONO_LABEL,
+                "color": ACCENT,
+                "font_weight": "700",
+                "margin_bottom": "8px",
+            },
+        ),
+        rx.grid(
+            _field_block(
+                "FILTER KEY",
+                _text_input(
+                    value=PortfolioState.bp_lab_filter_key,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_lab_filter_key", v
+                    ),
+                    placeholder="cluster",
+                ),
+            ),
+            _field_block(
+                "FILTER LABEL",
+                _text_input(
+                    value=PortfolioState.bp_lab_filter_label,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_lab_filter_label", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "ALL LABEL",
+                _text_input(
+                    value=PortfolioState.bp_lab_filter_all_label,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_lab_filter_all_label", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "OPTIONS (CSV)",
+                _text_input(
+                    value=PortfolioState.bp_lab_filter_options_csv,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_lab_filter_options_csv", v
+                    ),
+                    placeholder="All, Java-Bali, Sumatera",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="12px",
+        ),
+        # Sliders & KPIs
+        rx.flex(
+            rx.text(
+                "SLIDERS", style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"}
+            ),
+            _bp_mini_btn("+ TAMBAH SLIDER", PortfolioState.add_bp_list_item("sliders")),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(PortfolioState.bp_lab_sliders, _bp_slider_card),
+        rx.flex(
+            rx.text(
+                "KPI CARDS", style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"}
+            ),
+            _bp_mini_btn("+ TAMBAH KPI", PortfolioState.add_bp_list_item("kpis")),
+            justify="between",
+            align="center",
+            margin_top="22px",
+            margin_bottom="10px",
+        ),
+        rx.foreach(PortfolioState.bp_lab_kpis, _bp_kpi_card),
+        # Primary Chart
+        rx.text(
+            "PRIMARY CHART",
+            style={
+                **MONO_LABEL,
+                "color": ACCENT,
+                "font_weight": "700",
+                "margin_top": "22px",
+                "margin_bottom": "8px",
+            },
+        ),
+        rx.grid(
+            _field_block(
+                "EYEBROW",
+                _text_input(
+                    value=PortfolioState.bp_primary_eyebrow,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_primary_eyebrow", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "CONTROLS LABEL",
+                _text_input(
+                    value=PortfolioState.bp_primary_controls_label,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_primary_controls_label", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "DEFAULT MODE",
+                _text_input(
+                    value=PortfolioState.bp_primary_default_mode,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_primary_default_mode", v
+                    ),
+                    placeholder="composed",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="3"),
+            gap="12px",
+        ),
+        rx.flex(
+            rx.text("X-AXIS OPTIONS", style=MONO_LABEL),
+            _bp_mini_btn("+ X OPTION", PortfolioState.add_bp_list_item("x_options")),
+            justify="between",
+            align="center",
+            margin_top="12px",
+            margin_bottom="8px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_primary_x_options,
+            lambda item, idx: rx.grid(
+                _text_input(
+                    value=item.key,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "x_options", idx, "key", v
+                    ),
+                    placeholder="key",
+                ),
+                _text_input(
+                    value=item.label,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "x_options", idx, "label", v
+                    ),
+                    placeholder="label",
+                ),
+                _text_input(
+                    value=item.title,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "x_options", idx, "title", v
+                    ),
+                    placeholder="chart title",
+                ),
+                _bp_mini_btn(
+                    "HAPUS",
+                    PortfolioState.remove_bp_list_item("x_options", idx),
+                    danger=True,
+                ),
+                columns=rx.breakpoints(initial="1", md="4"),
+                gap="8px",
+                align_items="center",
+                margin_bottom="8px",
+            ),
+        ),
+        rx.flex(
+            rx.text("PRIMARY SERIES", style=MONO_LABEL),
+            _bp_mini_btn("+ SERIES", PortfolioState.add_bp_list_item("primary_series")),
+            justify="between",
+            align="center",
+            margin_top="12px",
+            margin_bottom="8px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_primary_series,
+            lambda item, idx: rx.grid(
+                _text_input(
+                    value=item.key,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "primary_series", idx, "key", v
+                    ),
+                    placeholder="key",
+                ),
+                _text_input(
+                    value=item.label,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "primary_series", idx, "label", v
+                    ),
+                    placeholder="label",
+                ),
+                _bp_mini_btn(
+                    "HAPUS",
+                    PortfolioState.remove_bp_list_item("primary_series", idx),
+                    danger=True,
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="8px",
+                align_items="center",
+                margin_bottom="8px",
+            ),
+        ),
+        # Secondary Chart
+        rx.text(
+            "SECONDARY CHART",
+            style={
+                **MONO_LABEL,
+                "color": ACCENT,
+                "font_weight": "700",
+                "margin_top": "22px",
+                "margin_bottom": "8px",
+            },
+        ),
+        rx.grid(
+            _field_block(
+                "EYEBROW",
+                _text_input(
+                    value=PortfolioState.bp_secondary_eyebrow,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_secondary_eyebrow", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "TITLE",
+                _text_input(
+                    value=PortfolioState.bp_secondary_title,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_secondary_title", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "GROUP BY",
+                _text_input(
+                    value=PortfolioState.bp_secondary_group_by,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_secondary_group_by", v
+                    ),
+                    placeholder="cluster",
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="3"),
+            gap="12px",
+        ),
+        rx.flex(
+            rx.text("SECONDARY SERIES", style=MONO_LABEL),
+            _bp_mini_btn(
+                "+ SERIES", PortfolioState.add_bp_list_item("secondary_series")
+            ),
+            justify="between",
+            align="center",
+            margin_top="12px",
+            margin_bottom="8px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_secondary_series,
+            lambda item, idx: rx.grid(
+                _text_input(
+                    value=item.key,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "secondary_series", idx, "key", v
+                    ),
+                    placeholder="key",
+                ),
+                _text_input(
+                    value=item.label,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "secondary_series", idx, "label", v
+                    ),
+                    placeholder="label",
+                ),
+                _text_input(
+                    value=item.agg,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "secondary_series", idx, "agg", v
+                    ),
+                    placeholder="mean",
+                ),
+                _text_input(
+                    value=item.decimals,
+                    on_change=lambda v: PortfolioState.set_bp_list_field(
+                        "secondary_series", idx, "decimals", v
+                    ),
+                    placeholder="1",
+                ),
+                _bp_mini_btn(
+                    "HAPUS",
+                    PortfolioState.remove_bp_list_item("secondary_series", idx),
+                    danger=True,
+                ),
+                columns=rx.breakpoints(initial="2", md="5"),
+                gap="8px",
+                align_items="center",
+                margin_bottom="8px",
+            ),
+        ),
+        # Table
+        rx.text(
+            "TABLE CONFIG",
+            style={
+                **MONO_LABEL,
+                "color": ACCENT,
+                "font_weight": "700",
+                "margin_top": "22px",
+                "margin_bottom": "8px",
+            },
+        ),
+        rx.grid(
+            _field_block(
+                "EYEBROW",
+                _text_input(
+                    value=PortfolioState.bp_table_eyebrow,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_table_eyebrow", v
+                    ),
+                ),
+            ),
+            _field_block(
+                "TITLE",
+                _text_input(
+                    value=PortfolioState.bp_table_title,
+                    on_change=lambda v: PortfolioState.set_bp_field(
+                        "bp_table_title", v
+                    ),
+                ),
+            ),
+            columns=rx.breakpoints(initial="1", md="2"),
+            gap="12px",
+        ),
+        rx.flex(
+            rx.text("TABLE COLUMNS", style=MONO_LABEL),
+            _bp_mini_btn("+ KOLOM", PortfolioState.add_bp_list_item("table_columns")),
+            justify="between",
+            align="center",
+            margin_top="12px",
+            margin_bottom="8px",
+        ),
+        rx.foreach(
+            PortfolioState.bp_table_columns,
+            lambda item, idx: rx.box(
+                rx.grid(
+                    _text_input(
+                        value=item.key,
+                        on_change=lambda v: PortfolioState.set_bp_list_field(
+                            "table_columns", idx, "key", v
+                        ),
+                        placeholder="key",
+                    ),
+                    _text_input(
+                        value=item.label,
+                        on_change=lambda v: PortfolioState.set_bp_list_field(
+                            "table_columns", idx, "label", v
+                        ),
+                        placeholder="LABEL",
+                    ),
+                    _text_input(
+                        value=item.suffix,
+                        on_change=lambda v: PortfolioState.set_bp_list_field(
+                            "table_columns", idx, "suffix", v
+                        ),
+                        placeholder="suffix (%, m, °C)",
+                    ),
+                    columns=rx.breakpoints(initial="1", md="3"),
+                    gap="8px",
+                ),
+                rx.flex(
+                    _bp_bool_chip(
+                        "BOLD",
+                        item.bold,
+                        PortfolioState.toggle_bp_list_bool(
+                            "table_columns", idx, "bold"
+                        ),
+                    ),
+                    _bp_bool_chip(
+                        "MONO",
+                        item.mono,
+                        PortfolioState.toggle_bp_list_bool(
+                            "table_columns", idx, "mono"
+                        ),
+                    ),
+                    _bp_bool_chip(
+                        "ACCENT",
+                        item.accent,
+                        PortfolioState.toggle_bp_list_bool(
+                            "table_columns", idx, "accent"
+                        ),
+                    ),
+                    _bp_mini_btn(
+                        "HAPUS",
+                        PortfolioState.remove_bp_list_item("table_columns", idx),
+                        danger=True,
+                    ),
+                    wrap="wrap",
+                    gap="8px",
+                    margin_top="8px",
+                ),
+                padding="10px",
+                background_color=COLORS["surface"],
+                border=f"1px solid {COLORS['border']}",
+                margin_bottom="8px",
+            ),
+        ),
+    )
+
+
+def _bp_tab_raw() -> rx.Component:
+    return rx.box(
+        rx.flex(
+            rx.upload(
+                rx.text("Upload blueprint .json", style=MONO_LABEL),
+                id="bp_json_upload",
+                accept={"application/json": [".json"]},
+                max_files=1,
+                border=f"1px dashed {COLORS['ink']}",
+                padding="10px 14px",
+                border_radius="0px",
+                cursor="pointer",
+                max_width="100%",
+            ),
+            _bp_mini_btn(
+                "IMPOR & SIMPAN .JSON",
+                PortfolioState.handle_bp_json_upload(
+                    rx.upload_files(upload_id="bp_json_upload")
+                ),
+            ),
+            _bp_mini_btn("UNDUH .JSON", PortfolioState.download_blueprint_json),
+            rx.cond(
+                PortfolioState.bp_modal_source == "runtime",
+                _bp_mini_btn(
+                    "HAPUS OVERRIDE RUNTIME",
+                    PortfolioState.delete_bp_runtime_override,
+                    danger=True,
+                ),
+            ),
+            wrap="wrap",
+            gap="10px",
+            align="center",
+            margin_bottom="14px",
+        ),
+        rx.text_area(
+            value=PortfolioState.bp_raw_json,
+            on_change=lambda v: PortfolioState.set_bp_field("bp_raw_json", v),
+            width="100%",
+            min_height="200px",
+            height="min(52dvh, 460px)",
+            font_family="monospace",
+            font_size="0.82rem",
+            line_height="1.5",
+            padding="14px",
+            background_color=COLORS["surface"],
+            color=COLORS["ink"],
+            border=f"1px solid {COLORS['ink']}",
+            border_radius="0px",
         ),
     )
 
@@ -1250,6 +2908,13 @@ def _project_admin_row(proj: ProjectItem, idx: int) -> rx.Component:
                 rx.cond(
                     proj.demo_url != "",
                     rx.text(f"DEMO: {proj.demo_label}", style=MONO_LABEL),
+                ),
+                rx.cond(
+                    PortfolioState.active_detail_slugs.contains(proj.slug),
+                    rx.text(
+                        f"DETAIL: /projects/{proj.slug}",
+                        style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                    ),
                 ),
                 gap="14px",
                 wrap="wrap",
@@ -3014,10 +4679,16 @@ def _admin_workspace() -> rx.Component:
 
 
 def admin_page() -> rx.Component:
-    return smooth_scroll(
+    return rx.fragment(
+        smooth_scroll(
+            rx.cond(
+                PortfolioState.admin_authenticated,
+                _admin_workspace(),
+                _admin_login_gate(),
+            )
+        ),
         rx.cond(
             PortfolioState.admin_authenticated,
-            _admin_workspace(),
-            _admin_login_gate(),
-        )
+            _blueprint_editor_modal(),
+        ),
     )

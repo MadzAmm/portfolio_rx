@@ -576,6 +576,21 @@ def case_study_modal() -> rx.Component:
                     ),
                     rx.flex(
                         rx.cond(
+                            (PortfolioState.active_project_detail_url != "")
+                            & (p.demo_url != PortfolioState.active_project_detail_url),
+                            rolling_link(
+                                "FULL CASE STUDY →",
+                                href=PortfolioState.active_project_detail_url,
+                                is_external=False,
+                                hover_color=cfg.accent_color,
+                                style={
+                                    **MONO_LABEL,
+                                    "color": cfg.accent_color,
+                                    "font_weight": "700",
+                                },
+                            ),
+                        ),
+                        rx.cond(
                             p.demo_url != "",
                             rx.cond(
                                 p.demo_url.startswith("http"),

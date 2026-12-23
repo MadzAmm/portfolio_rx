@@ -3,7 +3,7 @@ from urllib.parse import unquote
 import reflex as rx
 from dataclasses import dataclass, field
 
-from reflex_web.lib.loader import PROJECTS, SUMMARIES
+from reflex_web.lib.loader import get_project, get_projects, get_summaries
 from reflex_web.components.blocks import (
     BriefCardItem,
     InsightItem,
@@ -23,7 +23,7 @@ def _as_bool(val: Any) -> bool:
 def _as_float(val: Any, default: float = 0.0) -> float:
     try:
         return float(val)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return default
 
 
@@ -100,7 +100,7 @@ class ProjectDetailState(rx.State):
         return ""
 
     def _item(self) -> dict[str, Any]:
-        return PROJECTS.get(self.current_slug, {})
+        return get_project(self.current_slug)
 
     def _lab_cfg(self) -> dict[str, Any]:
         raw = self._item().get("lab")
@@ -193,7 +193,7 @@ class ProjectDetailState(rx.State):
         return out
 
     def _summary_pos(self) -> int:
-        for idx, entry in enumerate(SUMMARIES):
+        for idx, entry in enumerate(get_summaries()):
             if entry.get("slug") == self.current_slug:
                 return idx
         return -1
@@ -236,7 +236,7 @@ class ProjectDetailState(rx.State):
 
     @rx.var
     def project_exists(self) -> bool:
-        return bool(self.current_slug) and self.current_slug in PROJECTS
+        return bool(self.current_slug) and self.current_slug in get_projects()
 
     @rx.var
     def has_lab(self) -> bool:
@@ -849,28 +849,32 @@ class ProjectDetailState(rx.State):
     # --- Section 12: Prev / Next Navigation dari SUMMARIES ---
     @rx.var
     def prev_slug(self) -> str:
+        summaries = get_summaries()
         pos = self._summary_pos()
-        if len(SUMMARIES) >= 2 and pos >= 0:
-            return str(SUMMARIES[(pos - 1) % len(SUMMARIES)].get("slug", "") or "")
+        if len(summaries) >= 2 and pos >= 0:
+            return str(summaries[(pos - 1) % len(summaries)].get("slug", "") or "")
         return ""
 
     @rx.var
     def prev_title(self) -> str:
+        summaries = get_summaries()
         pos = self._summary_pos()
-        if len(SUMMARIES) >= 2 and pos >= 0:
-            return str(SUMMARIES[(pos - 1) % len(SUMMARIES)].get("title", "") or "")
+        if len(summaries) >= 2 and pos >= 0:
+            return str(summaries[(pos - 1) % len(summaries)].get("title", "") or "")
         return ""
 
     @rx.var
     def next_slug(self) -> str:
+        summaries = get_summaries()
         pos = self._summary_pos()
-        if len(SUMMARIES) >= 2 and pos >= 0:
-            return str(SUMMARIES[(pos + 1) % len(SUMMARIES)].get("slug", "") or "")
+        if len(summaries) >= 2 and pos >= 0:
+            return str(summaries[(pos + 1) % len(summaries)].get("slug", "") or "")
         return ""
 
     @rx.var
     def next_title(self) -> str:
+        summaries = get_summaries()
         pos = self._summary_pos()
-        if len(SUMMARIES) >= 2 and pos >= 0:
-            return str(SUMMARIES[(pos + 1) % len(SUMMARIES)].get("title", "") or "")
+        if len(summaries) >= 2 and pos >= 0:
+            return str(summaries[(pos + 1) % len(summaries)].get("title", "") or "")
         return ""

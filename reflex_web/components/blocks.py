@@ -498,7 +498,8 @@ def model_leaderboard_section(
     return rx.cond(
         (rows.length() > 0)
         | (feature_importance.length() > 0)
-        | (diagnostics_image_url != ""),
+        | (diagnostics_image_url != "")
+        | (diagnostics_caption != ""),
         section_frame(
             "MODEL LEADERBOARD & DIAGNOSTICS",
             "Benchmark Comparison & Signal Drivers",
@@ -524,7 +525,9 @@ def model_leaderboard_section(
                 ),
             ),
             rx.cond(
-                (feature_importance.length() > 0) | (diagnostics_image_url != ""),
+                (feature_importance.length() > 0)
+                | (diagnostics_image_url != "")
+                | (diagnostics_caption != ""),
                 rx.box(
                     rx.cond(
                         feature_importance.length() > 0,
@@ -583,17 +586,27 @@ def model_leaderboard_section(
                         ),
                     ),
                     rx.cond(
-                        diagnostics_image_url != "",
+                        (diagnostics_image_url != "") | (diagnostics_caption != ""),
                         rx.box(
-                            rx.text("DIAGNOSTICS PLOT", style=MONO_LABEL),
-                            rx.image(
-                                class_name="ui-diagnostic-img",
-                                src=diagnostics_image_url,
-                                alt="Model Diagnostics",
-                                width="100%",
-                                height="auto",
-                                margin_top="12px",
-                                border=f"1px solid {COLORS['border']}",
+                            rx.text(
+                                rx.cond(
+                                    diagnostics_image_url != "",
+                                    "DIAGNOSTICS PLOT",
+                                    "DIAGNOSTICS NOTE",
+                                ),
+                                style=MONO_LABEL,
+                            ),
+                            rx.cond(
+                                diagnostics_image_url != "",
+                                rx.image(
+                                    class_name="ui-diagnostic-img",
+                                    src=diagnostics_image_url,
+                                    alt="Model Diagnostics",
+                                    width="100%",
+                                    height="auto",
+                                    margin_top="12px",
+                                    border=f"1px solid {COLORS['border']}",
+                                ),
                             ),
                             rx.cond(
                                 diagnostics_caption != "",
@@ -601,7 +614,12 @@ def model_leaderboard_section(
                                     diagnostics_caption,
                                     font_size="0.82rem",
                                     color=COLORS["muted"],
-                                    margin_top="8px",
+                                    margin_top=rx.cond(
+                                        diagnostics_image_url != "",
+                                        "8px",
+                                        "12px",
+                                    ),
+                                    white_space="pre-wrap",
                                 ),
                             ),
                             min_width="0",

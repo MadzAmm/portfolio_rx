@@ -525,7 +525,7 @@ def model_leaderboard_section(
             ),
             rx.cond(
                 (feature_importance.length() > 0) | (diagnostics_image_url != ""),
-                rx.grid(
+                rx.box(
                     rx.cond(
                         feature_importance.length() > 0,
                         rx.box(
@@ -573,9 +573,9 @@ def model_leaderboard_section(
                                     width="100%",
                                     height="100%",
                                 ),
+                                class_name="ui-chart-compact",
                                 margin_top="12px",
                             ),
-                            class_name="ui-chart-compact",
                             min_width="0",
                             padding="18px",
                             background_color=COLORS["bg"],
@@ -610,7 +610,9 @@ def model_leaderboard_section(
                             border=f"1px solid {COLORS['border']}",
                         ),
                     ),
-                    columns=rx.breakpoints(initial="1", lg="2"),
+                    display="grid",
+                    grid_template_columns="repeat(auto-fit, minmax(min(100%, 420px), 1fr))",
+                    width="100%",
                     gap="18px",
                     margin_top="20px",
                 ),
@@ -797,7 +799,7 @@ def project_footer_nav(
                     prev_slug != "",
                     rx.box(
                         rolling_link(
-                            "← PREVIOUS PROJECT",
+                            "← PREV",
                             href=f"/projects/{prev_slug}",
                             is_external=False,
                             hover_color="var(--ui-accent, var(--theme-accent, #D94E28))",
@@ -810,12 +812,16 @@ def project_footer_nav(
                         rx.text(
                             prev_title,
                             color=COLORS["muted"],
-                            font_size="0.88rem",
                             margin_top="4px",
                             max_width="min(320px, 100%)",
+                            style={
+                                **MONO_LABEL,
+                                "font_size": "0.55rem",
+                                "font_weight": "400",
+                            },
                         ),
-                        min_width="0",  # <-- tambah di sini
-                        flex="1 1 200px",  # <-- tambah di sini
+                        min_width="0",
+                        flex="1 1 200px",
                         text_align="left",
                     ),
                     rx.box(),
@@ -824,7 +830,7 @@ def project_footer_nav(
                     next_slug != "",
                     rx.box(
                         rolling_link(
-                            "NEXT PROJECT →",
+                            "NEXT →",
                             href=f"/projects/{next_slug}",
                             is_external=False,
                             hover_color="var(--ui-accent, var(--theme-accent, #D94E28))",
@@ -837,10 +843,14 @@ def project_footer_nav(
                         rx.text(
                             next_title,
                             color=COLORS["muted"],
-                            font_size="0.88rem",
                             margin_top="4px",
+                            margin_left="auto",
                             max_width="min(320px, 100%)",
-                            class_name="project-footer-next-title",
+                            style={
+                                **MONO_LABEL,
+                                "font_size": "0.55rem",
+                                "font_weight": "400",
+                            },
                         ),
                         text_align="right",
                         min_width="0",
@@ -852,7 +862,6 @@ def project_footer_nav(
                 justify="between",
                 align="center",
                 wrap="wrap",
-                # gap="20px",
                 padding_top="24px",
                 border_top=f"1px solid {COLORS['border']}",
                 columns="2",

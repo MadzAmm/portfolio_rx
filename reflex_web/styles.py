@@ -496,8 +496,5 @@ UNIVERSAL_UI_CSS = """
     text-align: right;
     margin-left: auto;
   }
-  .project-footer-next-title {
-    margin-left: auto;
-  }
 }
 """

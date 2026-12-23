@@ -22,5 +22,6 @@ def navbar(active_path: str = "/") -> rx.Component:
             cta_label=PortfolioState.site_config.nav_cta_label,
             cta_href=PortfolioState.site_config.nav_cta_href,
             accent_color=cfg.accent_color,
+            social_links=PortfolioState.social_links,
         ),
     )

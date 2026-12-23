@@ -101,22 +101,6 @@ def index() -> rx.Component:
                                             },
                                         ),
                                     ),
-                                    magnetic_element(
-                                        rolling_link(
-                                            cfg.nav_cta_label,
-                                            href=cfg.nav_cta_href,
-                                            hover_color=cfg.accent_color,
-                                            cursor_label="OPEN CV",
-                                            style={
-                                                "background_color": COLORS["bg"],
-                                                "color": COLORS["ink"],
-                                                "border": f"1px solid {COLORS['ink']}",
-                                                "padding": "14px 28px",
-                                                "font_size": "0.9rem",
-                                                "font_weight": "600",
-                                            },
-                                        ),
-                                    ),
                                     gap="16px",
                                     wrap="wrap",
                                     class_name="gsap-reveal",

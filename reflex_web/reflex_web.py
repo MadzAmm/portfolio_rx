@@ -16,7 +16,7 @@ FONT_STYLESHEETS = [
 ]
 app = rx.App(
     style=BASE_STYLE,
-    stylesheets=FONT_STYLESHEETS,
+    stylesheets=[*FONT_STYLESHEETS, "/custom.css"],
     head_components=[
         rx.el.meta(
             name="viewport",

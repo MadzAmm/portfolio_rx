@@ -121,21 +121,24 @@ def about_page() -> rx.Component:
                                 style=MONO_LABEL,
                                 class_name="gsap-reveal",
                             ),
-                            magnetic_element(
-                                rolling_link(
-                                    "OPEN CURRICULUM VITAE",
-                                    href="/cv",
-                                    hover_color=cfg.accent_color,
-                                    cursor_label="VIEW CV",
-                                    style={
-                                        **MONO_LABEL,
-                                        "padding": "9px 18px",
-                                        "background_color": COLORS["ink"],
-                                        "color": COLORS["bg"],
-                                        "border": f"1px solid {COLORS['ink']}",
-                                        "font_weight": "600",
-                                    },
-                                )
+                            rx.cond(
+                                PortfolioState.has_nav_cta,
+                                magnetic_element(
+                                    rolling_link(
+                                        PortfolioState.nav_cta_display_label,
+                                        href=cfg.nav_cta_href,
+                                        hover_color=cfg.accent_color,
+                                        cursor_label="VIEW CV",
+                                        style={
+                                            **MONO_LABEL,
+                                            "padding": "9px 18px",
+                                            "background_color": COLORS["ink"],
+                                            "color": COLORS["bg"],
+                                            "border": f"1px solid {COLORS['ink']}",
+                                            "font_weight": "600",
+                                        },
+                                    )
+                                ),
                             ),
                             justify="between",
                             align="center",
@@ -213,32 +216,6 @@ def about_page() -> rx.Component:
                             ),
                             columns=rx.breakpoints(initial="1", md="3"),
                             gap="24px",
-                        ),
-                        rx.flex(
-                            rolling_link(
-                                "Lihat Studi Kasus",
-                                href="/projects",
-                                hover_color=cfg.accent_color,
-                                style={
-                                    **MONO_LABEL,
-                                    "color": COLORS["ink"],
-                                    "font_weight": "700",
-                                },
-                            ),
-                            rolling_link(
-                                "Buka Curriculum Vitae",
-                                href="/cv",
-                                color=cfg.accent_color,
-                                hover_color=cfg.accent_color,
-                                style={
-                                    **MONO_LABEL,
-                                    "font_weight": "700",
-                                },
-                            ),
-                            justify="between",
-                            margin_top="52px",
-                            padding_top="24px",
-                            border_top=f"1px solid {COLORS['border']}",
                         ),
                         padding_y="64px",
                         style=CONTAINER_STYLE,

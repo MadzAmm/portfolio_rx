@@ -1,0 +1,18 @@
+/* Sembunyikan badge Built with Reflex */
+a[aria-label='Built with Reflex'],
+a[href='https://reflex.dev'],
+a[href='https://reflex.dev/'],
+a[href^='https://reflex.dev?'] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  inset: -9999px auto auto -9999px !important;
+}

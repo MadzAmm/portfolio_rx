@@ -35,13 +35,14 @@ class HudNavbar(MotionBridgeBase):
     tag = "HudNavbar"
     active_path: rx.Var[str] = "/"
     items: rx.Var[list[dict[str, str]]] = []
-    brand_name: rx.Var[str] = "MUHAMMAD"
+    brand_name: rx.Var[str] = "MADZ_AMM"
     location_code: rx.Var[str] = "JKT"
-    cta_label: rx.Var[str] = "CURRICULUM VITAE"
-    cta_href: rx.Var[str] = "/cv"
+    cta_label: rx.Var[str] = ""
+    cta_href: rx.Var[str] = ""
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     page_index: rx.Var[str] = "01"
     page_title: rx.Var[str] = "HOME"
+    social_links: rx.Var[list[dict[str, str]]] = []
 
 
 class PageTransition(MotionBridgeBase):

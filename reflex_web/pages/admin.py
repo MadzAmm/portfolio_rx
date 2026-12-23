@@ -3982,7 +3982,7 @@ def _tab_about_contact() -> rx.Component:
         ),
         _section_card(
             "04 | CONTACT PAGE & SOCIAL ENDPOINTS",
-            "Teks Halaman Kontak, Email & Tautan GitHub",
+            "Teks Halaman Kontak, Email & 5 Tautan Sosial Media",
             rx.grid(
                 _field_block(
                     "CONTACT HEADLINE",
@@ -4028,7 +4028,7 @@ def _tab_about_contact() -> rx.Component:
                 ),
                 margin_top="16px",
             ),
-            rx.grid(
+            rx.box(
                 _field_block(
                     "EMAIL ADDRESS",
                     _text_input(
@@ -4037,26 +4037,112 @@ def _tab_about_contact() -> rx.Component:
                             "email_address", v
                         ),
                     ),
+                    hint="Kosongkan URL sosial media di bawah jika ingin menyembunyikan tombolnya di HUD curtain dan halaman Contact.",
                 ),
+                margin_top="16px",
+            ),
+            rx.grid(
                 _field_block(
-                    "GITHUB HANDLE LABEL",
+                    "SOCIAL 01 | GITHUB LABEL",
                     _text_input(
                         value=cfg.github_handle,
+                        placeholder="GITHUB | MADZAMM",
                         on_change=lambda v: PortfolioState.update_site_field(
                             "github_handle", v
                         ),
                     ),
                 ),
                 _field_block(
-                    "GITHUB PROFILE URL",
+                    "SOCIAL 01 | GITHUB URL",
                     _text_input(
                         value=cfg.github_url,
+                        placeholder="https://github.com/...",
                         on_change=lambda v: PortfolioState.update_site_field(
                             "github_url", v
                         ),
                     ),
                 ),
-                columns=rx.breakpoints(initial="1", md="3"),
+                _field_block(
+                    "SOCIAL 02 | LINKEDIN LABEL",
+                    _text_input(
+                        value=cfg.linkedin_handle,
+                        placeholder="LINKEDIN | MADZAMM",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "linkedin_handle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 02 | LINKEDIN URL",
+                    _text_input(
+                        value=cfg.linkedin_url,
+                        placeholder="https://linkedin.com/in/...",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "linkedin_url", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 03 | KAGGLE LABEL",
+                    _text_input(
+                        value=cfg.kaggle_handle,
+                        placeholder="KAGGLE | MADZAMM",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "kaggle_handle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 03 | KAGGLE URL",
+                    _text_input(
+                        value=cfg.kaggle_url,
+                        placeholder="https://www.kaggle.com/...",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "kaggle_url", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 04 | HUGGING FACE LABEL",
+                    _text_input(
+                        value=cfg.huggingface_handle,
+                        placeholder="HUGGING FACE | MADZAMM",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "huggingface_handle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 04 | HUGGING FACE URL",
+                    _text_input(
+                        value=cfg.huggingface_url,
+                        placeholder="https://huggingface.co/...",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "huggingface_url", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 05 | INSTAGRAM LABEL",
+                    _text_input(
+                        value=cfg.instagram_handle,
+                        placeholder="INSTAGRAM | @username",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "instagram_handle", v
+                        ),
+                    ),
+                ),
+                _field_block(
+                    "SOCIAL 05 | INSTAGRAM URL",
+                    _text_input(
+                        value=cfg.instagram_url,
+                        placeholder="https://instagram.com/...",
+                        on_change=lambda v: PortfolioState.update_site_field(
+                            "instagram_url", v
+                        ),
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="2"),
                 gap="18px",
                 margin_top="16px",
             ),

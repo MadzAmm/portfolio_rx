@@ -126,30 +126,27 @@ def contact_page() -> rx.Component:
                                 margin_top="36px",
                                 custom_attrs={"data-cursor": "COPY"},
                             ),
-                            rx.flex(
-                                rolling_link(
-                                    f"{cfg.github_handle}",
-                                    href=cfg.github_url,
-                                    is_external=True,
-                                    hover_color=cfg.accent_color,
-                                    style={
-                                        **MONO_LABEL,
-                                        "color": COLORS["ink"],
-                                        "font_weight": "600",
-                                    },
+                            rx.cond(
+                                PortfolioState.social_links.length() > 0,
+                                rx.flex(
+                                    rx.foreach(
+                                        PortfolioState.social_links,
+                                        lambda s: rolling_link(
+                                            s["label"],
+                                            href=s["url"],
+                                            is_external=True,
+                                            hover_color=cfg.accent_color,
+                                            style={
+                                                **MONO_LABEL,
+                                                "color": COLORS["ink"],
+                                                "font_weight": "600",
+                                            },
+                                        ),
+                                    ),
+                                    gap="20px",
+                                    wrap="wrap",
+                                    margin_top="24px",
                                 ),
-                                rolling_link(
-                                    "CURRICULUM VITAE",
-                                    href="/cv",
-                                    hover_color=cfg.accent_color,
-                                    style={
-                                        **MONO_LABEL,
-                                        "color": cfg.accent_color,
-                                        "font_weight": "600",
-                                    },
-                                ),
-                                gap="24px",
-                                margin_top="24px",
                             ),
                         ),
                         # Right Column: Open-Canvas Editorial Form

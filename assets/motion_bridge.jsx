@@ -801,9 +801,10 @@ export function HudNavbar({
   items = [],
   brandName = 'MUHAMMAD',
   locationCode = 'JKT',
-  ctaLabel = 'CURRICULUM VITAE',
-  ctaHref = '/cv',
+  ctaLabel = '',
+  ctaHref = '',
   accentColor = '#D94E28',
+  socialLinks = [],
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -846,6 +847,11 @@ export function HudNavbar({
       }
     }
   }, [accentColor]);
+
+  const cleanCtaLabel = String(ctaLabel ?? '').trim();
+  const cleanCtaHref = String(ctaHref ?? '').trim();
+  const showCta =
+    cleanCtaLabel.length > 0 && cleanCtaHref.length > 0 && cleanCtaHref !== '#';
 
   const handleIntensityChange = useCallback(
     (nextVal) => {
@@ -1029,28 +1035,30 @@ export function HudNavbar({
           </div>
 
           <div className='hud-actions'>
-            <a
-              href={ctaHref}
-              className='hud-cta-btn'
-              onMouseEnter={() => setBriefHovered(true)}
-              onMouseLeave={() => setBriefHovered(false)}
-              data-cursor='OPEN'
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '11px',
-                letterSpacing: '0.08em',
-                color: 'var(--theme-ink, #121212)',
-                textDecoration: 'none',
-                border: '1px solid var(--theme-ink, #121212)',
-                padding: '5px 11px',
-                whiteSpace: 'nowrap',
-              }}>
-              <RollingText
-                hovered={briefHovered}
-                hoverColor={`var(--theme-accent, ${accentColor})`}>
-                {ctaLabel}
-              </RollingText>
-            </a>
+            {showCta && (
+              <a
+                href={cleanCtaHref}
+                className='hud-cta-btn'
+                data-cursor='OPEN'
+                onMouseEnter={() => setBriefHovered(true)}
+                onMouseLeave={() => setBriefHovered(false)}
+                style={{
+                  fontFamily: '"JetBrains Mono", monospace',
+                  fontSize: '11px',
+                  letterSpacing: '0.08em',
+                  color: 'var(--theme-ink, #121212)',
+                  textDecoration: 'none',
+                  border: '1px solid var(--theme-ink, #121212)',
+                  padding: '5px 11px',
+                  whiteSpace: 'nowrap',
+                }}>
+                <RollingText
+                  hovered={briefHovered}
+                  hoverColor={`var(--theme-accent, ${accentColor})`}>
+                  {cleanCtaLabel}
+                </RollingText>
+              </a>
+            )}
 
             <span
               style={{
@@ -1344,22 +1352,33 @@ export function HudNavbar({
                 color: '#8C8C84',
               }}>
               <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
-              <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
-                <RollingLink
-                  href='/admin'
-                  isExternal={false}
-                  hoverColor={accentColor}
-                  style={{ color: '#8C8C84' }}>
-                  MADZAMM |
-                </RollingLink>
-                <RollingLink
-                  href='https://github.com/MadzAmm'
-                  isExternal={true}
-                  hoverColor={accentColor}
-                  style={{ color: '#F4F3EF' }}>
-                  | GITHUB
-                </RollingLink>
-              </div>
+              {Array.isArray(socialLinks) &&
+                socialLinks.filter(
+                  (s) => s && typeof s.url === 'string' && s.url.trim(),
+                ).length > 0 && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '18px',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                    }}>
+                    {socialLinks
+                      .filter(
+                        (s) => s && typeof s.url === 'string' && s.url.trim(),
+                      )
+                      .map((s, idx) => (
+                        <RollingLink
+                          key={s.key || s.url || idx}
+                          href={s.url.trim()}
+                          isExternal={true}
+                          hoverColor={accentColor}
+                          style={{ color: idx === 0 ? '#F4F3EF' : '#B8B8B0' }}>
+                          {s.short_label || s.label || 'LINK'}
+                        </RollingLink>
+                      ))}
+                  </div>
+                )}
             </div>
           </motion.div>
         )}

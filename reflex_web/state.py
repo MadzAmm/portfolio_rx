@@ -194,6 +194,14 @@ class SiteConfig:
     email_address: str = "yahdien04@gmail.com"
     github_handle: str = "GITHUB // MADZAMM"
     github_url: str = "https://github.com/MadzAmm"
+    linkedin_handle: str = ""
+    linkedin_url: str = ""
+    kaggle_handle: str = ""
+    kaggle_url: str = ""
+    huggingface_handle: str = ""
+    huggingface_url: str = ""
+    instagram_handle: str = ""
+    instagram_url: str = ""
 
 
 EMPTY_PROJECT = ProjectItem()
@@ -904,6 +912,46 @@ class PortfolioState(rx.State):
             for item in self.nav_items
             if item.visible
         ]
+
+    @rx.var
+    def has_nav_cta(self) -> bool:
+        return bool((self.site_config.nav_cta_href or "").strip())
+
+    @rx.var
+    def nav_cta_display_label(self) -> str:
+        lbl = (self.site_config.nav_cta_label or "").strip()
+        return lbl or "CURRICULUM VITAE"
+
+    @rx.var
+    def social_links(self) -> list[dict[str, str]]:
+        cfg = self.site_config
+        specs = (
+            ("github", "GITHUB", cfg.github_handle, cfg.github_url),
+            ("linkedin", "LINKEDIN", cfg.linkedin_handle, cfg.linkedin_url),
+            ("kaggle", "KAGGLE", cfg.kaggle_handle, cfg.kaggle_url),
+            ("huggingface", "HUGGING FACE", cfg.huggingface_handle, cfg.huggingface_url),
+            ("instagram", "INSTAGRAM", cfg.instagram_handle, cfg.instagram_url),
+        )
+        out: list[dict[str, str]] = []
+        for key, default_label, handle, url in specs:
+            clean_url = str(url or "").strip()
+            if not clean_url:
+                continue
+            raw_label = str(handle or "").strip()
+            label = raw_label or default_label
+            if raw_label:
+                short_label = raw_label.split("|", 1)[0].split("//", 1)[0].strip() or default_label
+            else:
+                short_label = default_label
+            out.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "short_label": short_label,
+                    "url": clean_url,
+                }
+            )
+        return out
 
     @rx.var
     def deck_items(self) -> list[dict[str, str]]:

@@ -24,3 +24,5 @@ uploaded_files/
 # OS & logs
 *.log
 .DS_Store
+# Temporary local preview fixtures
+reflex_web/content/_preview-*.json

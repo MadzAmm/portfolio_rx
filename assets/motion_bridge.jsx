@@ -4199,7 +4199,7 @@ export function SplitScreenDeck({
   darkChamber = false,
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [hoveredRow, setHoveredRow] = useState(null);
 
   const deckRef = useRef(null);

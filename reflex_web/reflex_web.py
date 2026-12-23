@@ -6,7 +6,6 @@ from reflex_web.pages.projects import projects_page
 from reflex_web.pages.project_detail import project_detail_page
 from reflex_web.states.project_detail import ProjectDetailState
 
-# from reflex_web.pages.mbg_dashboard import mbg_dashboard_page
 from reflex_web.pages.about import about_page
 from reflex_web.pages.cv import cv_page
 from reflex_web.pages.contact import contact_page

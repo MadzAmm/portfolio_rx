@@ -7983,7 +7983,7 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
         'M 215 662 L 215 768 L 206 777 L 206 900',
         'M 215 662 L 215 768 L 224 777 L 224 900',
       ],
-      centerExit: 'M 215 662 L 215 892',
+      centerExit: 'M 215 662 L 215 900',
     };
   }
 
@@ -8070,7 +8070,7 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
       'M 1148 396 L 1218 396 L 1218 450 L 1188 756 L 758 756 L 720 794 L 720 900',
       'M 1148 504 L 1218 504 L 1218 450',
     ],
-    centerExit: 'M 720 794 L 720 894',
+    centerExit: 'M 720 794 L 720 900',
   };
 }
 
@@ -9303,6 +9303,1492 @@ export function PinnedPipelineSequence({
         </div>
       </div>
     </section>
+  );
+}
+
+
+/* =========================================================================
+ * 05 | NEURAL SOFTMAX PIXEL CLASSIFIER (CAT 0.50 · FISH 0.10 · FOX 0.40)
+ *      + REUSABLE 2-CORNER CHAMFERED MAGNETIC BORDER-DRAW BUTTON
+ * ========================================================================= */
+
+const NN_DIGIT_GLYPHS = {
+  '0': [
+    '.11111.',
+    '1111111',
+    '11...11',
+    '11...11',
+    '11...11',
+    '11...11',
+    '11...11',
+    '11...11',
+    '11...11',
+    '1111111',
+    '.11111.'
+  ],
+  '1': [
+    '..111..',
+    '.1111..',
+    '11.11..',
+    '...11..',
+    '...11..',
+    '...11..',
+    '...11..',
+    '...11..',
+    '...11..',
+    '.111111',
+    '.111111'
+  ],
+  '2': [
+    '.11111.',
+    '1111111',
+    '11...11',
+    '.....11',
+    '....11.',
+    '...11..',
+    '..11...',
+    '.11....',
+    '11.....',
+    '1111111',
+    '1111111'
+  ],
+  '3': [
+    '.11111.',
+    '1111111',
+    '11...11',
+    '.....11',
+    '..1111.',
+    '..1111.',
+    '.....11',
+    '.....11',
+    '11...11',
+    '1111111',
+    '.11111.'
+  ],
+  '4': [
+    '...111.',
+    '..1111.',
+    '.11.11.',
+    '11..11.',
+    '11..11.',
+    '11..11.',
+    '1111111',
+    '1111111',
+    '....11.',
+    '....11.',
+    '....11.'
+  ],
+  '5': [
+    '1111111',
+    '1111111',
+    '11.....',
+    '11.....',
+    '111111.',
+    '1111111',
+    '.....11',
+    '.....11',
+    '11...11',
+    '1111111',
+    '.11111.'
+  ],
+  '6': [
+    '..1111.',
+    '.111111',
+    '11.....',
+    '11.....',
+    '111111.',
+    '1111111',
+    '11...11',
+    '11...11',
+    '11...11',
+    '1111111',
+    '.11111.'
+  ],
+  '7': [
+    '1111111',
+    '1111111',
+    '11...11',
+    '....11.',
+    '...11..',
+    '...11..',
+    '..11...',
+    '..11...',
+    '..11...',
+    '..11...',
+    '..11...'
+  ],
+  '8': [
+    '.11111.',
+    '1111111',
+    '11...11',
+    '11...11',
+    '.11111.',
+    '.11111.',
+    '11...11',
+    '11...11',
+    '11...11',
+    '1111111',
+    '.11111.'
+  ],
+  '9': [
+    '.11111.',
+    '1111111',
+    '11...11',
+    '11...11',
+    '11...11',
+    '1111111',
+    '.111111',
+    '.....11',
+    '.....11',
+    '111111.',
+    '.1111..'
+  ],
+  '.': [
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    '11',
+    '11'
+  ]
+};
+
+const NN_PREDICTION_ITEMS = [
+  {
+    id: 'cat',
+    code: 'CLS-00',
+    label: 'CAT',
+    prob: 0.5,
+    display: '0.50',
+    isWinner: true,
+    rankTag: 'ARGMAX · TOP-1',
+    rows: [
+      '........................',
+      '..22............22......',
+      '.2112..........2112.....',
+      '.21312........21312.....',
+      '.213312222222213312.....',
+      '.213311211211213312.....',
+      '.211111211211211112.....',
+      '.211111111111111112.....',
+      '.211441111111144112.....',
+      '.211541111111154112.....',
+      '42111111144111111124....',
+      '.211133333333331112..22.',
+      '42111333322333311124.212',
+      '..2111133333311112..2132',
+      '...22111111111122..2112.',
+      '....211133331112...2112.',
+      '...21112333321112..212..',
+      '...21111333311112.2112..',
+      '...21211133111212.2112..',
+      '...211111221111122112...',
+      '...21111122111111112....',
+      '...213312..21331122.....',
+      '....2222....222222......',
+      '........................'
+    ],
+  },
+  {
+    id: 'fish',
+    code: 'CLS-01',
+    label: 'FISH',
+    prob: 0.1,
+    display: '0.10',
+    isWinner: false,
+    rankTag: 'RANK 03',
+    rows: [
+      '........................',
+      '..33....................',
+      '.3553...................',
+      '..33.....22222..........',
+      '........2112112.........',
+      '...33..211121112.....22.',
+      '......211111111122..212.',
+      '....2211111121111122112.',
+      '...21111111211121111112.',
+      '..211441112111121111112.',
+      '.2111541112111112111112.',
+      '.211111111211111211112..',
+      '.222111111213311211112..',
+      '..211333112133121111112.',
+      '...21333312111211111112.',
+      '....2133331121111112112.',
+      '.....221333111111122112.',
+      '.......22111111112..212.',
+      '.........22111122....22.',
+      '..........212212........',
+      '...........2..2.........',
+      '........................',
+      '........................',
+      '........................'
+    ],
+  },
+  {
+    id: 'fox',
+    code: 'CLS-02',
+    label: 'FOX',
+    prob: 0.4,
+    display: '0.40',
+    isWinner: false,
+    rankTag: 'RANK 02',
+    rows: [
+      '........................',
+      '.22........22...........',
+      '.212......212...........',
+      '.2132....2132...........',
+      '.213122221312...........',
+      '.213311113312...........',
+      '.211111111112........33.',
+      '.214411114412.......3333',
+      '21145111145112.....33332',
+      '23311111111332....333112',
+      '23333122133332...3311112',
+      '.233332233332...21111112',
+      '..2233333322...21111112.',
+      '....213312....211111112.',
+      '...21133112..211111112..',
+      '...21133112.211111112...',
+      '...21133112211111112....',
+      '...2113311211111112.....',
+      '...211111121111112......',
+      '...22111111111122.......',
+      '...2222.22222222........',
+      '...222...2222...........',
+      '........................',
+      '........................'
+    ],
+  },
+];
+
+function _nnHexToRgb(input, fallback) {
+  const raw = String(input || fallback || '#121212').trim();
+  const hex = raw.replace('#', '');
+  if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+    return [
+      parseInt(hex[0] + hex[0], 16),
+      parseInt(hex[1] + hex[1], 16),
+      parseInt(hex[2] + hex[2], 16),
+    ];
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+    return [
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
+    ];
+  }
+  const m = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+  return _nnHexToRgb(fallback, '#121212');
+}
+
+function _nnMixRgb(c1, c2, t) {
+  const a = _nnHexToRgb(c1, '#121212');
+  const b = _nnHexToRgb(c2, '#F4F3EF');
+  const k = Math.max(0, Math.min(1, t));
+  const r = Math.round(a[0] + (b[0] - a[0]) * k);
+  const g = Math.round(a[1] + (b[1] - a[1]) * k);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+function _nnHash(a, b, c) {
+  const n = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function _nnEaseOutCubic(t) {
+  const k = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - k, 3);
+}
+
+function _nnEaseInCubic(t) {
+  const k = Math.max(0, Math.min(1, t));
+  return k * k * k;
+}
+
+function _buildNnSpriteParticles(item, seedOffset) {
+  const pixels = [];
+  const N = 24;
+  for (let r = 0; r < N; r++) {
+    const row = item.rows[r] || '';
+    for (let c = 0; c < N; c++) {
+      const ch = row[c];
+      if (!ch || ch === '.') continue;
+      const h1 = _nnHash(r, c, seedOffset + 1.3);
+      const h2 = _nnHash(c, r, seedOffset + 5.7);
+      const h3 = _nnHash(r + c, r * 2, seedOffset + 9.1);
+      const horiz = (r + c + seedOffset) % 2 === 0;
+      const sx = horiz
+        ? (h1 > 0.5 ? 1 : -1) * (10 + h2 * 22)
+        : (h1 - 0.5) * 14;
+      const sy = horiz
+        ? (h2 - 0.5) * 14
+        : (h1 > 0.5 ? 1 : -1) * (10 + h3 * 22);
+      const ex = (h2 > 0.5 ? 1 : -1) * (9 + h3 * 24);
+      const ey = (h1 > 0.5 ? 1 : -1) * (9 + h2 * 24);
+      const delay = h3 * 0.34;
+      pixels.push({ r, c, tone: ch, sx, sy, ex, ey, delay });
+    }
+  }
+  return pixels;
+}
+
+const NN_SPRITE_PARTICLES = NN_PREDICTION_ITEMS.map((item, idx) =>
+  _buildNnSpriteParticles(item, idx * 17 + 3),
+);
+
+function _svgGlyphRects(ch) {
+  const grid = NN_DIGIT_GLYPHS[ch] || NN_DIGIT_GLYPHS['0'];
+  const rects = [];
+  for (let r = 0; r < grid.length; r++) {
+    const row = grid[r];
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === '1') {
+        rects.push({ x: c, y: r });
+      }
+    }
+  }
+  return {
+    rows: grid.length,
+    cols: grid[0].length,
+    rects,
+  };
+}
+
+const NN_GLYPH_CACHE = Object.keys(NN_DIGIT_GLYPHS).reduce((acc, k) => {
+  acc[k] = _svgGlyphRects(k);
+  return acc;
+}, {});
+
+const PixelSvgGlyph = React.memo(function PixelSvgGlyph({ ch, color }) {
+  const data = NN_GLYPH_CACHE[ch] || NN_GLYPH_CACHE['0'];
+  const isDot = ch === '.';
+  return (
+    <svg
+      className={isDot ? 'nn-px-svg is-dot' : 'nn-px-svg'}
+      viewBox={`0 0 ${data.cols} ${data.rows}`}
+      fill={color}
+      shapeRendering='crispEdges'
+      aria-hidden='true'>
+      {data.rects.map((pt, i) => (
+        <rect
+          key={i}
+          x={pt.x + 0.05}
+          y={pt.y + 0.05}
+          width={0.9}
+          height={0.9}
+        />
+      ))}
+    </svg>
+  );
+});
+
+function PixelRollingFloat({
+  valueStr = '0.50',
+  progress = 1,
+  color = '#121212',
+  rollKey = 0,
+}) {
+  const chars = String(valueStr).split('');
+  const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const reel = digits.concat(digits);
+
+  return (
+    <span className='nn-px-float' aria-label={valueStr}>
+      {chars.map((ch, idx) => {
+        if (ch === '.') {
+          return (
+            <span key={`dot-${idx}`} className='nn-px-dot-wrap'>
+              <PixelSvgGlyph ch='.' color={color} />
+            </span>
+          );
+        }
+        const targetDigit = Math.max(0, Math.min(9, Number(ch) || 0));
+        const localP = _nnEaseOutCubic(
+          (progress - idx * 0.06) / (1 - Math.min(0.24, idx * 0.06)),
+        );
+        const spin = rollKey > 0 ? (idx + 1) * 10 * (rollKey % 2) : 0;
+        const baseStep = idx === 0 ? targetDigit : targetDigit + 10;
+        const liveVal = baseStep * localP;
+        const stripIndex =
+          rollKey > 0 && localP >= 0.999 ? targetDigit + spin : liveVal;
+        const offsetPct = -((stripIndex % 20) * (100 / 20));
+        const safeOffset = Number.isFinite(offsetPct) ? offsetPct : 0;
+
+        return (
+          <span key={`d-${idx}`} className='nn-px-drum'>
+            <span
+              className='nn-px-drum-strip'
+              style={{
+                transform: `translate3d(0, ${safeOffset.toFixed(3)}%, 0)`,
+                transition:
+                  rollKey > 0
+                    ? `transform ${420 + idx * 95}ms cubic-bezier(0.22, 1, 0.36, 1)`
+                    : 'none',
+              }}>
+              {reel.map((d, di) => (
+                <span key={di} className='nn-px-drum-cell'>
+                  <PixelSvgGlyph ch={d} color={color} />
+                </span>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function NeuralPixelCanvas({
+  itemIdx,
+  progressRef,
+  colorsRef,
+  isWinner,
+  isRunnerUp,
+  isHovered,
+}) {
+  const canvasRef = useRef(null);
+  const rafRef = useRef(0);
+  const hoverBoostRef = useRef(0);
+  hoverBoostRef.current = isHovered ? 1 : 0;
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    const particles = NN_SPRITE_PARTICLES[itemIdx] || [];
+    let w = 0;
+    let h = 0;
+    let lastSig = '';
+    let alive = true;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lastSig = '';
+    };
+
+    const draw = (ts) => {
+      if (!alive) return;
+      if (w > 0 && h > 0) {
+        const p = progressRef.current;
+        const c = colorsRef.current;
+        const hover = hoverBoostRef.current;
+        const pulsePhase = ((ts || 0) * 0.0022) % (Math.PI * 2);
+        const sig = `${p.toFixed(3)}|${c.bg}|${c.ink}|${c.accent}|${hover}|${
+          isWinner || hover ? Math.floor(pulsePhase * 5) : 0
+        }`;
+
+        if (sig !== lastSig) {
+          lastSig = sig;
+          ctx.clearRect(0, 0, w, h);
+
+          const gridStep = Math.max(4, Math.min(w, h) / 26);
+          const N = 24;
+          const cell = Math.floor(Math.min(w, h) / (N + 2));
+          const step = Math.max(2, cell);
+          const board = step * N;
+          const ox = Math.floor((w - board) * 0.5);
+          const oy = Math.floor((h - board) * 0.5);
+          const gap = step >= 5 ? 0.65 : 0.35;
+          const pxSize = Math.max(1.4, step - gap);
+
+          ctx.fillStyle = _nnMixRgb(c.ink, c.bg, 0.94);
+          for (let gy = 0; gy <= N; gy += 6) {
+            for (let gx = 0; gx <= N; gx += 6) {
+              ctx.fillRect(
+                Math.round(ox + gx * step - 0.75),
+                Math.round(oy + gy * step - 0.75),
+                1.5,
+                1.5,
+              );
+            }
+          }
+
+          const palette = isWinner
+            ? {
+                '1': c.accent,
+                '2': _nnMixRgb(c.accent, '#121212', 0.44),
+                '3': _nnMixRgb(c.accent, c.bg, 0.58),
+                '4': c.ink,
+                '5': '#FFFFFF',
+              }
+            : isRunnerUp
+              ? {
+                  '1': _nnMixRgb(c.ink, c.bg, 0.34),
+                  '2': c.ink,
+                  '3': _nnMixRgb(c.ink, c.bg, 0.72),
+                  '4': c.ink,
+                  '5': c.bg,
+                }
+              : {
+                  '1': _nnMixRgb(c.ink, c.bg, 0.54),
+                  '2': _nnMixRgb(c.ink, c.bg, 0.28),
+                  '3': _nnMixRgb(c.ink, c.bg, 0.78),
+                  '4': c.ink,
+                  '5': c.bg,
+                };
+
+          const winnerLag = isWinner ? 0.03 : isRunnerUp ? 0.01 : 0.0;
+          const enterBase = (p - 0.10) / 0.36;
+          const exitBase = (p - (0.78 + winnerLag)) / (0.22 - winnerLag);
+
+          for (let i = 0; i < particles.length; i++) {
+            const pt = particles[i];
+            const enterT = Math.max(
+              0,
+              Math.min(1, (enterBase - pt.delay * 0.55) / (1 - pt.delay * 0.55)),
+            );
+            const exitT = Math.max(
+              0,
+              Math.min(1, (exitBase - pt.delay * 0.45) / (1 - pt.delay * 0.45)),
+            );
+            const eIn = _nnEaseOutCubic(enterT);
+            const eOut = _nnEaseInCubic(exitT);
+
+            const targetX = ox + pt.c * step;
+            const targetY = oy + pt.r * step;
+            const scatterX = (1 - eIn) * pt.sx * step * 0.46 + eOut * pt.ex * step * 0.5;
+            const scatterY = (1 - eIn) * pt.sy * step * 0.46 + eOut * pt.ey * step * 0.5;
+            const hoverRipple =
+              hover > 0 && eIn > 0.9 && eOut < 0.08
+                ? Math.sin(pulsePhase * 2 + pt.c * 0.45 + pt.r * 0.35) * 0.65
+                : 0;
+
+            const alpha = Math.max(
+              0.08,
+              Math.min(1, (0.22 + 0.78 * eIn) * (1 - 0.82 * eOut)),
+            );
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = palette[pt.tone] || c.ink;
+            ctx.fillRect(
+              targetX + scatterX,
+              targetY + scatterY + hoverRipple,
+              pxSize,
+              pxSize,
+            );
+          }
+
+          const lockAmt = Math.max(
+            0,
+            Math.min(
+              1,
+              _nnEaseOutCubic((p - 0.38) / 0.16) * (1 - _nnEaseInCubic((p - 0.80) / 0.14)),
+            ),
+          );
+          if (isWinner && lockAmt > 0.05) {
+            const brLen = Math.max(7, step * 2.2);
+            const pad = Math.max(3, gridStep * 0.35);
+            const blink = 0.62 + 0.38 * Math.sin(pulsePhase);
+            ctx.globalAlpha = lockAmt * blink;
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(pad, pad + brLen);
+            ctx.lineTo(pad, pad);
+            ctx.lineTo(pad + brLen, pad);
+            ctx.moveTo(w - pad - brLen, pad);
+            ctx.lineTo(w - pad, pad);
+            ctx.lineTo(w - pad, pad + brLen);
+            ctx.moveTo(pad, h - pad - brLen);
+            ctx.lineTo(pad, h - pad);
+            ctx.lineTo(pad + brLen, h - pad);
+            ctx.moveTo(w - pad - brLen, h - pad);
+            ctx.lineTo(w - pad, h - pad);
+            ctx.lineTo(w - pad, h - pad - brLen);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    resize();
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+    }
+    window.addEventListener('resize', resize);
+    rafRef.current = requestAnimationFrame(draw);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(rafRef.current);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [itemIdx, progressRef, colorsRef, isWinner, isRunnerUp]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-label={`Pixel art prediction for ${NN_PREDICTION_ITEMS[itemIdx].label}`}
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'block',
+        imageRendering: 'pixelated',
+      }}
+    />
+  );
+}
+
+export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
+  const trackRef = useRef(null);
+  const stageRef = useRef(null);
+  const cardRefs = useRef([]);
+  const canvasBoxRefs = useRef([]);
+  const telemetryRef = useRef(null);
+  const progressRef = useRef(0.55);
+  const colorsRef = useRef({
+    bg: '#F4F3EF',
+    ink: '#121212',
+    accent: accentColor || '#D94E28',
+  });
+
+  const [isStacked, setIsStacked] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [rollProgress, setRollProgress] = useState(1);
+  const [hoveredIdx, setHoveredIdx] = useState(-1);
+  const [rollKeys, setRollKeys] = useState([0, 0, 0]);
+  const [pcbGeom, setPcbGeom] = useState(null);
+  const [activePhase, setActivePhase] = useState('locked');
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      setIsStacked(vw <= 767 || (vh > vw && vw <= 1024));
+      setReducedMotion(Boolean(mqReduce.matches));
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    mqReduce.addEventListener?.('change', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+      mqReduce.removeEventListener?.('change', sync);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--theme-bg').trim() || '#F4F3EF';
+      const ink = cs.getPropertyValue('--theme-ink').trim() || '#121212';
+      const accent =
+        cs.getPropertyValue('--theme-accent').trim() || accentColor || '#D94E28';
+      colorsRef.current = { bg, ink, accent };
+    };
+    syncColors();
+    const id = window.setInterval(syncColors, 220);
+    return () => window.clearInterval(id);
+  }, [accentColor]);
+
+  // Measure full-stage PCB wiring straight from PinnedPipelineSequence exit -> EACH image canvas
+  useLayoutEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || typeof window === 'undefined') return undefined;
+
+    let rafId = 0;
+    const _r1 = (n) => Math.round(n * 10) / 10;
+
+    const measurePcb = () => {
+      const sr = stageEl.getBoundingClientRect();
+      if (sr.width <= 0 || sr.height <= 0) return;
+
+      const imgs = [0, 1, 2].map((i) => {
+        const el = canvasBoxRefs.current[i];
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          l: _r1(r.left - sr.left),
+          r: _r1(r.right - sr.left),
+          t: _r1(r.top - sr.top),
+          b: _r1(r.bottom - sr.top),
+          cx: _r1(r.left - sr.left + r.width * 0.5),
+          cy: _r1(r.top - sr.top + r.height * 0.5),
+        };
+      });
+      const cards = [0, 1, 2].map((i) => {
+        const el = cardRefs.current[i];
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          l: _r1(r.left - sr.left),
+          r: _r1(r.right - sr.left),
+          t: _r1(r.top - sr.top),
+          b: _r1(r.bottom - sr.top),
+          cx: _r1(r.left - sr.left + r.width * 0.5),
+        };
+      });
+      if (imgs.some((x) => !x) || cards.some((x) => !x)) return;
+
+      const telEl = telemetryRef.current;
+      const telRect = telEl ? telEl.getBoundingClientRect() : null;
+      const tel = telRect
+        ? {
+            cx: _r1(telRect.left - sr.left + telRect.width * 0.5),
+            t: _r1(telRect.top - sr.top),
+          }
+        : null;
+
+      // Exact seam coordinates exiting PinnedPipelineSequence bottom
+      const isPipePortrait = window.innerHeight > window.innerWidth;
+      const tVw = isPipePortrait ? 430 : 1440;
+      const srcCoords = isPipePortrait ? [206, 215, 224] : [700, 720, 740];
+      const topXs = srcCoords.map((sx) => _r1((sx / tVw) * sr.width));
+
+      const traces = [];
+      const pads = [];
+      const collectorTraces = [];
+
+      if (isStacked) {
+        // Mathematically 0-crossing left-gutter PCB bus:
+        // lane 0 (innermost, x=28) -> CAT image left-center
+        // lane 1 (middle,    x=19) -> FISH image left-center
+        // lane 2 (outermost, x=10) -> FOX image left-center
+        const gutterW = Math.max(30, cards[0].l);
+        const lanes = [
+          _r1(Math.max(22, gutterW - 10)),
+          _r1(Math.max(14, gutterW - 19)),
+          _r1(Math.max(6, gutterW - 28)),
+        ];
+        const minCardTop = Math.max(38, cards[0].t);
+        const turnYs = [
+          _r1(Math.max(10, minCardTop * 0.28)),
+          _r1(Math.max(20, minCardTop * 0.56)),
+          _r1(Math.max(30, minCardTop * 0.84)),
+        ];
+        const miter = 6;
+
+        [0, 1, 2].forEach((i) => {
+          const tx = topXs[i];
+          const lx = lanes[i];
+          const ty = turnYs[i];
+          const img = imgs[i];
+          const mx = tx > lx + miter * 2 ? miter : 0;
+          const my = ty > miter * 1.5 ? miter : 0;
+          const d =
+            `M ${tx} -1 ` +
+            `L ${tx} ${_r1(ty - my)} ` +
+            `L ${_r1(tx - mx)} ${ty} ` +
+            `L ${_r1(lx + mx)} ${ty} ` +
+            `L ${lx} ${_r1(ty + my)} ` +
+            `L ${lx} ${_r1(img.cy - miter)} ` +
+            `L ${_r1(lx + miter)} ${img.cy} ` +
+            `L ${img.l} ${img.cy}`;
+          traces.push({
+            id: `mob-in-${i}`,
+            d,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+            prob: NN_PREDICTION_ITEMS[i].prob,
+          });
+          // Pin dot right on the image frame left border
+          pads.push({
+            id: `pad-mob-${i}`,
+            x: img.l,
+            y: img.cy,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+          });
+          // Small collar dot where wire enters the card outer left edge
+          pads.push({
+            id: `pin-mob-${i}`,
+            x: cards[i].l,
+            y: img.cy,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+            small: true,
+          });
+        });
+      } else {
+        // Desktop / Landscape: 3 clean 45-degree PCB traces entering the top-center of EACH image
+        const cardTopMin = Math.min(cards[0].t, cards[1].t, cards[2].t);
+        const busY = _r1(Math.max(18, cardTopMin * 0.56));
+        [0, 1, 2].forEach((i) => {
+          const tx = topXs[i];
+          const img = imgs[i];
+          const card = cards[i];
+          const dx = img.cx - tx;
+          let d;
+          if (Math.abs(dx) < 3) {
+            d = `M ${tx} -1 L ${img.cx} ${img.t}`;
+          } else {
+            const sign = dx > 0 ? 1 : -1;
+            const diag = _r1(Math.min(Math.abs(dx) * 0.35, busY * 0.58, cardTopMin - busY - 4, 24));
+            const knee1Y = _r1(Math.max(4, busY - diag));
+            const knee2X = _r1(img.cx - sign * diag);
+            d =
+              `M ${tx} -1 ` +
+              `L ${tx} ${knee1Y} ` +
+              `L ${_r1(tx + sign * diag)} ${busY} ` +
+              `L ${knee2X} ${busY} ` +
+              `L ${img.cx} ${_r1(busY + diag)} ` +
+              `L ${img.cx} ${img.t}`;
+          }
+          traces.push({
+            id: `desk-in-${i}`,
+            d,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+            prob: NN_PREDICTION_ITEMS[i].prob,
+          });
+          // Terminal pad seated directly on the image frame top border
+          pads.push({
+            id: `pad-desk-${i}`,
+            x: img.cx,
+            y: img.t,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+          });
+          // Entry collar pad on outer chamfered card top border
+          pads.push({
+            id: `pin-desk-${i}`,
+            x: img.cx,
+            y: card.t,
+            isWinner: i === 0,
+            isRunnerUp: i === 2,
+            small: true,
+          });
+        });
+
+        // Bottom collector wires from bottom of all 3 cards converging into telemetry bar
+        if (tel && tel.t > cards[0].b + 8) {
+          const midCollectY = _r1(cards[0].b + (tel.t - cards[0].b) * 0.5);
+          [0, 1, 2].forEach((i) => {
+            const card = cards[i];
+            const dx = tel.cx - card.cx;
+            const offsetTarget = i === 0 ? -16 : i === 2 ? 16 : 0;
+            const endX = _r1(tel.cx + offsetTarget);
+            let cd;
+            if (Math.abs(endX - card.cx) < 4) {
+              cd = `M ${card.cx} ${card.b} L ${endX} ${tel.t}`;
+            } else {
+              const s = endX > card.cx ? 1 : -1;
+              const dDiag = _r1(Math.min(Math.abs(endX - card.cx) * 0.25, (tel.t - card.b) * 0.36, 16));
+              cd =
+                `M ${card.cx} ${card.b} ` +
+                `L ${card.cx} ${_r1(midCollectY - dDiag)} ` +
+                `L ${_r1(card.cx + s * dDiag)} ${midCollectY} ` +
+                `L ${_r1(endX - s * dDiag)} ${midCollectY} ` +
+                `L ${endX} ${_r1(midCollectY + dDiag)} ` +
+                `L ${endX} ${tel.t}`;
+            }
+            collectorTraces.push({
+              id: `desk-out-${i}`,
+              d: cd,
+              isWinner: i === 0,
+              isRunnerUp: i === 2,
+              prob: NN_PREDICTION_ITEMS[i].prob,
+            });
+          });
+        }
+      }
+
+      setPcbGeom({
+        w: _r1(sr.width),
+        h: _r1(sr.height),
+        traces,
+        collectorTraces,
+        pads,
+      });
+    };
+
+    const schedule = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measurePcb);
+    };
+
+    measurePcb();
+    const timer = window.setTimeout(schedule, 120);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(schedule);
+    }
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(schedule);
+      ro.observe(stageEl);
+      cardRefs.current.forEach((el) => el && ro.observe(el));
+      canvasBoxRefs.current.forEach((el) => el && ro.observe(el));
+      if (telemetryRef.current) ro.observe(telemetryRef.current);
+    }
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('orientationchange', schedule);
+    };
+  }, [isStacked]);
+
+  useLayoutEffect(() => {
+    if (reducedMotion) {
+      progressRef.current = 0.6;
+      setRollProgress(1);
+      setActivePhase('locked');
+      return undefined;
+    }
+    const trackEl = trackRef.current;
+    if (!trackEl || typeof window === 'undefined') return undefined;
+
+    let rafId = 0;
+    let currentP = progressRef.current;
+    let targetP = 0;
+    let lastRoll = -1;
+    let lastPhase = '';
+
+    const computeTarget = () => {
+      const rect = trackEl.getBoundingClientRect();
+      const scrollLen = Math.max(1, rect.height - window.innerHeight);
+      targetP = Math.max(0, Math.min(1, -rect.top / scrollLen));
+    };
+
+    const tick = () => {
+      currentP += (targetP - currentP) * 0.14;
+      if (Math.abs(targetP - currentP) < 0.001) currentP = targetP;
+      progressRef.current = currentP;
+
+      const rProg = Math.max(0, Math.min(1, (currentP - 0.12) / 0.34));
+      if (
+        Math.abs(rProg - lastRoll) > 0.015 ||
+        (rProg === 1 && lastRoll !== 1) ||
+        (rProg === 0 && lastRoll !== 0)
+      ) {
+        lastRoll = rProg;
+        setRollProgress(rProg);
+      }
+
+      const ph =
+        currentP < 0.14
+          ? 'shatter'
+          : currentP < 0.48
+            ? 'regroup'
+            : currentP < 0.80
+              ? 'locked'
+              : 'exit';
+      if (ph !== lastPhase) {
+        lastPhase = ph;
+        setActivePhase(ph);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    computeTarget();
+    currentP = targetP;
+    progressRef.current = targetP;
+    window.addEventListener('scroll', computeTarget, { passive: true });
+    window.addEventListener('resize', computeTarget);
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', computeTarget);
+      window.removeEventListener('resize', computeTarget);
+    };
+  }, [reducedMotion]);
+
+  const triggerCardRoll = (idx) => {
+    setHoveredIdx(idx);
+    setRollKeys((prev) => {
+      const next = prev.slice();
+      next[idx] = (next[idx] || 0) + 1;
+      return next;
+    });
+  };
+
+  const trackVh = reducedMotion ? 100 : isStacked ? 175 : 205;
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  return (
+    <section
+      ref={trackRef}
+      className='nn-pred-section'
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: reducedMotion ? 'auto' : `${trackVh}vh`,
+        backgroundColor: 'var(--theme-bg, #F4F3EF)',
+        color: 'var(--theme-ink, #121212)',
+      }}
+      aria-label='Softmax Neural Network Classification Output'>
+      <div
+        ref={stageRef}
+        className={`nn-pred-sticky${isStacked ? ' is-stacked' : ''}`}
+        style={{
+          position: reducedMotion ? 'relative' : 'sticky',
+          top: 0,
+          width: '100%',
+          minHeight: reducedMotion ? 'auto' : '100svh',
+          height: reducedMotion ? 'auto' : '100svh',
+          boxSizing: 'border-box',
+        }}>
+        {/* Unobstructed full-stage PCB traces + pin pads connecting straight to EACH image */}
+        {pcbGeom && (
+          <svg
+            className='nn-pred-pcb-svg'
+            viewBox={`0 0 ${pcbGeom.w} ${pcbGeom.h}`}
+            width={pcbGeom.w}
+            height={pcbGeom.h}
+            fill='none'
+            aria-hidden='true'>
+            {pcbGeom.traces.map((tr) => (
+              <g key={tr.id}>
+                <path
+                  d={tr.d}
+                  stroke={
+                    tr.isWinner
+                      ? `color-mix(in srgb, ${resolvedAccent} 36%, var(--theme-border, rgba(18,18,18,0.22)))`
+                      : tr.isRunnerUp
+                        ? 'color-mix(in srgb, var(--theme-ink, #121212) 28%, transparent)'
+                        : 'var(--theme-border, rgba(18,18,18,0.20))'
+                  }
+                  strokeWidth={tr.isWinner ? 2.1 : tr.isRunnerUp ? 1.55 : 1.3}
+                  strokeLinejoin='round'
+                  vectorEffect='non-scaling-stroke'
+                />
+                <path
+                  d={tr.d}
+                  className='nn-bus-pulse'
+                  stroke={
+                    tr.isWinner
+                      ? resolvedAccent
+                      : tr.isRunnerUp
+                        ? 'var(--theme-ink, #121212)'
+                        : 'color-mix(in srgb, var(--theme-ink, #121212) 55%, transparent)'
+                  }
+                  strokeWidth={tr.isWinner ? 2.6 : tr.isRunnerUp ? 1.85 : 1.45}
+                  pathLength='1000'
+                  strokeDasharray={tr.isWinner ? '160 840' : tr.isRunnerUp ? '115 885' : '85 915'}
+                  style={{
+                    opacity: tr.isWinner ? 0.96 : tr.isRunnerUp ? 0.56 : 0.34,
+                    animationDuration: tr.isWinner ? '2.2s' : tr.isRunnerUp ? '3.8s' : '5.6s',
+                  }}
+                  vectorEffect='non-scaling-stroke'
+                />
+              </g>
+            ))}
+
+            {pcbGeom.collectorTraces.map((tr) => (
+              <g key={tr.id}>
+                <path
+                  d={tr.d}
+                  stroke={
+                    tr.isWinner
+                      ? `color-mix(in srgb, ${resolvedAccent} 45%, transparent)`
+                      : 'var(--theme-border, rgba(18,18,18,0.22))'
+                  }
+                  strokeWidth={tr.isWinner ? 1.8 : 1.25}
+                  strokeLinejoin='round'
+                  vectorEffect='non-scaling-stroke'
+                />
+                <path
+                  d={tr.d}
+                  className='nn-bus-pulse'
+                  stroke={tr.isWinner ? resolvedAccent : 'var(--theme-ink, #121212)'}
+                  strokeWidth={tr.isWinner ? 2.2 : 1.4}
+                  pathLength='1000'
+                  strokeDasharray={tr.isWinner ? '180 820' : '110 890'}
+                  style={{
+                    opacity: tr.isWinner ? 0.92 : tr.isRunnerUp ? 0.45 : 0.25,
+                    animationDuration: tr.isWinner ? '2.5s' : '4.6s',
+                  }}
+                  vectorEffect='non-scaling-stroke'
+                />
+              </g>
+            ))}
+
+            {pcbGeom.pads.map((pd) => (
+              <circle
+                key={pd.id}
+                cx={pd.x}
+                cy={pd.y}
+                r={pd.small ? (pd.isWinner ? 2.8 : 2.2) : pd.isWinner ? 4.4 : 3.4}
+                fill={
+                  pd.isWinner
+                    ? resolvedAccent
+                    : pd.isRunnerUp
+                      ? 'var(--theme-ink, #121212)'
+                      : 'var(--theme-bg, #F4F3EF)'
+                }
+                stroke={
+                  pd.isWinner
+                    ? resolvedAccent
+                    : pd.isRunnerUp
+                      ? 'var(--theme-ink, #121212)'
+                      : 'var(--theme-muted, #6A6A64)'
+                }
+                strokeWidth='1.4'
+              />
+            ))}
+          </svg>
+        )}
+
+        {/* Cards grid — positioned strictly below the clear incoming PCB fan-out zone */}
+        <div className={`nn-pred-inner${isStacked ? ' is-stacked' : ''}`}>
+          <div className={`nn-pred-grid${isStacked ? ' is-stacked' : ''}`}>
+            {NN_PREDICTION_ITEMS.map((item, idx) => {
+              const isWinner = item.isWinner;
+              const isRunnerUp = item.id === 'fox';
+              const isHovered = hoveredIdx === idx;
+              const barPct = Math.round(item.prob * 100 * rollProgress * 10) / 10;
+              const numColor = isWinner
+                ? resolvedAccent
+                : isRunnerUp
+                  ? 'var(--theme-ink, #121212)'
+                  : 'color-mix(in srgb, var(--theme-ink, #121212) 64%, var(--theme-bg, #F4F3EF))';
+
+              return (
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  className={`nn-pred-card${isWinner ? ' is-winner' : ''}${isHovered ? ' is-hovered' : ''}`}
+                  onMouseEnter={() => triggerCardRoll(idx)}
+                  onMouseLeave={() => setHoveredIdx(-1)}
+                  onClick={() => triggerCardRoll(idx)}
+                  role='button'
+                  tabIndex={0}
+                  onFocus={() => triggerCardRoll(idx)}
+                  onBlur={() => setHoveredIdx(-1)}
+                  aria-label={`${item.label} softmax probability ${item.display}${isWinner ? ' (predicted winner)' : ''}`}>
+                  <div className='nn-pred-card-inner'>
+                    <div
+                      ref={(el) => {
+                        canvasBoxRefs.current[idx] = el;
+                      }}
+                      className='nn-pred-canvas-box'>
+                      <NeuralPixelCanvas
+                        itemIdx={idx}
+                        progressRef={progressRef}
+                        colorsRef={colorsRef}
+                        isWinner={isWinner}
+                        isRunnerUp={isRunnerUp}
+                        isHovered={isHovered}
+                      />
+                      <span className='nn-pred-code'>{item.code}</span>
+                    </div>
+
+                    <div className='nn-pred-meta'>
+                      <div className='nn-pred-top-row'>
+                        <span className='nn-pred-class'>{item.label}</span>
+                        <span className={`nn-pred-badge${isWinner ? ' is-winner' : ''}`}>
+                          {item.rankTag}
+                        </span>
+                      </div>
+
+                      <div className='nn-pred-prob-row'>
+                        <PixelRollingFloat
+                          valueStr={item.display}
+                          progress={rollProgress}
+                          color={numColor}
+                          rollKey={rollKeys[idx] || 0}
+                        />
+                        <span className='nn-pred-prob-unit'>p</span>
+                      </div>
+
+                      <div className='nn-pred-bar-track' aria-hidden='true'>
+                        <div
+                          className='nn-pred-bar-fill'
+                          style={{
+                            width: `${Math.max(0, Math.min(100, barPct))}%`,
+                            backgroundColor: isWinner
+                              ? resolvedAccent
+                              : isRunnerUp
+                                ? 'var(--theme-ink, #121212)'
+                                : 'color-mix(in srgb, var(--theme-ink, #121212) 48%, var(--theme-bg, #F4F3EF))',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Repositioned Softmax Telemetry Bar cleanly beneath all 3 cards */}
+          <div ref={telemetryRef} className='nn-pred-telemetry-bar'>
+            <span className='nn-pred-chip'>
+              <span className='nn-pred-chip-dot' />
+              ARGMAX → CAT · 0.50
+            </span>
+            <span className='nn-pred-meta-sep' aria-hidden='true'>/</span>
+            <span className='nn-pred-meta-sub'>
+              Σp = 1.00 · SOFTMAX
+            </span>
+            <span className='nn-pred-meta-sep nn-hide-compact' aria-hidden='true'>/</span>
+            <span className='nn-pred-meta-sub nn-hide-compact'>
+              {activePhase.toUpperCase()}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ChamferMagneticButton({
+  label = '',
+  children,
+  href = '',
+  variant = 'solid',
+  corners = 'tl-br',
+  chamfer = 14,
+  borderWidth = 1.25,
+  drawWidth = 3.5,
+  strength = 0.24,
+  accentColor = '#D94E28',
+  cursorLabel = '',
+  fullWidth = false,
+  className = '',
+  style = {},
+  onClick,
+  type = 'button',
+}) {
+  const wrapRef = useRef(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [active, setActive] = useState(false);
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 320, damping: 22 });
+  const springY = useSpring(y, { stiffness: 320, damping: 22 });
+
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      setSize((prev) =>
+        Math.abs(prev.w - r.width) < 0.5 && Math.abs(prev.h - r.height) < 0.5
+          ? prev
+          : { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 },
+      );
+    };
+    measure();
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [label]);
+
+  const handleMove = (e) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+    const el = wrapRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    x.set((e.clientX - (rect.left + rect.width * 0.5)) * strength);
+    y.set((e.clientY - (rect.top + rect.height * 0.5)) * strength);
+  };
+
+  const handleLeave = () => {
+    x.set(0);
+    y.set(0);
+    setActive(false);
+  };
+
+  const resolvedLabel =
+    label || (typeof children === 'string' ? children : '');
+  const baseT = Math.max(1, Number(borderWidth) || 1.25);
+  const drawT = Math.max(2.2, Number(drawWidth) || 3.5);
+  const safeW = size.w;
+  const safeH = size.h;
+  const effCut = Math.max(
+    6,
+    Math.min(
+      Number(chamfer) || 14,
+      safeH > 0 ? safeH * 0.44 : 14,
+      safeW > 0 ? safeW * 0.28 : 14,
+    ),
+  );
+
+  // Build exact 45-degree polygon vertices for tl-br (default), tr-bl, or all 4 corners
+  const makePoly = (w, h, c, inset) => {
+    const d = inset;
+    const ci = c + 0.41421 * d;
+    if (corners === 'all') {
+      return [
+        `${ci},${d}`,
+        `${w - ci},${d}`,
+        `${w - d},${ci}`,
+        `${w - d},${h - ci}`,
+        `${w - ci},${h - d}`,
+        `${ci},${h - d}`,
+        `${d},${h - ci}`,
+        `${d},${ci}`,
+      ].join(' ');
+    }
+    if (corners === 'tr-bl') {
+      return [
+        `${d},${d}`,
+        `${w - ci},${d}`,
+        `${w - d},${ci}`,
+        `${w - d},${h - d}`,
+        `${ci},${h - d}`,
+        `${d},${h - ci}`,
+      ].join(' ');
+    }
+    // Default: 2 opposite corners (top-left & bottom-right chamfered, other 2 crisp 90°)
+    return [
+      `${ci},${d}`,
+      `${w - d},${d}`,
+      `${w - d},${h - ci}`,
+      `${w - ci},${h - d}`,
+      `${d},${h - d}`,
+      `${d},${ci}`,
+    ].join(' ');
+  };
+
+  const makeClip = (c) => {
+    if (corners === 'all') {
+      return `polygon(${c}px 0, calc(100% - ${c}px) 0, 100% ${c}px, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, ${c}px 100%, 0 calc(100% - ${c}px), 0 ${c}px)`;
+    }
+    if (corners === 'tr-bl') {
+      return `polygon(0 0, calc(100% - ${c}px) 0, 100% ${c}px, 100% 100%, ${c}px 100%, 0 calc(100% - ${c}px))`;
+    }
+    return `polygon(${c}px 0, 100% 0, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, 0 100%, 0 ${c}px)`;
+  };
+
+  const fillInset = Math.max(0.5, baseT * 0.5);
+  const innerCut = Math.max(0, effCut - 0.58579 * fillInset);
+  const clipPath = makeClip(innerCut);
+  const basePolyPoints = safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, baseT * 0.5) : '';
+  const drawPolyPoints = safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, drawT * 0.5) : '';
+
+  const content = (
+    <>
+      <span
+        className='chamfer-mag-fill'
+        style={{
+          inset: `${fillInset}px`,
+          clipPath,
+          WebkitClipPath: clipPath,
+        }}
+        aria-hidden='true'
+      />
+      {drawPolyPoints && (
+        <svg
+          className='chamfer-mag-border-svg'
+          viewBox={`0 0 ${safeW} ${safeH}`}
+          width={safeW}
+          height={safeH}
+          fill='none'
+          aria-hidden='true'>
+          <polygon
+            className='chamfer-mag-border-base'
+            points={basePolyPoints}
+            strokeWidth={baseT}
+          />
+          <polygon
+            className='chamfer-mag-border-draw'
+            points={drawPolyPoints}
+            strokeWidth={drawT}
+            pathLength='1000'
+          />
+        </svg>
+      )}
+      <span className='chamfer-mag-content'>
+        {resolvedLabel ? (
+          <span className='chamfer-mag-roll'>
+            <span className='chamfer-mag-roll-line is-front'>{resolvedLabel}</span>
+            <span className='chamfer-mag-roll-line is-back' aria-hidden='true'>
+              {resolvedLabel}
+            </span>
+          </span>
+        ) : (
+          children
+        )}
+        <span className='chamfer-mag-arrow' aria-hidden='true'>
+          ↗
+        </span>
+      </span>
+    </>
+  );
+
+  const rootClass = `chamfer-mag-btn is-${variant}${active ? ' is-active' : ''}${
+    fullWidth ? ' is-full' : ''
+  }${className ? ` ${className}` : ''}`;
+
+  const commonStyle = {
+    '--cm-accent': `var(--theme-accent, ${accentColor})`,
+    ...style,
+  };
+
+  const motionProps = {
+    ref: wrapRef,
+    onMouseMove: handleMove,
+    onMouseEnter: () => setActive(true),
+    onMouseLeave: handleLeave,
+    style: {
+      x: springX,
+      y: springY,
+      display: fullWidth ? 'block' : 'inline-block',
+      width: fullWidth ? '100%' : 'auto',
+    },
+  };
+
+  return (
+    <motion.div {...motionProps}>
+      {href ? (
+        <a
+          href={href}
+          className={rootClass}
+          style={commonStyle}
+          data-cursor-label={cursorLabel || undefined}
+          onFocus={() => setActive(true)}
+          onBlur={() => setActive(false)}>
+          {content}
+        </a>
+      ) : (
+        <button
+          type={type}
+          onClick={onClick}
+          className={rootClass}
+          style={commonStyle}
+          data-cursor-label={cursorLabel || undefined}
+          onFocus={() => setActive(true)}
+          onBlur={() => setActive(false)}>
+          {content}
+        </button>
+      )}
+    </motion.div>
   );
 }
 

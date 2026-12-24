@@ -16,7 +16,8 @@ from reflex_web.components.motion import (
     line_blur_wave_text,
     magnetic_element,
     rolling_link,
-    kinetic_statement,
+    neural_prediction_showcase,
+    chamfer_magnetic_button,
     pixel_hangeul_portal_enter,
     pixel_hangeul_portal_exit,
     split_screen_deck,
@@ -150,68 +151,45 @@ def index() -> rx.Component:
                     skills=PortfolioState.skill_stack_items,
                     accent_color=cfg.accent_color,
                 ),
-                # 5. Kinetic Broken-Line Statement with Magnetic Hover (Signal. over. noise.)
-                editorial_section(
-                    rx.box(
-                        kinetic_statement(
-                            lines=[
-                                cfg.kinetic_line_1,
-                                cfg.kinetic_line_2,
-                                cfg.kinetic_line_3,
-                            ],
-                            accent_index=1,
-                            accent_color=cfg.accent_color,
-                        ),
-                        padding_y="clamp(40px, 8vh, 76px)",
-                        style=CONTAINER_STYLE,
-                    ),
-                    enable_scroll=True,
+                # 5. Neural Network Softmax Pixel Classifier (CAT 0.50 · FISH 0.10 · FOX 0.40)
+                neural_prediction_showcase(
+                    accent_color=cfg.accent_color,
                 ),
-                # 6. Editorial Footer CTA
+                # 6. Editorial Footer CTA (no divider line, no 06 kicker)
                 editorial_section(
                     rx.box(
-                        rx.box(
-                            class_name="gsap-line",
-                            height="1px",
-                            background_color=COLORS["border"],
-                            margin_bottom="clamp(28px, 6vh, 56px)",
-                        ),
                         rx.flex(
                             rx.box(
-                                rx.text(cfg.footer_kicker, style=MONO_LABEL),
                                 rx.heading(
                                     cfg.footer_heading,
                                     rx.text.span(
                                         cfg.footer_accent,
                                         style=SERIF_ACCENT,
-                                        font_size="clamp(2.1rem, 5vw, 3.2rem)",
+                                        font_size="clamp(2.15rem, 5vw, 3.35rem)",
                                     ),
                                     size="8",
                                     letter_spacing="-0.03em",
-                                    margin_top="10px",
+                                    line_height="1.08",
+                                    font_size="clamp(1.9rem, 4.6vw, 3.05rem)",
                                 ),
                             ),
-                            magnetic_element(
-                                rolling_link(
-                                    cfg.footer_cta_label,
-                                    href="/contact",
-                                    hover_color=COLORS["ink"],
-                                    cursor_label="SAY HELLO",
-                                    style={
-                                        "background_color": cfg.accent_color,
-                                        "color": "#F4F3EF",
-                                        "padding": "16px 32px",
-                                        "font_size": "0.95rem",
-                                        "font_weight": "600",
-                                        "border": f"1px solid {COLORS['ink']}",
-                                    },
-                                )
+                            chamfer_magnetic_button(
+                                label=cfg.footer_cta_label,
+                                href="/contact",
+                                variant="solid",
+                                corners="tl-br",
+                                chamfer=14,
+                                border_width=1.25,
+                                draw_width=3.5,
+                                accent_color=cfg.accent_color,
+                                cursor_label="PREDICT",
                             ),
                             justify="between",
                             align="center",
                             wrap="wrap",
                             gap="24px",
                         ),
+                        padding_top="clamp(20px, 4vh, 44px)",
                         padding_bottom="clamp(44px, 8vh, 88px)",
                         style=CONTAINER_STYLE,
                     ),

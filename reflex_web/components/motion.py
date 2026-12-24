@@ -167,6 +167,26 @@ class CredentialListShowcase(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
+class NeuralPredictionShowcase(MotionBridgeBase):
+    tag = "NeuralPredictionShowcase"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
+class ChamferMagneticButton(MotionBridgeBase):
+    tag = "ChamferMagneticButton"
+    label: rx.Var[str] = ""
+    href: rx.Var[str] = ""
+    variant: rx.Var[str] = "solid"
+    corners: rx.Var[str] = "tl-br"
+    chamfer: rx.Var[int] = 14
+    border_width: rx.Var[float] = 1.25
+    draw_width: rx.Var[float] = 3.5
+    strength: rx.Var[float] = 0.24
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    cursor_label: rx.Var[str] = ""
+    full_width: rx.Var[bool] = False
+
+
 class HeroCircuitOverlay(MotionBridgeBase):
     tag = "HeroCircuitOverlay"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
@@ -195,3 +215,5 @@ pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
 pixel_hangeul_portal_exit = PixelHangeulPortalExit.create
 credential_list_showcase = CredentialListShowcase.create
 hero_circuit_overlay = HeroCircuitOverlay.create
+neural_prediction_showcase = NeuralPredictionShowcase.create
+chamfer_magnetic_button = ChamferMagneticButton.create

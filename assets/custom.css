@@ -904,6 +904,36 @@ a[href^='https://reflex.dev?'] {
   will-change: stroke-dashoffset;
 }
 
+.honors-circuit-tail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+  display: block;
+  overflow: visible;
+}
+
+.honors-tail-pulse {
+  animation: honors-tail-pulse-flow 3.8s linear infinite;
+}
+
+@keyframes honors-tail-pulse-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .honors-tail-pulse {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
 /* Reusable 2-layer 45-degree chamfered PCB frame (exact perpendicular border math) */
 .honors-chamfer-frame {
   --hc-b: 1px;
@@ -1231,5 +1261,253 @@ a[href^='https://reflex.dev?'] {
 
   .honors-preview-parallax {
     transform: none;
+  }
+}
+
+/* === SKILL NEURAL STAGE (CHAMFERED) === */
+.skill-chamfer-frame {
+  --sk-cut: 10px;
+  --sk-b: 1px;
+  --sk-border: var(--theme-border, rgba(18, 18, 18, 0.24));
+  --sk-fill: var(--theme-bg, #f4f3ef);
+  --sk-inner-cut: calc(var(--sk-cut) - 0.58579 * var(--sk-b));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sk-b);
+  background: var(--sk-border);
+  clip-path: polygon(
+    var(--sk-cut) 0,
+    calc(100% - var(--sk-cut)) 0,
+    100% var(--sk-cut),
+    100% calc(100% - var(--sk-cut)),
+    calc(100% - var(--sk-cut)) 100%,
+    var(--sk-cut) 100%,
+    0 calc(100% - var(--sk-cut)),
+    0 var(--sk-cut)
+  );
+  transition: background-color 220ms ease, transform 220ms ease, opacity 220ms ease;
+}
+
+.skill-chamfer-inner {
+  width: 100%;
+  height: 100%;
+  background: var(--sk-fill);
+  color: var(--theme-ink, #121212);
+  clip-path: polygon(
+    var(--sk-inner-cut) 0,
+    calc(100% - var(--sk-inner-cut)) 0,
+    100% var(--sk-inner-cut),
+    100% calc(100% - var(--sk-inner-cut)),
+    calc(100% - var(--sk-inner-cut)) 100%,
+    var(--sk-inner-cut) 100%,
+    0 calc(100% - var(--sk-inner-cut)),
+    0 var(--sk-inner-cut)
+  );
+}
+
+.skill-chamfer-btn {
+  --sk-cut: 7px;
+  --sk-b: 1px;
+  --sk-inner-cut: calc(var(--sk-cut) - 0.58579 * var(--sk-b));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sk-b);
+  border: 0;
+  background: var(--theme-ink, #121212);
+  cursor: pointer;
+  clip-path: polygon(
+    var(--sk-cut) 0,
+    calc(100% - var(--sk-cut)) 0,
+    100% var(--sk-cut),
+    100% calc(100% - var(--sk-cut)),
+    calc(100% - var(--sk-cut)) 100%,
+    var(--sk-cut) 100%,
+    0 calc(100% - var(--sk-cut)),
+    0 var(--sk-cut)
+  );
+  transition: background-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+}
+
+.skill-chamfer-btn:hover {
+  background: var(--theme-accent, #d94e28);
+}
+
+.skill-chamfer-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--theme-bg, #f4f3ef);
+  color: var(--theme-ink, #121212);
+  clip-path: polygon(
+    var(--sk-inner-cut) 0,
+    calc(100% - var(--sk-inner-cut)) 0,
+    100% var(--sk-inner-cut),
+    100% calc(100% - var(--sk-inner-cut)),
+    calc(100% - var(--sk-inner-cut)) 100%,
+    var(--sk-inner-cut) 100%,
+    0 calc(100% - var(--sk-inner-cut)),
+    0 var(--sk-inner-cut)
+  );
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.skill-chamfer-btn:hover .skill-chamfer-btn-inner {
+  color: var(--theme-accent, #d94e28);
+}
+
+.skill-chamfer-btn.is-solid .skill-chamfer-btn-inner {
+  background: var(--theme-ink, #121212);
+  color: var(--theme-bg, #f4f3ef);
+}
+
+.skill-chamfer-btn.is-accent {
+  background: var(--theme-accent, #d94e28);
+}
+
+.skill-chamfer-btn.is-accent .skill-chamfer-btn-inner {
+  background: var(--theme-accent, #d94e28);
+  color: #f4f3ef;
+}
+
+.skill-chamfer-step {
+  clip-path: polygon(
+    28% 0,
+    72% 0,
+    100% 28%,
+    100% 72%,
+    72% 100%,
+    28% 100%,
+    0 72%,
+    0 28%
+  );
+  transition: transform 220ms ease, background-color 220ms ease, opacity 220ms ease;
+}
+
+.neural-node-shell {
+  --node-on: 0;
+  --sk-cut: 28%;
+  position: absolute;
+  transform: translate(-50%, -50%) scale(calc(0.84 + var(--node-on) * 0.22));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px;
+  background: color-mix(
+    in srgb,
+    var(--node-color, var(--theme-accent, #d94e28)) calc(var(--node-on) * 100%),
+    var(--theme-border, rgba(18, 18, 18, 0.34))
+  );
+  clip-path: polygon(
+    26% 0,
+    74% 0,
+    100% 26%,
+    100% 74%,
+    74% 100%,
+    26% 100%,
+    0 74%,
+    0 26%
+  );
+  filter: drop-shadow(
+    0 0 calc(var(--node-on) * 10px)
+      color-mix(in srgb, var(--node-color, var(--theme-accent, #d94e28)) calc(var(--node-on) * 58%), transparent)
+  );
+  will-change: transform, filter;
+  pointer-events: none;
+}
+
+.neural-node-cavity {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--theme-bg, #f4f3ef);
+  clip-path: polygon(
+    24% 0,
+    76% 0,
+    100% 24%,
+    100% 76%,
+    76% 100%,
+    24% 100%,
+    0 76%,
+    0 24%
+  );
+}
+
+.neural-node-core {
+  width: 48%;
+  height: 48%;
+  background: var(--node-color, var(--theme-accent, #d94e28));
+  opacity: calc(0.10 + var(--node-on) * 0.90);
+  transform: scale(calc(0.45 + var(--node-on) * 0.55));
+  clip-path: polygon(
+    26% 0,
+    74% 0,
+    100% 26%,
+    100% 74%,
+    74% 100%,
+    26% 100%,
+    0 74%,
+    0 26%
+  );
+}
+
+.skill-stage-admin-card {
+  --sk-cut: 10px;
+  --sk-b: 1px;
+  --sk-border: var(--theme-border, rgba(18, 18, 18, 0.22));
+  --sk-fill: var(--theme-bg, #f4f3ef);
+  --sk-inner-cut: calc(var(--sk-cut) - 0.58579 * var(--sk-b));
+  display: block;
+  width: 100%;
+  padding: var(--sk-b);
+  background: var(--sk-border);
+  clip-path: polygon(
+    var(--sk-cut) 0,
+    calc(100% - var(--sk-cut)) 0,
+    100% var(--sk-cut),
+    100% calc(100% - var(--sk-cut)),
+    calc(100% - var(--sk-cut)) 100%,
+    var(--sk-cut) 100%,
+    0 calc(100% - var(--sk-cut)),
+    0 var(--sk-cut)
+  );
+}
+
+.skill-stage-admin-card-inner {
+  width: 100%;
+  background: var(--sk-fill);
+  padding: 16px;
+  clip-path: polygon(
+    var(--sk-inner-cut) 0,
+    calc(100% - var(--sk-inner-cut)) 0,
+    100% var(--sk-inner-cut),
+    100% calc(100% - var(--sk-inner-cut)),
+    calc(100% - var(--sk-inner-cut)) 100%,
+    var(--sk-inner-cut) 100%,
+    0 calc(100% - var(--sk-inner-cut)),
+    0 var(--sk-inner-cut)
+  );
+}
+
+@media (max-height: 539px) and (orientation: landscape) {
+  .skill-hud-compact-hide {
+    display: none !important;
+  }
+  .skill-hud-bar {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .skill-hud-axis-hide-xs {
+    display: none !important;
   }
 }

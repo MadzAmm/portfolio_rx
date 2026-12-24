@@ -6726,6 +6726,7 @@ const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
   stateRef = null,
 }) {
   const rootRef = useRef(null);
+  const [tail, setTail] = useState(null);
   const strokeColor = 'var(--theme-ink, #121212)';
   const resolvedAccent = `var(--theme-accent, ${accentColor})`;
 
@@ -6733,13 +6734,103 @@ const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
     const root = rootRef.current;
     if (!root || !stateRef) return;
     stateRef.current = {
-      draws: Array.from(root.querySelectorAll('.portal-circuit-draw')),
-      pulses: Array.from(root.querySelectorAll('.portal-circuit-pulse')),
-      nodes: Array.from(root.querySelectorAll('.portal-circuit-node')),
+      draws: Array.from(
+        root.querySelectorAll('.honors-circuit-svg .portal-circuit-draw'),
+      ),
+      pulses: Array.from(
+        root.querySelectorAll('.honors-circuit-svg .portal-circuit-pulse'),
+      ),
+      nodes: Array.from(
+        root.querySelectorAll('.honors-circuit-svg .portal-circuit-node'),
+      ),
     };
     // Match PortalExit fully-drawn state at seam immediately on mount
     applyCircuitProgress(stateRef, 1, 0.25, 0.9);
   }, [stateRef]);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof window === 'undefined') return undefined;
+
+    let rafId = 0;
+    const measureTail = () => {
+      const rootRect = root.getBoundingClientRect();
+      if (rootRect.width <= 0 || rootRect.height <= 0) return;
+
+      const svgs = root.querySelectorAll('.honors-circuit-svg');
+      let activeSvg = null;
+      for (const s of svgs) {
+        const sr = s.getBoundingClientRect();
+        if (
+          sr.width > 0 &&
+          sr.height > 0 &&
+          window.getComputedStyle(s).display !== 'none'
+        ) {
+          activeSvg = s;
+          break;
+        }
+      }
+      if (!activeSvg) return;
+
+      const svgRect = activeSvg.getBoundingClientRect();
+      const tailTop = svgRect.bottom - rootRect.top;
+      const tailH = rootRect.height - tailTop;
+      if (tailH <= 1.5) {
+        setTail((prev) => (prev === null ? prev : null));
+        return;
+      }
+
+      const vb = activeSvg.viewBox && activeSvg.viewBox.baseVal;
+      const vw = vb && vb.width > 0 ? vb.width : 1440;
+      const vh = vb && vb.height > 0 ? vb.height : 900;
+      const isPort = vw < 800;
+      const scale = Math.max(svgRect.width / vw, svgRect.height / vh);
+      const offX = (svgRect.width - vw * scale) * 0.5;
+      const baseX = svgRect.left - rootRect.left + offX;
+
+      const next = {
+        w: Math.round(rootRect.width * 10) / 10,
+        top: Math.round(tailTop * 10) / 10,
+        h: Math.round(tailH * 10) / 10,
+        xL: Math.round((baseX + (isPort ? 54 : 410) * scale) * 10) / 10,
+        xR: Math.round((baseX + (isPort ? 376 : 1030) * scale) * 10) / 10,
+      };
+      setTail((prev) => {
+        if (
+          prev &&
+          Math.abs(prev.w - next.w) < 0.4 &&
+          Math.abs(prev.top - next.top) < 0.4 &&
+          Math.abs(prev.h - next.h) < 0.4 &&
+          Math.abs(prev.xL - next.xL) < 0.4 &&
+          Math.abs(prev.xR - next.xR) < 0.4
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    };
+
+    const schedule = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measureTail);
+    };
+
+    measureTail();
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(schedule);
+      ro.observe(root);
+      root.querySelectorAll('.honors-circuit-svg').forEach((s) => ro.observe(s));
+    }
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('orientationchange', schedule);
+    };
+  }, []);
 
   const renderSvg = (cls, viewBox, traces, nodes, strokeW) => (
     <svg
@@ -6835,6 +6926,51 @@ const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
         HONORS_PORTRAIT_TRACES,
         HONORS_PORTRAIT_NODES,
         1.1,
+      )}
+      {tail && (
+        <svg
+          className='honors-circuit-tail'
+          viewBox={`0 0 ${tail.w} ${tail.h + 1}`}
+          style={{
+            top: `${tail.top - 0.5}px`,
+            height: `${tail.h + 1}px`,
+          }}
+          fill='none'
+          aria-hidden='true'>
+          {[tail.xL, tail.xR].map((tx, idx) => {
+            const d = `M ${tx} 0 V ${tail.h + 1}`;
+            return (
+              <g key={idx}>
+                <path
+                  className='portal-circuit-rail'
+                  d={d}
+                  stroke={strokeColor}
+                  strokeWidth={1.1}
+                  strokeLinecap='round'
+                  vectorEffect='non-scaling-stroke'
+                />
+                <path
+                  className='portal-circuit-draw'
+                  d={d}
+                  stroke={strokeColor}
+                  strokeWidth={1.45}
+                  strokeLinecap='round'
+                  vectorEffect='non-scaling-stroke'
+                />
+                <path
+                  className='portal-circuit-pulse honors-tail-pulse'
+                  d={d}
+                  stroke={resolvedAccent}
+                  strokeWidth={2.15}
+                  strokeLinecap='round'
+                  pathLength='1000'
+                  strokeDasharray='105 895'
+                  vectorEffect='non-scaling-stroke'
+                />
+              </g>
+            );
+          })}
+        </svg>
       )}
     </div>
   );
@@ -7269,7 +7405,65 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             </div>
           )}
 
-          <div style={{ minHeight: '100px' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              minHeight: '100px',
+            }}>
+            {items.map((it, gIdx) => (
+              <div
+                key={`ghost-text-${it.id || gIdx}`}
+                aria-hidden='true'
+                style={{
+                  gridArea: '1 / 1',
+                  visibility: 'hidden',
+                  pointerEvents: 'none',
+                  userSelect: 'none',
+                  minWidth: 0,
+                }}>
+                <div style={{ overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '6px',
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: '11px',
+                      fontWeight: 700,
+                    }}>
+                    <span>{it.metric}</span>
+                    <span>
+                      {it.issuer} · {it.year}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+                  <h3
+                    style={{
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)',
+                      fontWeight: 800,
+                      letterSpacing: '-0.03em',
+                      lineHeight: 1.15,
+                    }}>
+                    {it.title}
+                  </h3>
+                </div>
+                <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+                  <p
+                    style={{
+                      fontSize: '0.92rem',
+                      lineHeight: 1.55,
+                    }}>
+                    {it.summary}
+                  </p>
+                </div>
+              </div>
+            ))}
+            <div style={{ gridArea: '1 / 1', minWidth: 0 }}>
             <AnimatePresence mode='wait'>
               <motion.div key={`stage-text-${current.id || safeActiveIndex}`}>
                 <div style={{ overflow: 'hidden' }}>
@@ -7337,6 +7531,7 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                 </div>
               </motion.div>
             </AnimatePresence>
+            </div>
           </div>
         </div>
 
@@ -7355,23 +7550,51 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
           flexWrap: 'wrap',
           gap: '12px',
         }}>
-        <AnimatePresence mode='wait'>
-          <motion.div
-            key={`slot-cat-${safeActiveIndex}`}
-            initial={{ y: '100%' }}
-            animate={{ y: '0%' }}
-            exit={{ y: '-100%' }}
-            transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
-            style={{
-              fontFamily: "'Instrument Serif', Georgia, serif",
-              fontStyle: 'italic',
-              fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
-              color: 'var(--theme-ink, #121212)',
-              lineHeight: 1.1,
-            }}>
-            {current.index} — {current.category}
-          </motion.div>
-        </AnimatePresence>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            flex: '1 1 auto',
+            minWidth: 0,
+            overflow: 'hidden',
+          }}>
+          {items.map((it, gIdx) => (
+            <div
+              key={`ghost-cat-${it.id || gIdx}`}
+              aria-hidden='true'
+              style={{
+                gridArea: '1 / 1',
+                visibility: 'hidden',
+                pointerEvents: 'none',
+                userSelect: 'none',
+                fontFamily: "'Instrument Serif', Georgia, serif",
+                fontStyle: 'italic',
+                fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
+                lineHeight: 1.1,
+              }}>
+              {it.index} — {it.category}
+            </div>
+          ))}
+          <div style={{ gridArea: '1 / 1', minWidth: 0, overflow: 'hidden' }}>
+            <AnimatePresence mode='wait'>
+              <motion.div
+                key={`slot-cat-${safeActiveIndex}`}
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                exit={{ y: '-100%' }}
+                transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+                style={{
+                  fontFamily: "'Instrument Serif', Georgia, serif",
+                  fontStyle: 'italic',
+                  fontSize: 'clamp(1.35rem, 3vw, 2.4rem)',
+                  color: 'var(--theme-ink, #121212)',
+                  lineHeight: 1.1,
+                }}>
+                {current.index} — {current.category}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
 
         <RollingLink
           href={current.verify_url || '/projects#credentials'}
@@ -7427,389 +7650,1662 @@ function PixelMatrixWord({ text = 'T-04', accentColor = '#D94E28' }) {
   );
 }
 
-export function PinnedPipelineSequence({ accentColor = '#D94E28' }) {
-  const sectionRef = useRef(null);
-  const [stepIdx, setStepIdx] = useState(0);
-  const [progressPct, setProgressPct] = useState(0);
+const DEFAULT_SKILL_STACK_FALLBACK = [
+  { id: 'sk-1', index: '01', name: 'PANDAS', category: 'DATA WRANGLING', detail: 'GroupBy · Telemetry Pipelines', accent: false },
+  { id: 'sk-2', index: '02', name: 'NUMPY', category: 'NUMERICAL COMPUTING', detail: 'Vectorized Arrays · Linear Ops', accent: false },
+  { id: 'sk-3', index: '03', name: 'MATPLOTLIB', category: 'DATA VISUALIZATION', detail: 'OO API · Diagnostics & KDE', accent: true },
+  { id: 'sk-4', index: '04', name: 'SCIPY', category: 'STATISTICAL TESTS', detail: 'Parametric & Non-Parametric', accent: false },
+  { id: 'sk-5', index: '05', name: 'STATSMODELS', category: 'INFERENCE ENGINE', detail: 'Regression · Diagnostic Checks', accent: false },
+  { id: 'sk-6', index: '06', name: 'SCIKIT-LEARN', category: 'MACHINE LEARNING', detail: 'Pipelines · CV & Feature Ops', accent: true },
+  { id: 'sk-7', index: '07', name: 'LIGHTGBM', category: 'GRADIENT BOOSTING', detail: 'Tabular Modeling · Regularized', accent: false },
+  { id: 'sk-8', index: '08', name: 'SHAP', category: 'MODEL EXPLAINABILITY', detail: 'Attribution · Bias & Audit', accent: false },
+  { id: 'sk-9', index: '09', name: 'PYTORCH', category: 'DEEP LEARNING', detail: 'Tensors · Neural Architectures', accent: true },
+  { id: 'sk-10', index: '10', name: 'SQL', category: 'RELATIONAL QUERY', detail: 'CTEs · Window Analytics', accent: false },
+];
 
-  const steps = [
-    {
-      code: 'T-04',
-      title: 'INGESTION & SCHEMA AUDIT',
-      desc: 'Validasi tipe data, deteksi duplikasi, dan isolasi anomali dari sumber mentah.',
-    },
-    {
-      code: 'T-03',
-      title: 'STATISTICAL HYPOTHESIS',
-      desc: 'Uji normalitas, homoskedastisitas, dan korelasi non-parametrik dengan ukuran efek.',
-    },
-    {
-      code: 'T-02',
-      title: 'PREDICTIVE CALIBRATION',
-      desc: 'Pelatihan model regresi/klasifikasi tervalidasi silang dengan latensi sub-30ms.',
-    },
-    {
-      code: 'T-00',
-      title: 'PRODUCTION DEPLOYMENT',
-      desc: 'Integrasi penuh ke antarmuka Reflex/PostgreSQL dengan pemantauan telemetri aktif.',
-    },
+const EXTRA_SKILL_GLYPHS = {
+  '+': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  '/': [
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  '_': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1],
+  ],
+  '#': [
+    [0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0],
+    [1, 1, 1, 1, 1],
+    [0, 1, 0, 1, 0],
+    [1, 1, 1, 1, 1],
+    [0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0],
+  ],
+  ':': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  '(': [
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 1, 0],
+  ],
+  ')': [
+    [0, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+  ],
+  '!': [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  ' ': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+};
+
+function _splitSkillLines(rawName, shouldWrap) {
+  const clean = String(rawName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!clean) return ['ML'];
+  if (clean.includes(' ') && (shouldWrap || clean.length > 13)) {
+    const parts = clean.split(' ');
+    if (parts.length === 2) return parts;
+    const mid = Math.ceil(clean.length / 2);
+    let bestSplit = 1;
+    let bestDiff = Infinity;
+    let acc = 0;
+    for (let i = 0; i < parts.length - 1; i++) {
+      acc += parts[i].length + (i > 0 ? 1 : 0);
+      const diff = Math.abs(acc - mid);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestSplit = i + 1;
+      }
+    }
+    return [parts.slice(0, bestSplit).join(' '), parts.slice(bestSplit).join(' ')];
+  }
+  if (clean.includes('-') && (shouldWrap ? clean.length >= 8 : clean.length > 14)) {
+    const hIdx = clean.indexOf('-');
+    if (hIdx > 0 && hIdx < clean.length - 1) {
+      return [clean.slice(0, hIdx + 1), clean.slice(hIdx + 1)];
+    }
+  }
+  if (shouldWrap && clean.length >= 10) {
+    const mid = Math.ceil(clean.length / 2);
+    return [clean.slice(0, mid), clean.slice(mid)];
+  }
+  return [clean];
+}
+
+function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
+  const lines = _splitSkillLines(name, isPortrait);
+  const maxLen = lines.reduce((m, w) => Math.max(m, w.length), 1);
+  // Adaptive micro-pixel subdivision for crisp ~60% hero aesthetic + steady 60fps
+  const SUB = maxLen <= 6 ? 5 : maxLen <= 10 ? 4 : 3;
+  const CHAR_COLS = 5 * SUB;
+  const CHAR_ROWS = 7 * SUB;
+  const CHAR_GAP = SUB;
+  const LINE_GAP = Math.round(SUB * 2.2);
+
+  let maxCols = 0;
+  const lineWidths = lines.map((w) => {
+    const lw = w.length * CHAR_COLS + Math.max(0, w.length - 1) * CHAR_GAP;
+    if (lw > maxCols) maxCols = lw;
+    return lw;
+  });
+  const totalRows = lines.length * CHAR_ROWS + Math.max(0, lines.length - 1) * LINE_GAP;
+
+  const isHorizontal = skillIdx % 2 === 1;
+  const hDir = skillIdx % 4 === 1 ? -1 : 1; // R->L then L->R alternating
+
+  const activePixels = [];
+  const ghostPixels = [];
+  let idCounter = skillIdx * 997 + 1;
+
+  lines.forEach((word, lineIdx) => {
+    const xLineStart = (maxCols - lineWidths[lineIdx]) * 0.5;
+    const yLineStart = lineIdx * (CHAR_ROWS + LINE_GAP);
+    for (let ci = 0; ci < word.length; ci++) {
+      const ch = word[ci];
+      const glyph =
+        PIXEL_GLYPHS[ch] ||
+        EXTRA_SKILL_GLYPHS[ch] ||
+        EXTRA_SKILL_GLYPHS[' '];
+      const xOffset = xLineStart + ci * (CHAR_COLS + CHAR_GAP);
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          const isOn = glyph[r][c] === 1;
+          for (let sr = 0; sr < SUB; sr++) {
+            for (let sc = 0; sc < SUB; sc++) {
+              const gx = xOffset + c * SUB + sc;
+              const gy = yLineStart + r * SUB + sr;
+              if (!isOn) {
+                if (ch !== ' ' && sr % Math.max(2, SUB - 1) === 0 && sc % Math.max(2, SUB - 1) === 0) {
+                  ghostPixels.push({ gx, gy });
+                }
+                continue;
+              }
+              const h1 = (((idCounter + 1) * 2654435761) >>> 0) / 4294967295;
+              const h2 = (((idCounter + 17) * 1597334677) >>> 0) / 4294967295;
+              const nx = gx / Math.max(1, maxCols) - 0.5;
+              const ny = gy / Math.max(1, totalRows) - 0.5;
+              const centerDist = Math.sqrt(nx * nx + ny * ny);
+              const radialAngle = Math.atan2(ny, nx) + (h1 - 0.5) * 1.35;
+
+              let enterNX;
+              let enterNY;
+              let exitNX;
+              let exitNY;
+              let enterDelay;
+              let breakStart;
+
+              if (isHorizontal) {
+                // Sweep in along X like horizontal scroll, continue out along same X direction
+                enterNX = -hDir * (0.44 + h2 * 0.46);
+                enterNY = (h1 - 0.5) * 0.24 + ny * 0.14;
+                exitNX = hDir * (0.42 + h2 * 0.48) + Math.cos(radialAngle) * 0.12;
+                exitNY = (h1 - 0.5) * 0.22 - 0.04 + ny * 0.16;
+                const leadOrder = hDir < 0 ? 0.5 - nx : 0.5 + nx;
+                enterDelay = Math.max(0, Math.min(0.16, leadOrder * 0.10 + h1 * 0.06));
+                breakStart = Math.max(0, Math.min(0.16, (1 - leadOrder) * 0.10 + h2 * 0.06));
+              } else {
+                // Vertical parallax rush in from bottom (subset from top), blast upward & scatter
+                const fromTop = h2 > 0.78 ? -1 : 1;
+                enterNX = (h1 - 0.5) * 0.30 + nx * 0.18;
+                enterNY = fromTop * (0.36 + h2 * 0.42);
+                exitNX = Math.cos(radialAngle) * (0.14 + h2 * 0.18);
+                exitNY = -(0.34 + h1 * 0.44);
+                enterDelay = Math.max(0, Math.min(0.16, (0.5 - ny) * 0.08 + h1 * 0.08));
+                breakStart = Math.max(0, Math.min(0.16, (ny + 0.5) * 0.08 + centerDist * 0.05 + h2 * 0.04));
+              }
+
+              activePixels.push({
+                gx,
+                gy,
+                enterNX,
+                enterNY,
+                exitNX,
+                exitNY,
+                enterDelay,
+                breakStart,
+                isGlow: h1 > 0.76,
+                isEmber: isAccent || h2 > 0.42,
+                flickerPhase: h2 * Math.PI * 2,
+                flickerSpeed: 2.0 + h1 * 2.8,
+              });
+              idCounter++;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  return {
+    activePixels,
+    ghostPixels,
+    maxCols,
+    totalRows,
+    charRows: CHAR_ROWS,
+    lineCount: lines.length,
+    isAccent,
+    isHorizontal,
+    hDir,
+  };
+}
+
+function _buildNeuralTopology(isPortrait, seamX = null) {
+  const _f = (n) => Math.round(n * 10) / 10;
+  if (isPortrait) {
+    // Portrait 430x900: vertical top -> bottom MLP
+    const layers = [
+      { label: 'IN', xs: [110, 215, 320], y: 230 },
+      { label: 'H1', xs: [64, 140, 215, 290, 366], y: 374 },
+      { label: 'H2', xs: [110, 215, 320], y: 518 },
+      { label: 'OUT', xs: [215], y: 662 },
+    ];
+    const nodes = [];
+    const layerCoords = [];
+    layers.forEach((L, li) => {
+      const group = [];
+      L.xs.forEach((x, ni) => {
+        const node = { id: `p-l${li}-n${ni}`, x, y: L.y, layer: li, isOut: li === 3, isIn: li === 0 };
+        nodes.push(node);
+        group.push(node);
+      });
+      layerCoords.push(group);
+    });
+    const synapses = [];
+    for (let li = 0; li < layerCoords.length - 1; li++) {
+      const a = layerCoords[li];
+      const b = layerCoords[li + 1];
+      a.forEach((n1, i1) => {
+        b.forEach((n2, i2) => {
+          const midY = (n1.y + n2.y) * 0.5;
+          const d = `M ${n1.x} ${n1.y} C ${n1.x} ${midY}, ${n2.x} ${midY}, ${n2.x} ${n2.y}`;
+          synapses.push({
+            id: `ps-${li}-${i1}-${i2}`,
+            layer: li,
+            d,
+            x1: n1.x,
+            y1: n1.y,
+            x2: n2.x,
+            y2: n2.y,
+            highlight: (i1 + i2 + li) % 3 === 0,
+            phase: ((i1 * 7 + i2 * 13 + li * 5) % 10) / 10,
+          });
+        });
+      });
+    }
+    const labelPlates = layers.map((L, li) => ({
+      id: `pl-${li}`,
+      text: `${L.label} · 0${L.xs.length}`,
+      x: 215,
+      y: li === 0 ? L.y - 54 : li === 3 ? L.y + 52 : L.y - 34,
+      align: 'center',
+    }));
+    return {
+      vw: 430,
+      vh: 900,
+      nodes,
+      synapses,
+      labelPlates,
+      // Exact seam from HonorsCircuitOverlay portrait bottom (default x=54, x=376)
+      ...(() => {
+        const lX = _f(Math.max(10, Math.min(180, seamX ? seamX.leftX : 54)));
+        const rX = _f(Math.max(250, Math.min(420, seamX ? seamX.rightX : 376)));
+        const railLeft =
+          lX >= 26
+            ? `M ${lX} 0 L ${lX} 22 L 26 ${_f(22 + (lX - 26))} L 26 786 L 66 826 L 194 826 L 206 838 L 206 900`
+            : `M ${lX} 0 L ${lX} 14 L 26 ${_f(14 + (26 - lX))} L 26 786 L 66 826 L 194 826 L 206 838 L 206 900`;
+        const railRight =
+          rX <= 404
+            ? `M ${rX} 0 L ${rX} 22 L 404 ${_f(22 + (404 - rX))} L 404 786 L 364 826 L 236 826 L 224 838 L 224 900`
+            : `M ${rX} 0 L ${rX} 14 L 404 ${_f(14 + (rX - 404))} L 404 786 L 364 826 L 236 826 L 224 838 L 224 900`;
+        const spLX = lX >= 26 ? lX : 26;
+        const spLY = lX >= 26 ? 22 : 56;
+        const spRX = rX <= 404 ? rX : 404;
+        const spRY = rX <= 404 ? 22 : 56;
+        return {
+          railLeft,
+          railRight,
+          inputSpurs: [
+            `M ${spLX} ${spLY} L ${spLX} 102 L 110 158 L 110 230`,
+            `M ${spLX} 102 L 185 102 L 215 132 L 215 230`,
+            `M ${spRX} ${spRY} L ${spRX} 102 L 320 158 L 320 230`,
+          ],
+        };
+      })(),
+      outputSpurs: [
+        'M 215 662 L 215 768 L 206 777 L 206 900',
+        'M 215 662 L 215 768 L 224 777 L 224 900',
+      ],
+      centerExit: 'M 215 662 L 215 892',
+    };
+  }
+
+  // Landscape 1440x900: horizontal left -> right MLP
+  const layers = [
+    { label: 'INPUT', x: 292, ys: [292, 396, 504, 608] },
+    { label: 'HIDDEN 01', x: 572, ys: [212, 307, 402, 498, 593, 688] },
+    { label: 'HIDDEN 02', x: 868, ys: [292, 396, 504, 608] },
+    { label: 'OUTPUT', x: 1148, ys: [396, 504] },
   ];
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: '+=1150',
-        pin: true,
-        scrub: 0.4,
-        onUpdate: (self) => {
-          const p = self.progress;
-          setProgressPct(Math.round(p * 100));
-          if (p < 0.25) setStepIdx(0);
-          else if (p < 0.5) setStepIdx(1);
-          else if (p < 0.75) setStepIdx(2);
-          else setStepIdx(3);
-        },
+  const nodes = [];
+  const layerCoords = [];
+  layers.forEach((L, li) => {
+    const group = [];
+    L.ys.forEach((y, ni) => {
+      const node = { id: `l-l${li}-n${ni}`, x: L.x, y, layer: li, isOut: li === 3, isIn: li === 0 };
+      nodes.push(node);
+      group.push(node);
+    });
+    layerCoords.push(group);
+  });
+  const synapses = [];
+  for (let li = 0; li < layerCoords.length - 1; li++) {
+    const a = layerCoords[li];
+    const b = layerCoords[li + 1];
+    a.forEach((n1, i1) => {
+      b.forEach((n2, i2) => {
+        const midX = (n1.x + n2.x) * 0.5;
+        const d = `M ${n1.x} ${n1.y} C ${midX} ${n1.y}, ${midX} ${n2.y}, ${n2.x} ${n2.y}`;
+        synapses.push({
+          id: `ls-${li}-${i1}-${i2}`,
+          layer: li,
+          d,
+          x1: n1.x,
+          y1: n1.y,
+          x2: n2.x,
+          y2: n2.y,
+          highlight: (i1 + i2 + li) % 3 === 0,
+          phase: ((i1 * 7 + i2 * 13 + li * 5) % 10) / 10,
+        });
       });
     });
+  }
+  const labelPlates = layers.map((L, li) => ({
+    id: `ll-${li}`,
+    text: `${L.label} · 0${L.ys.length}`,
+    x: L.x,
+    y: 742,
+    align: 'center',
+  }));
+  return {
+    vw: 1440,
+    vh: 900,
+    nodes,
+    synapses,
+    labelPlates,
+    // Exact seam from HonorsCircuitOverlay landscape bottom (default x=410, x=1030)
+    ...(() => {
+      const lX = _f(Math.max(20, Math.min(680, seamX ? seamX.leftX : 410)));
+      const rX = _f(Math.max(760, Math.min(1420, seamX ? seamX.rightX : 1030)));
+      const railLeft =
+        lX >= 170
+          ? `M ${lX} 0 L ${lX} 28 L ${_f(lX - 42)} 70 L 128 70 L 88 110 L 88 746 L 128 786 L 660 786 L 700 826 L 700 900`
+          : lX >= 88
+            ? `M ${lX} 0 L ${lX} 70 L 88 ${_f(70 + (lX - 88))} L 88 746 L 128 786 L 660 786 L 700 826 L 700 900`
+            : `M ${lX} 0 L ${lX} 28 L 88 ${_f(28 + (88 - lX))} L 88 746 L 128 786 L 660 786 L 700 826 L 700 900`;
+      const railRight =
+        rX <= 1270
+          ? `M ${rX} 0 L ${rX} 28 L ${_f(rX + 42)} 70 L 1312 70 L 1352 110 L 1352 746 L 1312 786 L 780 786 L 740 826 L 740 900`
+          : rX <= 1352
+            ? `M ${rX} 0 L ${rX} 70 L 1352 ${_f(70 + (1352 - rX))} L 1352 746 L 1312 786 L 780 786 L 740 826 L 740 900`
+            : `M ${rX} 0 L ${rX} 28 L 1352 ${_f(28 + (rX - 1352))} L 1352 746 L 1312 786 L 780 786 L 740 826 L 740 900`;
+      return { railLeft, railRight };
+    })(),
+    inputSpurs: [
+      'M 88 252 L 128 292 L 292 292',
+      'M 88 356 L 128 396 L 292 396',
+      'M 88 464 L 128 504 L 292 504',
+      'M 88 568 L 128 608 L 292 608',
+    ],
+    outputSpurs: [
+      'M 1148 396 L 1312 396 L 1352 436',
+      'M 1148 504 L 1312 504 L 1352 544',
+      'M 1148 396 L 1218 396 L 1218 450 L 1188 756 L 758 756 L 720 794 L 720 900',
+      'M 1148 504 L 1218 504 L 1218 450',
+    ],
+    centerExit: 'M 720 794 L 720 894',
+  };
+}
 
-    mm.add('(max-width: 1023px), (max-height: 619px)', () => {
-      setProgressPct(25);
-    });
+export function PinnedPipelineSequence({
+  skills = [],
+  accentColor = '#D94E28',
+}) {
+  const trackRef = useRef(null);
+  const stageRef = useRef(null);
+  const canvasRef = useRef(null);
+  const parallaxRailRef = useRef(null);
+  const networkWrapRef = useRef(null);
+  const skillMetaRef = useRef(null);
+  const railLeftRef = useRef(null);
+  const railRightRef = useRef(null);
+  const pulseLeftRef = useRef(null);
+  const pulseRightRef = useRef(null);
+  const centerExitRef = useRef(null);
+  const spurRefs = useRef([]);
+  const outSpurRefs = useRef([]);
+  const synDrawRefs = useRef([]);
+  const synPulseRefs = useRef([]);
+  const nodeRefs = useRef([]);
+  const labelPlateRefs = useRef([]);
+  const finaleBadgeRef = useRef(null);
 
-    return () => mm.revert();
+  const progressTargetRef = useRef(0);
+  const colorsRef = useRef({
+    bg: '#F4F3EF',
+    ink: '#121212',
+    accent: accentColor,
+    border: 'rgba(18,18,18,0.22)',
+  });
+  const activeIdxRef = useRef(-1);
+  const activeModeRef = useRef('skill');
+
+  const [isPortrait, setIsPortrait] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [hudState, setHudState] = useState({ idx: 0, mode: 'skill' });
+  const [seamX, setSeamX] = useState(null);
+
+  useLayoutEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || typeof window === 'undefined') return undefined;
+
+    let ro = null;
+    let rafId = 0;
+
+    const measure = () => {
+      const honorsOverlay = document.querySelector('.honors-circuit-overlay');
+      if (!honorsOverlay) {
+        setSeamX((prev) => (prev === null ? prev : null));
+        return;
+      }
+      const svgs = honorsOverlay.querySelectorAll('.honors-circuit-svg');
+      let activeSvg = null;
+      for (const s of svgs) {
+        const sr = s.getBoundingClientRect();
+        if (
+          sr.width > 0 &&
+          sr.height > 0 &&
+          window.getComputedStyle(s).display !== 'none'
+        ) {
+          activeSvg = s;
+          break;
+        }
+      }
+      const stageRect = stageEl.getBoundingClientRect();
+      if (!activeSvg || stageRect.width <= 0) return;
+
+      const hRect = activeSvg.getBoundingClientRect();
+      const vb = activeSvg.viewBox && activeSvg.viewBox.baseVal;
+      const hVw = vb && vb.width > 0 ? vb.width : isPortrait ? 430 : 1440;
+      const hVh = vb && vb.height > 0 ? vb.height : 900;
+      const hIsPortrait = hVw < 800;
+      const vxL = hIsPortrait ? 54 : 410;
+      const vxR = hIsPortrait ? 376 : 1030;
+
+      const hScale = Math.max(hRect.width / hVw, hRect.height / hVh);
+      const hOffX = (hRect.width - hVw * hScale) * 0.5;
+      const pxL = hRect.left + hOffX + vxL * hScale;
+      const pxR = hRect.left + hOffX + vxR * hScale;
+
+      const tVw = isPortrait ? 430 : 1440;
+      const leftX = Math.round(((pxL - stageRect.left) / stageRect.width) * tVw * 10) / 10;
+      const rightX = Math.round(((pxR - stageRect.left) / stageRect.width) * tVw * 10) / 10;
+      if (!Number.isFinite(leftX) || !Number.isFinite(rightX)) return;
+
+      setSeamX((prev) => {
+        if (
+          prev &&
+          prev.isPortrait === isPortrait &&
+          Math.abs(prev.leftX - leftX) < 0.25 &&
+          Math.abs(prev.rightX - rightX) < 0.25
+        ) {
+          return prev;
+        }
+        return { isPortrait, leftX, rightX };
+      });
+    };
+
+    const schedule = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const honorsEl = document.querySelector('.honors-circuit-overlay');
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(schedule);
+      ro.observe(stageEl);
+      if (honorsEl) {
+        ro.observe(honorsEl);
+        honorsEl.querySelectorAll('.honors-circuit-svg').forEach((s) => ro.observe(s));
+      }
+    }
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('orientationchange', schedule);
+    };
+  }, [isPortrait]);
+
+  const normalizedSkills = useMemo(() => {
+    const src =
+      Array.isArray(skills) && skills.length > 0
+        ? skills
+        : DEFAULT_SKILL_STACK_FALLBACK;
+    return src
+      .filter((s) => s && s.visible !== false && String(s.name || '').trim() !== '')
+      .map((s, idx) => {
+        const rawAccent = s.accent;
+        const isAcc =
+          rawAccent === true ||
+          rawAccent === 1 ||
+          String(rawAccent).toLowerCase() === 'true' ||
+          String(rawAccent) === '1';
+        return {
+          id: String(s.id || `sk-${idx + 1}`),
+          index: String(s.index || String(idx + 1).padStart(2, '0')),
+          name: String(s.name || '').trim().toUpperCase(),
+          category: String(s.category || 'ML / DATA SCIENCE').trim().toUpperCase(),
+          detail: String(s.detail || '').trim(),
+          accent: isAcc,
+        };
+      });
+  }, [skills]);
+
+  const effectiveSkills =
+    normalizedSkills.length > 0 ? normalizedSkills : DEFAULT_SKILL_STACK_FALLBACK;
+
+  // Dynamic scroll budget proportional to skill count (still includes generous neural finale)
+  const skillCount = effectiveSkills.length;
+  const skillEnd = skillCount / (skillCount + 1.85);
+  const trackVh = Math.max(
+    300,
+    Math.round(
+      (isPortrait ? skillCount * 58 + 150 : skillCount * 74 + 205),
+    ),
+  );
+
+  // Sync theme variables live with Theme Slider (0..100)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const syncColors = () => {
+      const styles = getComputedStyle(document.documentElement);
+      colorsRef.current = {
+        bg: styles.getPropertyValue('--theme-bg').trim() || '#F4F3EF',
+        ink: styles.getPropertyValue('--theme-ink').trim() || '#121212',
+        accent: styles.getPropertyValue('--theme-accent').trim() || accentColor,
+        border:
+          styles.getPropertyValue('--theme-border').trim() ||
+          'rgba(18,18,18,0.22)',
+      };
+    };
+    syncColors();
+    window.addEventListener('mhd-theme-change', syncColors);
+    return () => window.removeEventListener('mhd-theme-change', syncColors);
+  }, [accentColor]);
+
+  // Track viewport orientation + reduced motion
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const syncMeta = () => {
+      setIsPortrait(window.innerWidth < window.innerHeight);
+      setReducedMotion(Boolean(mq?.matches));
+    };
+    syncMeta();
+    window.addEventListener('resize', syncMeta, { passive: true });
+    window.addEventListener('orientationchange', syncMeta, { passive: true });
+    mq?.addEventListener?.('change', syncMeta);
+    return () => {
+      window.removeEventListener('resize', syncMeta);
+      window.removeEventListener('orientationchange', syncMeta);
+      mq?.removeEventListener?.('change', syncMeta);
+    };
   }, []);
 
-  const activeStep = steps[stepIdx];
-  const pathLength = 340;
-  const dashOffset = pathLength * (1 - progressPct / 100);
-  const capsuleY = 275 - (progressPct / 100) * 215;
+  // Precompute pixel matrices per skill
+  const matrices = useMemo(
+    () =>
+      effectiveSkills.map((sk, idx) =>
+        _buildSkillMatrix(sk.name, idx, sk.accent, isPortrait),
+      ),
+    [effectiveSkills, isPortrait],
+  );
+
+  const activeSeamX = seamX && seamX.isPortrait === isPortrait ? seamX : null;
+  const topology = useMemo(() => _buildNeuralTopology(isPortrait, activeSeamX), [isPortrait, activeSeamX]);
+
+  // Reset dynamic ref arrays when topology changes
+  useEffect(() => {
+    spurRefs.current = spurRefs.current.slice(0, topology.inputSpurs.length);
+    outSpurRefs.current = outSpurRefs.current.slice(0, topology.outputSpurs.length);
+    synDrawRefs.current = synDrawRefs.current.slice(0, topology.synapses.length);
+    synPulseRefs.current = synPulseRefs.current.slice(0, topology.synapses.length);
+    nodeRefs.current = nodeRefs.current.slice(0, topology.nodes.length);
+    labelPlateRefs.current = labelPlateRefs.current.slice(0, topology.labelPlates.length);
+  }, [topology]);
+
+  // ScrollTrigger driver (sticky CSS viewport avoids React pin-spacer conflicts)
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined') return undefined;
+    const track = trackRef.current;
+    if (!track) return undefined;
+
+    let st = null;
+    const fallbackUpdate = () => {
+      const rect = track.getBoundingClientRect();
+      const total = Math.max(1, rect.height - window.innerHeight);
+      const p = Math.max(0, Math.min(1, -rect.top / total));
+      progressTargetRef.current = p;
+    };
+
+    if (typeof ScrollTrigger !== 'undefined') {
+      st = ScrollTrigger.create({
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          progressTargetRef.current = self.progress;
+        },
+        onRefresh: (self) => {
+          progressTargetRef.current = self.progress;
+        },
+      });
+      progressTargetRef.current = st.progress || 0;
+    } else {
+      fallbackUpdate();
+      window.addEventListener('scroll', fallbackUpdate, { passive: true });
+    }
+
+    const t = window.setTimeout(() => {
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    }, 180);
+
+    return () => {
+      window.clearTimeout(t);
+      if (st) st.kill();
+      else window.removeEventListener('scroll', fallbackUpdate);
+    };
+  }, [reducedMotion, trackVh, skillCount, isPortrait]);
+
+  // 60fps Canvas + Direct SVG/DOM Neural Convergence Loop
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined') return undefined;
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    const track = trackRef.current;
+    if (!canvas || !stage || !track) return undefined;
+
+    const ctx = canvas.getContext('2d');
+    let stageW = 1280;
+    let stageH = 720;
+    let smoothP = progressTargetRef.current;
+    let rafId = 0;
+    let clearedWhenOut = false;
+
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      stageW = Math.max(280, Math.round(rect.width));
+      stageH = Math.max(280, Math.round(rect.height));
+      const dpr = Math.min(
+        stageW * stageH > 1000000 ? 1.5 : 2,
+        window.devicePixelRatio || 1,
+      );
+      canvas.width = Math.floor(stageW * dpr);
+      canvas.height = Math.floor(stageH * dpr);
+      canvas.style.width = `${stageW}px`;
+      canvas.style.height = `${stageH}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clearedWhenOut = false;
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('orientationchange', resize, { passive: true });
+
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    const drawConvergePackets = (nf, nowSec, colors) => {
+      if (nf <= 0 || nf >= 0.42) return;
+      const inNodes = topology.nodes.filter((n) => n.isIn);
+      const t = clamp01(nf / 0.36);
+      const e = 1 - Math.pow(1 - t, 3);
+      const fade = nf < 0.28 ? 1 : clamp01(1 - (nf - 0.28) / 0.14);
+      ctx.globalAlpha = fade * 0.92;
+      inNodes.forEach((node, ni) => {
+        const tx = (node.x / topology.vw) * stageW;
+        const ty = (node.y / topology.vh) * stageH;
+        for (let k = 0; k < 14; k++) {
+          const h1 = (((ni * 97 + k * 31 + 3) * 2654435761) >>> 0) / 4294967295;
+          const h2 = (((ni * 43 + k * 17 + 9) * 1597334677) >>> 0) / 4294967295;
+          const sx = isPortrait
+            ? stageW * (0.1 + h1 * 0.8)
+            : h1 < 0.5
+              ? stageW * (0.04 + h2 * 0.16)
+              : stageW * (0.28 + h2 * 0.52);
+          const sy = isPortrait
+            ? stageH * (0.08 + h2 * 0.18)
+            : stageH * (0.18 + h2 * 0.64);
+          const px = sx + (tx - sx) * e + Math.sin(nowSec * 3 + k) * (1 - e) * 8;
+          const py = sy + (ty - sy) * e + Math.cos(nowSec * 3 + k) * (1 - e) * 8;
+          const sz = Math.max(2, (1 - e * 0.35) * 4.2);
+          ctx.fillStyle = k % 3 === 0 ? colors.accent : colors.ink;
+          ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    const drawSkill = (mat, u, nowSec, colors) => {
+      const isShortLand = stageH < 540 && stageW > stageH;
+      const availW = stageW * (isPortrait ? 0.78 : 0.72);
+      // Target ~55-65% of hero letter scale while remaining well balanced on every screen
+      const targetLetterH = isShortLand
+        ? Math.min(82, stageH * 0.25)
+        : isPortrait
+          ? Math.min(96, stageH * 0.16)
+          : Math.min(168, stageH * 0.26);
+
+      const maxByWidth = availW / Math.max(1, mat.maxCols);
+      const maxByLetter = targetLetterH / Math.max(1, mat.charRows);
+      const maxByStack = (stageH * (isShortLand ? 0.44 : 0.48)) / Math.max(1, mat.totalRows);
+      const pitch = Math.max(0.85, Math.min(maxByWidth, maxByLetter, maxByStack));
+      const pxSize = Math.max(1.0, pitch * 0.76);
+
+      const wordW = mat.maxCols * pitch;
+      const wordH = mat.totalRows * pitch;
+      const originX = (stageW - wordW) * 0.5;
+      const originY = (stageH - wordH) * (isShortLand ? 0.47 : 0.46);
+
+      // Subtle ghost matrix during enter/hold
+      const ghostFade =
+        u < 0.16
+          ? u / 0.16
+          : u > 0.72
+            ? clamp01(1 - (u - 0.72) / 0.24)
+            : 1;
+      if (ghostFade > 0.02) {
+        ctx.fillStyle = colors.ink;
+        ctx.globalAlpha = 0.055 * ghostFade;
+        for (let i = 0; i < mat.ghostPixels.length; i++) {
+          const g = mat.ghostPixels[i];
+          ctx.fillRect(
+            originX + g.gx * pitch,
+            originY + g.gy * pitch,
+            pxSize,
+            pxSize,
+          );
+        }
+      }
+
+      const active = mat.activePixels;
+      const spreadW = stageW * 0.92;
+      const spreadH = stageH * 0.92;
+
+      for (let i = 0; i < active.length; i++) {
+        const p = active[i];
+        let dx = 0;
+        let dy = 0;
+        let alpha = 1;
+        let sizeMul = 1;
+
+        if (u < 0.34) {
+          // Enter & Regroup phase
+          const t = clamp01((u - p.enterDelay) / 0.24);
+          const e = 1 - Math.pow(1 - t, 3);
+          dx = p.enterNX * spreadW * (1 - e);
+          dy = p.enterNY * spreadH * (1 - e);
+          alpha = Math.min(1, t * 1.45);
+          sizeMul = 0.8 + e * 0.2;
+        } else if (u > 0.62) {
+          // Ambyar / Shatter phase
+          const t = clamp01((u - (0.62 + p.breakStart)) / 0.28);
+          const e = Math.pow(t, 1.85);
+          dx = p.exitNX * spreadW * e;
+          dy = p.exitNY * spreadH * e;
+          alpha = Math.max(0, 1 - Math.pow(e, 1.2));
+          sizeMul = 1 - e * 0.38;
+        } else {
+          // Locked signal hold with subtle shimmer
+          if (p.isGlow) {
+            alpha = 0.82 + 0.18 * Math.sin(nowSec * p.flickerSpeed + p.flickerPhase);
+          }
+        }
+
+        if (alpha <= 0.02) continue;
+
+        const px = originX + p.gx * pitch + dx;
+        const py = originY + p.gy * pitch + dy;
+        const drawSz = Math.max(0.8, pxSize * sizeMul);
+
+        // Ember halo on highlight particles (consistent with hero)
+        if (p.isGlow && p.isEmber && alpha > 0.25) {
+          ctx.fillStyle = colors.accent;
+          ctx.globalAlpha = alpha * (mat.isAccent ? 0.34 : 0.18);
+          ctx.fillRect(px - drawSz * 0.65, py - drawSz * 0.65, drawSz * 2.3, drawSz * 2.3);
+        }
+
+        const useAccent =
+          mat.isAccent ||
+          (p.isEmber && (u > 0.68 || u < 0.18) && p.isGlow);
+        ctx.fillStyle = useAccent ? colors.accent : colors.ink;
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(px, py, drawSz, drawSz);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const tick = (nowMs) => {
+      rafId = window.requestAnimationFrame(tick);
+      const rect = track.getBoundingClientRect();
+      const inView = rect.bottom > -120 && rect.top < window.innerHeight + 120;
+      if (!inView) {
+        if (!clearedWhenOut) {
+          ctx.clearRect(0, 0, stageW, stageH);
+          clearedWhenOut = true;
+        }
+        return;
+      }
+      clearedWhenOut = false;
+
+      const target = progressTargetRef.current;
+      smoothP += (target - smoothP) * 0.14;
+      if (Math.abs(target - smoothP) < 0.00025) smoothP = target;
+
+      const nowSec = nowMs * 0.001;
+      const colors = colorsRef.current;
+      const N = effectiveSkills.length;
+      const slot = skillEnd / N;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, stageW, stageH);
+
+      // Update continuous PCB perimeter pulse dashes
+      if (pulseLeftRef.current) {
+        const dashOff = -smoothP * 1400 - nowSec * 14;
+        pulseLeftRef.current.setAttribute('stroke-dashoffset', String(dashOff));
+      }
+      if (pulseRightRef.current) {
+        const dashOff = -smoothP * 1400 - nowSec * 14;
+        pulseRightRef.current.setAttribute('stroke-dashoffset', String(dashOff));
+      }
+
+      const isFinale = smoothP >= skillEnd - 0.015;
+      if (!isFinale) {
+        const rawIdx = Math.floor(smoothP / slot);
+        const idx = Math.max(0, Math.min(N - 1, rawIdx));
+        const u = clamp01((smoothP - idx * slot) / slot);
+        const mat = matrices[idx];
+
+        drawSkill(mat, u, nowSec, colors);
+
+        // Background parallax guide shift (reinforces vertical vs horizontal scroll illusion)
+        if (parallaxRailRef.current) {
+          if (mat.isHorizontal) {
+            const tx = mat.hDir * (u - 0.5) * -120;
+            parallaxRailRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, 0px, 0)`;
+          } else {
+            const ty = (u - 0.5) * -90;
+            parallaxRailRef.current.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0)`;
+          }
+        }
+
+        // Skill metadata plate fades cleanly during hold
+        if (skillMetaRef.current) {
+          const metaAlpha =
+            u < 0.22
+              ? 0
+              : u < 0.34
+                ? (u - 0.22) / 0.12
+                : u > 0.62
+                  ? clamp01(1 - (u - 0.62) / 0.14)
+                  : 1;
+          const shiftX = mat.isHorizontal ? mat.hDir * (1 - metaAlpha) * 24 : 0;
+          const shiftY = mat.isHorizontal ? 0 : (1 - metaAlpha) * 14;
+          skillMetaRef.current.style.opacity = metaAlpha.toFixed(3);
+          skillMetaRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0)`;
+        }
+
+        if (networkWrapRef.current) {
+          networkWrapRef.current.style.opacity = '0';
+        }
+        if (finaleBadgeRef.current) {
+          finaleBadgeRef.current.style.opacity = '0';
+        }
+
+        if (activeIdxRef.current !== idx || activeModeRef.current !== 'skill') {
+          activeIdxRef.current = idx;
+          activeModeRef.current = 'skill';
+          setHudState({ idx, mode: 'skill' });
+        }
+      } else {
+        // Neural Network Convergence Finale
+        const nf = clamp01((smoothP - skillEnd) / Math.max(0.01, 1 - skillEnd));
+
+        // Keep tail embers of last skill fading into input nodes
+        drawConvergePackets(nf, nowSec, colors);
+
+        if (skillMetaRef.current) {
+          skillMetaRef.current.style.opacity = '0';
+        }
+        if (parallaxRailRef.current) {
+          parallaxRailRef.current.style.transform = 'translate3d(0px, 0px, 0)';
+        }
+        if (networkWrapRef.current) {
+          const netAlpha = clamp01(nf / 0.18);
+          networkWrapRef.current.style.opacity = netAlpha.toFixed(3);
+        }
+
+        // Input spurs draw
+        spurRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const p = clamp01((nf - (0.04 + i * 0.03)) / 0.22);
+          el.setAttribute('stroke-dashoffset', String((1 - p) * 1000));
+        });
+
+        // Synapses progressive draw + traveling forward-pass pulse
+        const layerStart = [0.14, 0.30, 0.46];
+        topology.synapses.forEach((syn, si) => {
+          const ls = layerStart[syn.layer] || 0.14;
+          const drawP = clamp01((nf - ls) / 0.26);
+          const dEl = synDrawRefs.current[si];
+          if (dEl) {
+            dEl.setAttribute('stroke-dashoffset', String((1 - drawP) * 1000));
+            const baseAlpha = syn.highlight ? 0.56 : 0.24;
+            dEl.style.opacity = String((drawP * baseAlpha).toFixed(3));
+          }
+          const pEl = synPulseRefs.current[si];
+          if (pEl) {
+            if (drawP > 0.65 && (syn.highlight || nf > 0.72)) {
+              const wave = ((nowSec * 0.65 + nf * 1.8 - syn.layer * 0.22 + syn.phase) % 1) * 1000;
+              pEl.setAttribute('stroke-dashoffset', String(1000 - wave));
+              pEl.style.opacity = String(
+                (clamp01((drawP - 0.65) / 0.35) * (syn.highlight ? 0.92 : 0.48)).toFixed(3),
+              );
+            } else {
+              pEl.style.opacity = '0';
+            }
+          }
+        });
+
+        // Nodes illuminate sequentially layer by layer
+        const nodeStart = [0.10, 0.28, 0.46, 0.64];
+        topology.nodes.forEach((node, ni) => {
+          const el = nodeRefs.current[ni];
+          if (!el) return;
+          const ns = nodeStart[node.layer] || 0.1;
+          const rawOn = clamp01((nf - ns) / 0.18);
+          const breathe = rawOn > 0.85 ? 0.88 + 0.12 * Math.sin(nowSec * 3.2 + ni * 0.7) : rawOn;
+          el.style.setProperty('--node-on', breathe.toFixed(3));
+        });
+
+        // Output spurs & bottom exit bus directly above "Signal. over. noise."
+        outSpurRefs.current.forEach((el, i) => {
+          if (!el) return;
+          const p = clamp01((nf - (0.64 + i * 0.04)) / 0.24);
+          el.setAttribute('stroke-dashoffset', String((1 - p) * 1000));
+        });
+        if (centerExitRef.current) {
+          const ep = clamp01((nf - 0.72) / 0.22);
+          centerExitRef.current.setAttribute('stroke-dashoffset', String((1 - ep) * 1000));
+        }
+
+        // Layer chamfer tags
+        labelPlateRefs.current.forEach((el, li) => {
+          if (!el) return;
+          const lp = clamp01((nf - (0.20 + li * 0.12)) / 0.18);
+          el.style.opacity = lp.toFixed(3);
+          el.style.transform = `translate(-50%, ${((1 - lp) * 10).toFixed(1)}px)`;
+        });
+
+        if (finaleBadgeRef.current) {
+          const bp = clamp01((nf - 0.74) / 0.20);
+          finaleBadgeRef.current.style.opacity = bp.toFixed(3);
+          finaleBadgeRef.current.style.transform = `translate(-50%, ${((1 - bp) * 10).toFixed(1)}px)`;
+        }
+
+        if (activeModeRef.current !== 'finale') {
+          activeModeRef.current = 'finale';
+          setHudState({ idx: N - 1, mode: 'finale' });
+        }
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+    };
+  }, [effectiveSkills, matrices, topology, skillEnd, isPortrait, reducedMotion]);
+
+  // Accessible / Reduced Motion fallback (Chamfered Grid + Lit Static Network)
+  if (reducedMotion) {
+    return (
+      <section
+        id="neural-stack"
+        data-skill-neural-host="true"
+        style={{
+          position: 'relative',
+          width: '100%',
+          backgroundColor: 'var(--theme-bg, #F4F3EF)',
+          color: 'var(--theme-ink, #121212)',
+          padding: 'clamp(48px, 7vh, 88px) clamp(20px, 5vw, 64px)',
+        }}
+      >
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <div className="skill-chamfer-frame" style={{ '--sk-cut': '8px', marginBottom: '24px' }}>
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '7px 16px',
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '0.72rem',
+                letterSpacing: '0.16em',
+                fontWeight: 700,
+              }}
+            >
+              04 | NEURAL STACK · {String(effectiveSkills.length).padStart(2, '0')} MODULES
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+              gap: '14px',
+            }}
+          >
+            {effectiveSkills.map((sk) => (
+              <div
+                key={sk.id}
+                className="skill-chamfer-frame"
+                style={{
+                  '--sk-cut': '10px',
+                  '--sk-border': sk.accent
+                    ? accentColor
+                    : 'var(--theme-border, rgba(18,18,18,0.24))',
+                  display: 'block',
+                }}
+              >
+                <div className="skill-chamfer-inner" style={{ padding: '16px' }}>
+                  <div
+                    style={{
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: '0.68rem',
+                      opacity: 0.65,
+                      marginBottom: '6px',
+                    }}
+                  >
+                    {sk.index} · {sk.category}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: '1.1rem',
+                      fontWeight: 700,
+                      color: sk.accent ? accentColor : 'var(--theme-ink, #121212)',
+                    }}
+                  >
+                    {sk.name}
+                  </div>
+                  {sk.detail && (
+                    <div style={{ fontSize: '0.78rem', opacity: 0.72, marginTop: '6px' }}>
+                      {sk.detail}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const currentSkill = effectiveSkills[Math.min(hudState.idx, effectiveSkills.length - 1)];
+  const isFinaleHud = hudState.mode === 'finale';
+  const currentIsHoriz = hudState.idx % 2 === 1;
+  const nodeSizePx = isPortrait
+    ? 'clamp(16px, 5vw, 24px)'
+    : 'clamp(18px, 2.2vw, 30px)';
 
   return (
-    <div
-      ref={sectionRef}
-      className='stage-pinned-shell'
+    <section
+      ref={trackRef}
+      id="neural-stack"
+      data-skill-neural-host="true"
+      aria-label="Data Science and Machine Learning Skills Neural Convergence"
       style={{
+        position: 'relative',
         width: '100%',
+        height: `${trackVh}vh`,
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
-        borderBottom: '1px solid var(--theme-ink, #121212)',
-        padding: '28px clamp(16px, 4vw, 56px)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '16px',
-      }}>
+      }}
+    >
       <div
+        ref={stageRef}
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-          borderBottom: '1px solid var(--theme-ink, #121212)',
-          paddingBottom: '14px',
-          fontFamily: "'JetBrains Mono', monospace",
-          fontSize: '11px',
-          letterSpacing: '0.08em',
-        }}>
-        <span
-          style={{
-            color: `var(--theme-accent, ${accentColor})`,
-            fontWeight: 700,
-          }}>
-          04 | EXECUTION CONTROL
-        </span>
-        <span>
-          SYSTEM STATE:{' '}
-          <strong
-            style={{
-              color:
-                stepIdx === 3
-                  ? `var(--theme-accent, ${accentColor})`
-                  : 'var(--theme-ink, #121212)',
-            }}>
-            {stepIdx === 3 ? 'DEPLOYED | ALL CHECKS GO' : 'CALIBRATING'}
-          </strong>
-        </span>
-      </div>
-
-      <div
-        className='stage-pipeline-grid'
-        style={{
-          flex: 1,
-          maxWidth: '1320px',
+          position: 'sticky',
+          top: 0,
           width: '100%',
-          margin: '0 auto',
-          padding: '16px 0',
-          alignItems: 'center',
-        }}>
-        <div>
+          height: '100dvh',
+          minHeight: '320px',
+          overflow: 'clip',
+          backgroundColor: 'var(--theme-bg, #F4F3EF)',
+        }}
+      >
+        {/* Subtle parallax axis ticks (vertical vs horizontal scroll feel) */}
+        <div
+          ref={parallaxRailRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: '-16%',
+            pointerEvents: 'none',
+            backgroundImage:
+              'linear-gradient(to right, color-mix(in srgb, var(--theme-ink, #121212) 4%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--theme-ink, #121212) 4%, transparent) 1px, transparent 1px)',
+            backgroundSize: isPortrait ? '42px 42px' : '64px 64px',
+            willChange: 'transform',
+            maskImage:
+              'radial-gradient(ellipse 68% 68% at 50% 50%, black 22%, transparent 96%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 68% 68% at 50% 50%, black 22%, transparent 96%)',
+          }}
+        />
+
+        {/* Layer 1: Exact-continuity PCB Outer Rails (preserveAspectRatio="none") */}
+        <svg
+          aria-hidden="true"
+          viewBox={`0 0 ${topology.vw} ${topology.vh}`}
+          preserveAspectRatio="none"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            zIndex: 2,
+          }}
+        >
+          {/* Base dim perimeter rails continuing seamlessly from HonorsCircuitOverlay */}
+          <path
+            ref={railLeftRef}
+            d={topology.railLeft}
+            fill="none"
+            stroke="var(--theme-border, rgba(18,18,18,0.28))"
+            strokeWidth="1.45"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            ref={railRightRef}
+            d={topology.railRight}
+            fill="none"
+            stroke="var(--theme-border, rgba(18,18,18,0.28))"
+            strokeWidth="1.45"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Continuously lit traveling pulses matching HonorsCircuitOverlay dash rhythm */}
+          <path
+            ref={pulseLeftRef}
+            d={topology.railLeft}
+            fill="none"
+            stroke="var(--theme-accent, #D94E28)"
+            strokeWidth="2.15"
+            pathLength="1000"
+            strokeDasharray="105 895"
+            strokeDashoffset="0"
+            vectorEffect="non-scaling-stroke"
+            style={{ opacity: 0.86 }}
+          />
+          <path
+            ref={pulseRightRef}
+            d={topology.railRight}
+            fill="none"
+            stroke="var(--theme-accent, #D94E28)"
+            strokeWidth="2.15"
+            pathLength="1000"
+            strokeDasharray="105 895"
+            strokeDashoffset="0"
+            vectorEffect="non-scaling-stroke"
+            style={{ opacity: 0.86 }}
+          />
+
+          {/* Neural Network input spurs, synapses & output bus */}
+          {topology.inputSpurs.map((d, i) => (
+            <path
+              key={`in-spur-${i}`}
+              ref={(el) => {
+                spurRefs.current[i] = el;
+              }}
+              d={d}
+              fill="none"
+              stroke="var(--theme-accent, #D94E28)"
+              strokeWidth="1.25"
+              pathLength="1000"
+              strokeDasharray="1000"
+              strokeDashoffset="1000"
+              vectorEffect="non-scaling-stroke"
+              style={{ opacity: 0.72 }}
+            />
+          ))}
+
+          {topology.synapses.map((syn, si) => (
+            <g key={syn.id}>
+              <path
+                ref={(el) => {
+                  synDrawRefs.current[si] = el;
+                }}
+                d={syn.d}
+                fill="none"
+                stroke={
+                  syn.highlight
+                    ? 'var(--theme-accent, #D94E28)'
+                    : 'var(--theme-ink, #121212)'
+                }
+                strokeWidth={syn.highlight ? '1.15' : '0.85'}
+                pathLength="1000"
+                strokeDasharray="1000"
+                strokeDashoffset="1000"
+                vectorEffect="non-scaling-stroke"
+                style={{ opacity: 0 }}
+              />
+              <path
+                ref={(el) => {
+                  synPulseRefs.current[si] = el;
+                }}
+                d={syn.d}
+                fill="none"
+                stroke="var(--theme-accent, #D94E28)"
+                strokeWidth="1.65"
+                pathLength="1000"
+                strokeDasharray="115 885"
+                strokeDashoffset="1000"
+                vectorEffect="non-scaling-stroke"
+                style={{ opacity: 0 }}
+              />
+            </g>
+          ))}
+
+          {topology.outputSpurs.map((d, i) => (
+            <path
+              key={`out-spur-${i}`}
+              ref={(el) => {
+                outSpurRefs.current[i] = el;
+              }}
+              d={d}
+              fill="none"
+              stroke="var(--theme-accent, #D94E28)"
+              strokeWidth="1.35"
+              pathLength="1000"
+              strokeDasharray="1000"
+              strokeDashoffset="1000"
+              vectorEffect="non-scaling-stroke"
+              style={{ opacity: 0.85 }}
+            />
+          ))}
+
+          {/* Final center spine pointing directly into "Signal. over. noise." */}
+          <path
+            ref={centerExitRef}
+            d={topology.centerExit}
+            fill="none"
+            stroke="var(--theme-accent, #D94E28)"
+            strokeWidth="2"
+            pathLength="1000"
+            strokeDasharray="1000"
+            strokeDashoffset="1000"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        {/* Layer 2: Pixel Scrollytelling Particle Canvas */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            zIndex: 3,
+          }}
+        />
+
+        {/* Layer 3: Un-distorted Chamfered HTML Neuron Nodes & Layer Plates */}
+        <div
+          ref={networkWrapRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            opacity: 0,
+            zIndex: 4,
+          }}
+        >
+          {topology.nodes.map((node, ni) => {
+            const isEmphasis = node.isOut || node.isIn;
+            return (
+              <div
+                key={node.id}
+                ref={(el) => {
+                  nodeRefs.current[ni] = el;
+                }}
+                className="neural-node-shell"
+                style={{
+                  left: `${(node.x / topology.vw) * 100}%`,
+                  top: `${(node.y / topology.vh) * 100}%`,
+                  width: isEmphasis ? `calc(${nodeSizePx} * 1.24)` : nodeSizePx,
+                  height: isEmphasis ? `calc(${nodeSizePx} * 1.24)` : nodeSizePx,
+                  '--node-color':
+                    node.isOut || node.layer === 2
+                      ? 'var(--theme-accent, #D94E28)'
+                      : 'var(--theme-ink, #121212)',
+                }}
+              >
+                <div className="neural-node-cavity">
+                  <div className="neural-node-core" />
+                </div>
+              </div>
+            );
+          })}
+
+          {topology.labelPlates.map((lp, li) => (
+            <div
+              key={lp.id}
+              ref={(el) => {
+                labelPlateRefs.current[li] = el;
+              }}
+              className="skill-chamfer-frame skill-hud-compact-hide"
+              style={{
+                position: 'absolute',
+                left: `${(lp.x / topology.vw) * 100}%`,
+                top: `${(lp.y / topology.vh) * 100}%`,
+                transform: 'translate(-50%, 0)',
+                '--sk-cut': '6px',
+                '--sk-border': 'var(--theme-border, rgba(18,18,18,0.28))',
+                opacity: 0,
+              }}
+            >
+              <div
+                className="skill-chamfer-inner"
+                style={{
+                  padding: '4px 10px',
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 'clamp(0.55rem, 0.85vw, 0.68rem)',
+                  letterSpacing: '0.14em',
+                  whiteSpace: 'nowrap',
+                  fontWeight: 600,
+                }}
+              >
+                {lp.text}
+              </div>
+            </div>
+          ))}
+
+          {/* Converged Neural Network Banner */}
+          <div
+            ref={finaleBadgeRef}
+            className="skill-chamfer-frame"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: isPortrait ? '10%' : '12.5%',
+              transform: 'translate(-50%, 0)',
+              '--sk-cut': '9px',
+              '--sk-border': 'var(--theme-accent, #D94E28)',
+              opacity: 0,
+            }}
+          >
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '7px 18px',
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 'clamp(0.6rem, 1vw, 0.74rem)',
+                letterSpacing: '0.16em',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                color: 'var(--theme-accent, #D94E28)',
+              }}
+            >
+              NEURAL CONVERGENCE · {String(effectiveSkills.length).padStart(2, '0')} NODES → SIGNAL
+            </div>
+          </div>
+        </div>
+
+        {/* Layer 4: Chamfered Top HUD */}
+        <div
+          className="skill-hud-bar"
+          style={{
+            position: 'absolute',
+            top: isPortrait ? 'clamp(14px, 3vh, 26px)' : 'clamp(18px, 3.2vh, 32px)',
+            left: isPortrait ? 'clamp(34px, 9vw, 68px)' : 'clamp(88px, 8.2vw, 150px)',
+            right: isPortrait ? 'clamp(34px, 9vw, 68px)' : 'clamp(88px, 8.2vw, 150px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            pointerEvents: 'none',
+            zIndex: 6,
+          }}
+        >
+          <div className="skill-chamfer-frame" style={{ '--sk-cut': '7px' }}>
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '6px 12px',
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 'clamp(0.58rem, 0.9vw, 0.7rem)',
+                letterSpacing: '0.15em',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {isFinaleHud ? '04 | NEURAL NETWORK' : '04 | ML & DA STACK'}
+            </div>
+          </div>
+
+          <div
+            className="skill-chamfer-frame skill-hud-axis-hide-xs skill-hud-compact-hide"
+            style={{
+              '--sk-cut': '7px',
+              '--sk-border': isFinaleHud
+                ? 'var(--theme-accent, #D94E28)'
+                : 'var(--theme-border, rgba(18,18,18,0.24))',
+            }}
+          >
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '6px 12px',
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '0.66rem',
+                letterSpacing: '0.14em',
+                whiteSpace: 'nowrap',
+                color: isFinaleHud
+                  ? 'var(--theme-accent, #D94E28)'
+                  : 'var(--theme-ink, #121212)',
+              }}
+            >
+              {isFinaleHud
+                ? '◈ FORWARD PASS'
+                : currentIsHoriz
+                  ? '↔ HORIZONTAL PASS'
+                  : '↕ VERTICAL PASS'}
+            </div>
+          </div>
+
+          <div
+            className="skill-chamfer-frame"
+            style={{
+              '--sk-cut': '7px',
+              '--sk-border': 'var(--theme-accent, #D94E28)',
+            }}
+          >
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '6px 12px',
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 'clamp(0.58rem, 0.9vw, 0.7rem)',
+                letterSpacing: '0.14em',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                color: 'var(--theme-accent, #D94E28)',
+              }}
+            >
+              {isFinaleHud
+                ? 'NET · ON'
+                : `${String(hudState.idx + 1).padStart(2, '0')} / ${String(
+                    effectiveSkills.length,
+                  ).padStart(2, '0')}`}
+            </div>
+          </div>
+        </div>
+
+        {/* Layer 5: Active Skill Chamfered Metadata Badge & Step Progress Bar */}
+        <div
+          className="skill-hud-bar"
+          style={{
+            position: 'absolute',
+            bottom: isPortrait ? 'clamp(18px, 4vh, 36px)' : 'clamp(20px, 4vh, 40px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: isPortrait ? 'min(82vw, 340px)' : 'min(76vw, 720px)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '14px',
+            pointerEvents: 'none',
+            zIndex: 6,
+          }}
+        >
+          <div
+            ref={skillMetaRef}
+            className="skill-chamfer-frame"
+            style={{
+              '--sk-cut': '10px',
+              '--sk-border': currentSkill?.accent
+                ? 'var(--theme-accent, #D94E28)'
+                : 'var(--theme-border, rgba(18,18,18,0.28))',
+              maxWidth: '100%',
+              opacity: 0,
+              willChange: 'transform, opacity',
+            }}
+          >
+            <div
+              className="skill-chamfer-inner"
+              style={{
+                padding: '8px 18px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px 14px',
+                textAlign: 'center',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 'clamp(0.58rem, 0.85vw, 0.7rem)',
+                  letterSpacing: '0.16em',
+                  fontWeight: 700,
+                  color: currentSkill?.accent
+                    ? 'var(--theme-accent, #D94E28)'
+                    : 'var(--theme-ink, #121212)',
+                }}
+              >
+                {currentSkill?.category}
+              </span>
+              {currentSkill?.detail && (
+                <span
+                  className="skill-hud-compact-hide"
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 'clamp(0.58rem, 0.82vw, 0.68rem)',
+                    letterSpacing: '0.06em',
+                    opacity: 0.72,
+                  }}
+                >
+                  {currentSkill.detail}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Chamfered Progress Step Octagons */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'center',
               flexWrap: 'wrap',
-              gap: '16px',
-              marginBottom: '24px',
-            }}>
-            <PixelMatrixWord
-              text={activeStep.code}
-              accentColor={accentColor}
-            />
-            <div
-              style={{
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
-                fontWeight: 800,
-                fontSize: '1.15rem',
-                letterSpacing: '-0.02em',
-                lineHeight: 1.15,
-              }}>
-              FOUR CHECKS.
-              <br />
-              THEN LIFTOFF.
-            </div>
-          </div>
-
-          <div style={{ borderTop: '1px solid var(--theme-ink, #121212)' }}>
-            {steps.map((st, idx) => {
-              const isGo = idx <= stepIdx;
-              const isCurrent = idx === stepIdx;
+              gap: '7px',
+            }}
+          >
+            {effectiveSkills.map((sk, idx) => {
+              const passed = isFinaleHud || idx < hudState.idx;
+              const isActive = !isFinaleHud && idx === hudState.idx;
               return (
                 <div
-                  key={st.code}
-                  onClick={() => {
-                    setStepIdx(idx);
-                    setProgressPct(
-                      Math.round(((idx + 1) / steps.length) * 100),
-                    );
-                  }}
+                  key={`step-${sk.id}`}
+                  className="skill-chamfer-step"
                   style={{
-                    padding: '16px 14px',
-                    borderBottom: '1px solid var(--theme-border, #D6D3C9)',
-                    backgroundColor: isCurrent
-                      ? 'var(--theme-surface, #EAE7DF)'
-                      : 'transparent',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: '14px',
-                    cursor: 'pointer',
-                    opacity: isGo ? 1 : 0.48,
-                    transition: 'all 0.28s ease',
-                  }}>
-                  {' '}
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
-                        fontSize: '1.02rem',
-                        fontWeight: 700,
-                        letterSpacing: '-0.02em',
-                        color: 'var(--theme-ink, #121212)',
-                      }}>
-                      <span
-                        style={{
-                          fontFamily: "'JetBrains Mono', monospace",
-                          fontSize: '11px',
-                          color: `var(--theme-accent, ${accentColor})`,
-                        }}>
-                        {st.code}
-                      </span>
-                      {st.title}
-                    </div>
-                    <p
-                      style={{
-                        fontSize: '0.88rem',
-                        color: 'var(--theme-muted, #5A5A54)',
-                        marginTop: '6px',
-                        lineHeight: 1.55,
-                      }}>
-                      {st.desc}
-                    </p>
-                  </div>
-                  <span
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '4px 10px',
-                      backgroundColor: isGo
-                        ? `var(--theme-accent, ${accentColor})`
-                        : 'transparent',
-                      color: isGo ? '#F4F3EF' : 'var(--theme-muted, #5A5A54)',
-                      border: isGo
-                        ? `1px solid var(--theme-accent, ${accentColor})`
-                        : '1px solid var(--theme-border, #D6D3C9)',
-                    }}>
-                    {isGo ? 'GO' : 'WAIT'}
-                  </span>
-                </div>
+                    width: isActive ? '20px' : '9px',
+                    height: '9px',
+                    backgroundColor: isActive
+                      ? 'var(--theme-accent, #D94E28)'
+                      : passed
+                        ? 'var(--theme-ink, #121212)'
+                        : 'var(--theme-border, rgba(18,18,18,0.22))',
+                    opacity: isActive ? 1 : passed ? 0.68 : 0.45,
+                  }}
+                />
               );
             })}
-          </div>
-        </div>
-
-        <div
-          style={{
-            border: '1px solid #121212',
-            backgroundColor: '#EAE7DF',
-            color: '#121212',
-            padding: '28px',
-            height: '100%',
-            minHeight: '420px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            backgroundImage: 'radial-gradient(#C2BFB5 1px, transparent 1px)',
-            backgroundSize: '14px 14px',
-          }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '11px',
-              fontWeight: 700,
-            }}>
-            <span>TRAJECTORY TELEMETRY</span>
-            <span style={{ color: accentColor }}>
-              ALT {String(progressPct).padStart(3, '0')}%
-            </span>
-          </div>
-
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
-            <svg
-              viewBox='0 0 460 320'
-              style={{ width: '100%', height: 'auto', display: 'block' }}>
-              {[60, 130, 200, 275].map((y, i) => (
-                <g key={y}>
-                  <line
-                    x1='36'
-                    y1={y}
-                    x2='424'
-                    y2={y}
-                    stroke='#C5C1B6'
-                    strokeWidth='1'
-                  />
-                  <text
-                    x='36'
-                    y={y - 5}
-                    fill='#5A5A54'
-                    fontSize='9'
-                    fontFamily='JetBrains Mono, monospace'>
-                    CHK 0{4 - i}
-                  </text>
-                </g>
-              ))}
-
-              <path
-                d='M 140 275 C 140 210, 300 185, 300 60'
-                fill='none'
-                stroke='#C5C1B6'
-                strokeWidth='2'
-                strokeDasharray='4 4'
-              />
-              <path
-                d='M 140 275 C 140 210, 300 185, 300 60'
-                fill='none'
-                stroke={accentColor}
-                strokeWidth='3'
-                strokeDasharray={pathLength}
-                strokeDashoffset={dashOffset}
-              />
-
-              {[
-                { x: 140, y: 275, label: 'INGEST' },
-                { x: 185, y: 200, label: 'AUDIT' },
-                { x: 268, y: 130, label: 'CALIBRATE' },
-                { x: 300, y: 60, label: 'DEPLOY' },
-              ].map((node, idx) => {
-                const reached = idx <= stepIdx;
-                return (
-                  <g key={node.label}>
-                    {reached && (
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r='14'
-                        fill='none'
-                        stroke={accentColor}
-                        strokeWidth='1'
-                        opacity='0.55'
-                      />
-                    )}
-                    <circle
-                      cx={node.x}
-                      cy={node.y}
-                      r='6'
-                      fill={reached ? accentColor : '#F4F3EF'}
-                      stroke='#121212'
-                      strokeWidth='1.5'
-                    />
-                    <text
-                      x={node.x + 14}
-                      y={node.y + 4}
-                      fill={reached ? '#121212' : '#5A5A54'}
-                      fontSize='10'
-                      fontWeight='700'
-                      fontFamily='JetBrains Mono, monospace'>
-                      {node.label}
-                    </text>
-                  </g>
-                );
-              })}
-
-              <g
-                transform={`translate(${
-                  140 + (progressPct / 100) * 160
-                }, ${capsuleY})`}>
-                <polygon
-                  points='0,-14 10,8 0,3 -10,8'
-                  fill='#121212'
-                  stroke={accentColor}
-                  strokeWidth='1.5'
-                />
-                <circle
-                  cx='0'
-                  cy='13'
-                  r={3 + (progressPct % 4)}
-                  fill={accentColor}
-                />
-              </g>
-            </svg>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              borderTop: '1px solid #C5C1B6',
-              paddingTop: '12px',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '10px',
-              color: '#5A5A54',
-            }}>
-            <span>SCROLL VELOCITY COUPLED</span>
-            <span>PHASE 0{stepIdx + 1} / 04</span>
+            <div
+              className="skill-chamfer-step"
+              title="Neural Convergence"
+              style={{
+                width: isFinaleHud ? '24px' : '11px',
+                height: '11px',
+                marginLeft: '4px',
+                backgroundColor: isFinaleHud
+                  ? 'var(--theme-accent, #D94E28)'
+                  : 'transparent',
+                border: isFinaleHud
+                  ? 'none'
+                  : '1.5px solid var(--theme-accent, #D94E28)',
+                opacity: isFinaleHud ? 1 : 0.75,
+              }}
+            />
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
-/**
- * MAGNETIC ELEMENT WRAPPER
- */
 export function MagneticElement({ children, strength = 0.26 }) {
   const ref = useRef(null);
   const x = useMotionValue(0);

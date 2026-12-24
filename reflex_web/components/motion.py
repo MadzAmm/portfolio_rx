@@ -129,6 +129,7 @@ class CoverflowStage(MotionBridgeBase):
 
 class PinnedPipelineSequence(MotionBridgeBase):
     tag = "PinnedPipelineSequence"
+    skills: rx.Var[list[dict[str, Any]]]
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 

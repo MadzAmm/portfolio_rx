@@ -147,6 +147,7 @@ def index() -> rx.Component:
                     accent_color=cfg.accent_color,
                 ),
                 pinned_pipeline_sequence(
+                    skills=PortfolioState.skill_stack_items,
                     accent_color=cfg.accent_color,
                 ),
                 # 5. Kinetic Broken-Line Statement with Magnetic Hover (Signal. over. noise.)

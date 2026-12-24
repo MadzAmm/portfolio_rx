@@ -9,6 +9,7 @@ from reflex_web.state import (
     PedigreeItem,
     CvEntryItem,
     ContactMessageItem,
+    SkillStackItem,
 )
 from reflex_web.styles import (
     COLORS,
@@ -3597,6 +3598,346 @@ def _tab_home_copy() -> rx.Component:
             ),
             margin_top="20px",
         ),
+        _skill_stack_admin_section(),
+    )
+
+
+def _skill_stack_admin_row(skill: SkillStackItem, idx: int) -> rx.Component:
+    return rx.box(
+        rx.box(
+            rx.flex(
+                rx.flex(
+                    rx.text(
+                        skill.index,
+                        style={
+                            **MONO_LABEL,
+                            "color": ACCENT,
+                            "font_weight": "700",
+                            "min_width": "26px",
+                        },
+                    ),
+                    rx.cond(
+                        (idx % 2) == 0,
+                        rx.text(
+                            "↕ VERT",
+                            style={
+                                **MONO_LABEL,
+                                "font_size": "0.62rem",
+                                "opacity": "0.72",
+                            },
+                        ),
+                        rx.text(
+                            "↔ HORIZ",
+                            style={
+                                **MONO_LABEL,
+                                "font_size": "0.62rem",
+                                "color": ACCENT,
+                            },
+                        ),
+                    ),
+                    gap="10px",
+                    align="center",
+                ),
+                rx.flex(
+                    rx.el.button(
+                        rx.el.span(
+                            rx.cond(skill.accent, "ACCENT: ON", "ACCENT: OFF"),
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "5px 10px", "font_size": "0.64rem", "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name=rx.cond(
+                            skill.accent,
+                            "skill-chamfer-btn is-accent",
+                            "skill-chamfer-btn",
+                        ),
+                        on_click=PortfolioState.toggle_skill_accent(skill.id),
+                    ),
+                    rx.el.button(
+                        rx.el.span(
+                            rx.cond(skill.visible, "LIVE", "HIDDEN"),
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "5px 10px", "font_size": "0.64rem", "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name=rx.cond(
+                            skill.visible,
+                            "skill-chamfer-btn is-solid",
+                            "skill-chamfer-btn",
+                        ),
+                        on_click=PortfolioState.toggle_skill_visible(skill.id),
+                    ),
+                    rx.el.button(
+                        rx.el.span(
+                            "↑",
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "5px 9px", "font_size": "0.7rem", "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name="skill-chamfer-btn",
+                        on_click=PortfolioState.move_skill_item(idx, -1),
+                    ),
+                    rx.el.button(
+                        rx.el.span(
+                            "↓",
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "5px 9px", "font_size": "0.7rem", "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name="skill-chamfer-btn",
+                        on_click=PortfolioState.move_skill_item(idx, 1),
+                    ),
+                    rx.el.button(
+                        rx.el.span(
+                            "HAPUS",
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "5px 10px", "font_size": "0.64rem", "color": ACCENT, "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name="skill-chamfer-btn",
+                        on_click=PortfolioState.delete_skill_item(skill.id),
+                    ),
+                    wrap="wrap",
+                    gap="8px",
+                    align="center",
+                ),
+                justify="between",
+                align="center",
+                wrap="wrap",
+                gap="10px",
+                margin_bottom="12px",
+            ),
+            rx.grid(
+                rx.box(
+                    rx.text("SKILL (PIXEL)", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px", "opacity": "0.72"}),
+                    rx.el.input(
+                        value=skill.name,
+                        on_change=lambda v: PortfolioState.update_skill_item(skill.id, "name", v),
+                        placeholder="PANDAS / PYTORCH",
+                        style={
+                            "width": "100%",
+                            "padding": "9px 11px",
+                            "border": f"1px solid {COLORS['border']}",
+                            "background_color": COLORS["surface"],
+                            "color": COLORS["ink"],
+                            "font_family": "'IBM Plex Mono', monospace",
+                            "font_size": "0.82rem",
+                            "font_weight": "700",
+                            "border_radius": "0px",
+                        },
+                    ),
+                ),
+                rx.box(
+                    rx.text("KATEGORI", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px", "opacity": "0.72"}),
+                    rx.el.input(
+                        value=skill.category,
+                        on_change=lambda v: PortfolioState.update_skill_item(skill.id, "category", v),
+                        placeholder="MACHINE LEARNING",
+                        style={
+                            "width": "100%",
+                            "padding": "9px 11px",
+                            "border": f"1px solid {COLORS['border']}",
+                            "background_color": COLORS["surface"],
+                            "color": COLORS["ink"],
+                            "font_family": "'IBM Plex Mono', monospace",
+                            "font_size": "0.78rem",
+                            "border_radius": "0px",
+                        },
+                    ),
+                ),
+                rx.box(
+                    rx.text("DETAIL SINGKAT", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px", "opacity": "0.72"}),
+                    rx.el.input(
+                        value=skill.detail,
+                        on_change=lambda v: PortfolioState.update_skill_item(skill.id, "detail", v),
+                        placeholder="Pipelines · CV & Feature Ops",
+                        style={
+                            "width": "100%",
+                            "padding": "9px 11px",
+                            "border": f"1px solid {COLORS['border']}",
+                            "background_color": COLORS["surface"],
+                            "color": COLORS["ink"],
+                            "font_family": "'IBM Plex Mono', monospace",
+                            "font_size": "0.78rem",
+                            "border_radius": "0px",
+                        },
+                    ),
+                ),
+                columns=rx.breakpoints(initial="1", md="3"),
+                gap="12px",
+            ),
+            class_name="skill-stage-admin-card-inner",
+        ),
+        class_name="skill-stage-admin-card",
+        margin_bottom="12px",
+        style={
+            "--sk-border": rx.cond(skill.accent, ACCENT, COLORS["border"]),
+        },
+    )
+
+
+def _skill_stack_admin_section() -> rx.Component:
+    return rx.box(
+        rx.box(
+            rx.flex(
+                rx.box(
+                    rx.text(
+                        "04B | NEURAL STACK · PIXEL SCROLLYTELLING",
+                        style={**MONO_LABEL, "color": ACCENT, "font_weight": "700", "margin_bottom": "4px"},
+                    ),
+                    rx.text(
+                        "Urutan ganjil/genap otomatis menentukan arah selang-seling vertikal & horizontal sebelum konvergensi jaringan neuron.",
+                        style={"font_size": "0.84rem", "opacity": "0.76"},
+                    ),
+                ),
+                rx.flex(
+                    rx.el.button(
+                        rx.el.span(
+                            "SIMPAN PERUBAHAN",
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "8px 14px", "font_weight": "700"},
+                        ),
+                        type="button",
+                        class_name="skill-chamfer-btn is-accent",
+                        on_click=PortfolioState.save_skill_stack,
+                    ),
+                    rx.el.button(
+                        rx.el.span(
+                            "RESET DEFAULT",
+                            class_name="skill-chamfer-btn-inner",
+                            style={**MONO_LABEL, "padding": "8px 12px"},
+                        ),
+                        type="button",
+                        class_name="skill-chamfer-btn",
+                        on_click=PortfolioState.reset_skill_stack_defaults,
+                    ),
+                    wrap="wrap",
+                    gap="10px",
+                    align="center",
+                ),
+                justify="between",
+                align="center",
+                wrap="wrap",
+                gap="14px",
+                margin_bottom="18px",
+            ),
+            # Quick-add form
+            rx.box(
+                rx.box(
+                    rx.text(
+                        "TAMBAH SKILL BARU",
+                        style={**MONO_LABEL, "font_weight": "700", "margin_bottom": "12px"},
+                    ),
+                    rx.grid(
+                        rx.box(
+                            rx.text("NAMA SKILL", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px"}),
+                            rx.el.input(
+                                value=PortfolioState.skill_name,
+                                on_change=lambda v: PortfolioState.set_skill_field("name", v),
+                                placeholder="mis. DUCKDB / SEABORN / POLARS",
+                                style={
+                                    "width": "100%",
+                                    "padding": "10px 12px",
+                                    "border": f"1px solid {COLORS['ink']}",
+                                    "background_color": COLORS["bg"],
+                                    "color": COLORS["ink"],
+                                    "font_family": "'IBM Plex Mono', monospace",
+                                    "font_size": "0.82rem",
+                                    "border_radius": "0px",
+                                },
+                            ),
+                        ),
+                        rx.box(
+                            rx.text("KATEGORI", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px"}),
+                            rx.el.input(
+                                value=PortfolioState.skill_category,
+                                on_change=lambda v: PortfolioState.set_skill_field("category", v),
+                                placeholder="DATA ENGINEERING",
+                                style={
+                                    "width": "100%",
+                                    "padding": "10px 12px",
+                                    "border": f"1px solid {COLORS['border']}",
+                                    "background_color": COLORS["bg"],
+                                    "color": COLORS["ink"],
+                                    "font_family": "'IBM Plex Mono', monospace",
+                                    "font_size": "0.82rem",
+                                    "border_radius": "0px",
+                                },
+                            ),
+                        ),
+                        rx.box(
+                            rx.text("RINGKASAN 1 BARIS", style={**MONO_LABEL, "font_size": "0.62rem", "margin_bottom": "5px"}),
+                            rx.el.input(
+                                value=PortfolioState.skill_detail,
+                                on_change=lambda v: PortfolioState.set_skill_field("detail", v),
+                                placeholder="Columnar OLAP · Parquet Analytics",
+                                style={
+                                    "width": "100%",
+                                    "padding": "10px 12px",
+                                    "border": f"1px solid {COLORS['border']}",
+                                    "background_color": COLORS["bg"],
+                                    "color": COLORS["ink"],
+                                    "font_family": "'IBM Plex Mono', monospace",
+                                    "font_size": "0.82rem",
+                                    "border_radius": "0px",
+                                },
+                            ),
+                        ),
+                        columns=rx.breakpoints(initial="1", md="3"),
+                        gap="12px",
+                    ),
+                    rx.flex(
+                        rx.el.button(
+                            rx.el.span(
+                                rx.cond(
+                                    PortfolioState.skill_accent,
+                                    "WARNA PIXEL: ACCENT",
+                                    "WARNA PIXEL: INK",
+                                ),
+                                class_name="skill-chamfer-btn-inner",
+                                style={**MONO_LABEL, "padding": "8px 14px", "font_weight": "700"},
+                            ),
+                            type="button",
+                            class_name=rx.cond(
+                                PortfolioState.skill_accent,
+                                "skill-chamfer-btn is-accent",
+                                "skill-chamfer-btn",
+                            ),
+                            on_click=PortfolioState.toggle_skill_form_accent,
+                        ),
+                        rx.el.button(
+                            rx.el.span(
+                                "+ TAMBAH KE NEURAL STACK",
+                                class_name="skill-chamfer-btn-inner",
+                                style={**MONO_LABEL, "padding": "8px 16px", "font_weight": "700"},
+                            ),
+                            type="button",
+                            class_name="skill-chamfer-btn is-solid",
+                            on_click=PortfolioState.add_skill_item,
+                        ),
+                        wrap="wrap",
+                        gap="10px",
+                        margin_top="14px",
+                        align="center",
+                    ),
+                    class_name="skill-stage-admin-card-inner",
+                    style={"background": COLORS["surface"]},
+                ),
+                class_name="skill-stage-admin-card",
+                margin_bottom="20px",
+                style={"--sk-border": COLORS["ink"]},
+            ),
+            # Existing skill rows
+            rx.foreach(
+                PortfolioState.skill_stack,
+                lambda sk, idx: _skill_stack_admin_row(sk, idx),
+            ),
+            class_name="skill-stage-admin-card-inner",
+            padding="22px",
+        ),
+        class_name="skill-stage-admin-card",
+        margin_top="24px",
+        style={"--sk-border": COLORS["ink"]},
     )
 
 
@@ -4716,7 +5057,7 @@ def _admin_workspace() -> rx.Component:
                 _admin_tab_button("01 | IDENTITY & THEME", "identity"),
                 _admin_tab_button("02 | PROJECTS & HONORS", "projects"),
                 _admin_tab_button("03 | NAVIGATION", "navigation"),
-                _admin_tab_button("04 | HOME & FOOTER", "home"),
+                _admin_tab_button("04 | HOME, SKILLS & FOOTER", "home"),
                 _admin_tab_button("05 | ABOUT & CONTACT", "about_contact"),
                 _admin_tab_button("06 | CV & CREDENTIALS", "cv"),
                 _admin_tab_button(

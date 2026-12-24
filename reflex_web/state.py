@@ -101,6 +101,17 @@ class CapabilityItem:
 
 
 @dataclass
+class SkillStackItem:
+    id: str = ""
+    index: str = "01"
+    name: str = ""
+    category: str = "ML / DATA SCIENCE"
+    detail: str = ""
+    accent: bool = False
+    visible: bool = True
+
+
+@dataclass
 class CvEntryItem:
     id: str = ""
     period: str = ""
@@ -544,6 +555,124 @@ DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
 ]
 
 
+DEFAULT_SKILL_STACK: list[dict[str, Any]] = [
+    {
+        "id": "sk-1",
+        "index": "01",
+        "name": "PANDAS",
+        "category": "DATA WRANGLING",
+        "detail": "GroupBy · Telemetry Pipelines",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-2",
+        "index": "02",
+        "name": "NUMPY",
+        "category": "NUMERICAL COMPUTING",
+        "detail": "Vectorized Arrays · Linear Ops",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-3",
+        "index": "03",
+        "name": "MATPLOTLIB",
+        "category": "DATA VISUALIZATION",
+        "detail": "OO API · Diagnostics & KDE",
+        "accent": True,
+        "visible": True,
+    },
+    {
+        "id": "sk-4",
+        "index": "04",
+        "name": "SCIPY",
+        "category": "STATISTICAL TESTS",
+        "detail": "Parametric & Non-Parametric",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-5",
+        "index": "05",
+        "name": "STATSMODELS",
+        "category": "INFERENCE ENGINE",
+        "detail": "Regression · Diagnostic Checks",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-6",
+        "index": "06",
+        "name": "SCIKIT-LEARN",
+        "category": "MACHINE LEARNING",
+        "detail": "Pipelines · CV & Feature Ops",
+        "accent": True,
+        "visible": True,
+    },
+    {
+        "id": "sk-7",
+        "index": "07",
+        "name": "LIGHTGBM",
+        "category": "GRADIENT BOOSTING",
+        "detail": "Tabular Modeling · Regularized",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-8",
+        "index": "08",
+        "name": "SHAP",
+        "category": "MODEL EXPLAINABILITY",
+        "detail": "Attribution · Bias & Audit",
+        "accent": False,
+        "visible": True,
+    },
+    {
+        "id": "sk-9",
+        "index": "09",
+        "name": "PYTORCH",
+        "category": "DEEP LEARNING",
+        "detail": "Tensors · Neural Architectures",
+        "accent": True,
+        "visible": True,
+    },
+    {
+        "id": "sk-10",
+        "index": "10",
+        "name": "SQL",
+        "category": "RELATIONAL QUERY",
+        "detail": "CTEs · Window Analytics",
+        "accent": False,
+        "visible": True,
+    },
+]
+
+
+def _normalize_skill_stack(raw_list: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw_list, list):
+        return [dict(item) for item in DEFAULT_SKILL_STACK]
+    out: list[dict[str, Any]] = []
+    for idx, entry in enumerate(raw_list):
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name", "")).strip().upper()
+        if not name:
+            continue
+        out.append(
+            {
+                "id": str(entry.get("id") or f"sk-{idx + 1}"),
+                "index": f"{len(out) + 1:02d}",
+                "name": name,
+                "category": str(entry.get("category") or "ML / DATA SCIENCE").strip().upper(),
+                "detail": str(entry.get("detail") or "").strip(),
+                "accent": bool(entry.get("accent", False)),
+                "visible": bool(entry.get("visible", True)),
+            }
+        )
+    return out
+
+
 def _default_cms_payload() -> dict[str, Any]:
     return {
         "admin_passcode": DEFAULT_ADMIN_PASSCODE,
@@ -553,6 +682,7 @@ def _default_cms_payload() -> dict[str, Any]:
         "honors": DEFAULT_HONORS,
         "pedigree_items": DEFAULT_PEDIGREE,
         "capabilities": DEFAULT_CAPABILITIES,
+        "skill_stack": [dict(i) for i in DEFAULT_SKILL_STACK],
         "cv_projects": DEFAULT_CV_PROJECTS,
         "cv_education": DEFAULT_CV_EDUCATION,
         "contact_messages": [],
@@ -607,6 +737,7 @@ def _read_cms_from_disk() -> dict[str, Any]:
                     "pedigree_items", default_data["pedigree_items"]
                 ),
                 "capabilities": raw_caps,
+                "skill_stack": _normalize_skill_stack(raw.get("skill_stack", default_data["skill_stack"])),
                 "cv_projects": raw.get("cv_projects", default_data["cv_projects"]),
                 "cv_education": raw.get("cv_education", default_data["cv_education"]),
                 "contact_messages": raw.get("contact_messages", []),
@@ -724,6 +855,9 @@ class PortfolioState(rx.State):
     ]
     capabilities: list[CapabilityItem] = [
         CapabilityItem(**item) for item in _INITIAL_CMS["capabilities"]
+    ]
+    skill_stack: list[SkillStackItem] = [
+        SkillStackItem(**item) for item in _INITIAL_CMS["skill_stack"]
     ]
     cv_projects: list[CvEntryItem] = [
         CvEntryItem(**item) for item in _INITIAL_CMS["cv_projects"]
@@ -847,6 +981,12 @@ class PortfolioState(rx.State):
     honor_image_url: str = ""
     honor_verify_url: str = "/projects#credentials"
 
+    # ML / DA Skill Stack (Pixel Neural Stage) Quick-Add Form State
+    skill_name: str = ""
+    skill_category: str = "MACHINE LEARNING"
+    skill_detail: str = ""
+    skill_accent: bool = False
+
     # Pedigree & CV Quick-Add Form State
     ped_year: str = ""
     ped_title: str = ""
@@ -873,6 +1013,7 @@ class PortfolioState(rx.State):
             "honors": [asdict(h) for h in self.honors],
             "pedigree_items": [asdict(p) for p in self.pedigree_items],
             "capabilities": [asdict(c) for c in self.capabilities],
+            "skill_stack": [asdict(s) for s in self.skill_stack],
             "cv_projects": [asdict(c) for c in self.cv_projects],
             "cv_education": [asdict(c) for c in self.cv_education],
             "contact_messages": [asdict(m) for m in self.contact_messages],
@@ -889,6 +1030,7 @@ class PortfolioState(rx.State):
         self.honors = [HonorItem(**i) for i in data["honors"]]
         self.pedigree_items = [PedigreeItem(**i) for i in data["pedigree_items"]]
         self.capabilities = [CapabilityItem(**i) for i in data["capabilities"]]
+        self.skill_stack = [SkillStackItem(**i) for i in data["skill_stack"]]
         self.cv_projects = [CvEntryItem(**i) for i in data["cv_projects"]]
         self.cv_education = [CvEntryItem(**i) for i in data["cv_education"]]
         self.contact_messages = [
@@ -996,6 +1138,22 @@ class PortfolioState(rx.State):
                 "verify_url": h.verify_url or "/projects#credentials",
             }
             for h in self.honors
+        ]
+
+    @rx.var
+    def skill_stack_items(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "id": s.id,
+                "index": s.index,
+                "name": s.name,
+                "category": s.category,
+                "detail": s.detail,
+                "accent": bool(s.accent),
+                "visible": bool(s.visible),
+            }
+            for s in self.skill_stack
+            if s.visible and s.name.strip() != ""
         ]
 
     @rx.var
@@ -1915,6 +2073,123 @@ class PortfolioState(rx.State):
             self.honors = items
             self._persist_all()
             self.admin_toast = "Urutan sertifikat/penghargaan diperbarui."
+
+    # --- Admin ML / DA Skill Stack CRUD (Pixel Neural Stage) ---
+    @rx.event
+    def set_skill_field(self, field: str, value: str):
+        setattr(self, f"skill_{field}", value)
+
+    @rx.event
+    def toggle_skill_form_accent(self):
+        self.skill_accent = not self.skill_accent
+
+    @rx.event
+    def add_skill_item(self):
+        name_clean = self.skill_name.strip().upper()
+        if not name_clean:
+            self.admin_toast = "Nama skill (mis. PYTORCH, DUCKDB) wajib diisi."
+            return
+        next_num = len(self.skill_stack) + 1
+        new_item = SkillStackItem(
+            id=f"sk-{int(datetime.now().timestamp() * 1000)}",
+            index=f"{next_num:02d}",
+            name=name_clean,
+            category=self.skill_category.strip().upper() or "ML / DATA SCIENCE",
+            detail=self.skill_detail.strip(),
+            accent=bool(self.skill_accent),
+            visible=True,
+        )
+        self.skill_stack = list(self.skill_stack) + [new_item]
+        self.skill_name = ""
+        self.skill_detail = ""
+        self.skill_accent = False
+        self._persist_all()
+        self.admin_toast = f"Skill '{name_clean}' ditambahkan ke Neural Stack."
+
+    @rx.event
+    def update_skill_item(self, skill_id: str, field: str, value: str):
+        updated = []
+        for s in self.skill_stack:
+            d = asdict(s)
+            if d["id"] == skill_id:
+                if field == "name":
+                    d["name"] = value.upper()
+                elif field == "category":
+                    d["category"] = value.upper()
+                elif field == "detail":
+                    d["detail"] = value
+            updated.append(SkillStackItem(**d))
+        self.skill_stack = updated
+
+    @rx.event
+    def save_skill_stack(self):
+        cleaned = []
+        for i, s in enumerate(self.skill_stack):
+            d = asdict(s)
+            d["name"] = str(d.get("name", "")).strip().upper()
+            if not d["name"]:
+                continue
+            d["category"] = str(d.get("category", "")).strip().upper() or "ML / DATA SCIENCE"
+            d["detail"] = str(d.get("detail", "")).strip()
+            d["index"] = f"{len(cleaned) + 1:02d}"
+            cleaned.append(SkillStackItem(**d))
+        self.skill_stack = cleaned
+        self._persist_all()
+        self.admin_toast = f"Neural Stack tersimpan ({len(cleaned)} skill)."
+
+    @rx.event
+    def toggle_skill_accent(self, skill_id: str):
+        updated = []
+        for s in self.skill_stack:
+            d = asdict(s)
+            if d["id"] == skill_id:
+                d["accent"] = not bool(d.get("accent", False))
+            updated.append(SkillStackItem(**d))
+        self.skill_stack = updated
+        self._persist_all()
+
+    @rx.event
+    def toggle_skill_visible(self, skill_id: str):
+        updated = []
+        for s in self.skill_stack:
+            d = asdict(s)
+            if d["id"] == skill_id:
+                d["visible"] = not bool(d.get("visible", True))
+            updated.append(SkillStackItem(**d))
+        self.skill_stack = updated
+        self._persist_all()
+
+    @rx.event
+    def delete_skill_item(self, skill_id: str):
+        filtered = [s for s in self.skill_stack if s.id != skill_id]
+        reindexed = []
+        for i, s in enumerate(filtered):
+            d = asdict(s)
+            d["index"] = f"{i + 1:02d}"
+            reindexed.append(SkillStackItem(**d))
+        self.skill_stack = reindexed
+        self._persist_all()
+        self.admin_toast = "Skill dihapus dari Neural Stack."
+
+    @rx.event
+    def move_skill_item(self, index: int, direction: int):
+        items = list(self.skill_stack)
+        new_idx = index + direction
+        if 0 <= index < len(items) and 0 <= new_idx < len(items):
+            items[index], items[new_idx] = items[new_idx], items[index]
+            for i, s in enumerate(items):
+                d = asdict(s)
+                d["index"] = f"{i + 1:02d}"
+                items[i] = SkillStackItem(**d)
+            self.skill_stack = items
+            self._persist_all()
+            self.admin_toast = "Urutan Neural Stack diperbarui."
+
+    @rx.event
+    def reset_skill_stack_defaults(self):
+        self.skill_stack = [SkillStackItem(**d) for d in DEFAULT_SKILL_STACK]
+        self._persist_all()
+        self.admin_toast = "Neural Stack dikembalikan ke daftar default."
 
     # --- Admin Pedigree & CV CRUD ---
     @rx.event

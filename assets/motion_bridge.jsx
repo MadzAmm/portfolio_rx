@@ -4053,12 +4053,36 @@ const HANGEUL_MUHAMMAD_GLYPHS = [
 // 420x guarantees 100% viewport coverage from 320px phones up to 3840px 4K ultrawide displays
 const HANGEUL_MAX_ZOOM = 420;
 
+// 8 jamo-level assembly groups (2 per syllable) — low DOM overhead, crisp SVG user-space motion
+const HANGEUL_PART_SPECS = [
+  { id: '0a', initX: -4.2, initY: -3.6, start: 0.0, dur: 0.16 }, // 무: top ㅁ
+  { id: '0b', initX: -2.4, initY: 4.2, start: 0.05, dur: 0.16 }, // 무: bottom ㅜ
+  { id: '1a', initX: 0.0, initY: -4.8, start: 0.07, dur: 0.17 }, // 함: top ㅎ+ㅏ
+  { id: '1b', initX: 0.0, initY: 4.8, start: 0.12, dur: 0.16 }, // 함: batchim ㅁ
+  { id: '2a', initX: -3.0, initY: -1.6, start: 0.11, dur: 0.16 }, // 마: left ㅁ
+  { id: '2b', initX: 5.2, initY: 0.0, start: 0.15, dur: 0.17 }, // 마: right ㅏ (zoom origin)
+  { id: '3a', initX: 3.6, initY: -3.4, start: 0.16, dur: 0.16 }, // 드: top ㄷ
+  { id: '3b', initX: 3.2, initY: 3.8, start: 0.18, dur: 0.14 }, // 드: bottom ㅡ
+];
+
+function getHangeulPartId(gIdx, r, c) {
+  if (gIdx === 0) return r <= 4 ? '0a' : '0b';
+  if (gIdx === 1) return r <= 6 ? '1a' : '1b';
+  if (gIdx === 2) return c <= 4 ? '2a' : '2b';
+  return r <= 7 ? '3a' : '3b';
+}
+
 const HANGEUL_PIXELS = (() => {
   const glyphCols = 9;
   const glyphRows = 12;
   const charGap = 2;
   const active = [];
   const ghost = [];
+  const partsMap = {};
+
+  HANGEUL_PART_SPECS.forEach((spec) => {
+    partsMap[spec.id] = [];
+  });
 
   HANGEUL_MUHAMMAD_GLYPHS.forEach((matrix, gIdx) => {
     const xOffset = gIdx * (glyphCols + charGap);
@@ -4066,7 +4090,9 @@ const HANGEUL_PIXELS = (() => {
       for (let c = 0; c < glyphCols; c++) {
         const x = xOffset + c;
         if (matrix[r][c] === 1) {
-          active.push({ x, y: r, key: `${gIdx}-${r}-${c}` });
+          const pt = { x, y: r, key: `${gIdx}-${r}-${c}` };
+          active.push(pt);
+          partsMap[getHangeulPartId(gIdx, r, c)].push(pt);
         } else {
           ghost.push({ x, y: r, key: `g-${gIdx}-${r}-${c}` });
         }
@@ -4082,11 +4108,183 @@ const HANGEUL_PIXELS = (() => {
   return {
     active,
     ghost,
+    partsMap,
     cols: totalCols,
     rows: glyphRows,
     originPct: `${originX}% ${originY}%`,
   };
 })();
+
+// Calibrated to frame 무함마드 cleanly on 4:3 iPad, 16:10 laptop, 16:9 desktop, & 21:9 ultrawide
+const PORTAL_OUTER_LANDSCAPE_TRACES = [
+  { id: 'ol-top-l', d: 'M 190 0 V 196 L 276 282 H 490 V 338', dir: 1, ps: 60 },
+  {
+    id: 'ol-top-r',
+    d: 'M 1250 0 V 176 L 1160 266 H 950 V 338',
+    dir: 1,
+    ps: -80,
+  },
+  { id: 'ol-mid-l', d: 'M 0 450 H 176 L 216 404 H 366', dir: 1, ps: 0 },
+  { id: 'ol-mid-r', d: 'M 1440 450 H 1264 L 1224 496 H 1074', dir: -1, ps: 40 },
+  { id: 'ol-bot-l', d: 'M 0 680 H 236 L 296 620 H 520 V 562', dir: 1, ps: -40 },
+  {
+    id: 'ol-bot-r',
+    d: 'M 1440 660 H 1204 L 1140 600 H 920 V 562',
+    dir: -1,
+    ps: 90,
+  },
+  {
+    id: 'ol-trunk-l',
+    d: 'M 410 900 V 742 L 466 686 H 616 V 562',
+    dir: -1,
+    ps: 20,
+  },
+  {
+    id: 'ol-trunk-r',
+    d: 'M 1030 900 V 726 L 968 664 H 824 V 562',
+    dir: 1,
+    ps: -60,
+  },
+];
+
+const PORTAL_OUTER_LANDSCAPE_NODES = [
+  { cx: 490, cy: 338, r: 4 },
+  { cx: 950, cy: 338, r: 4 },
+  { cx: 366, cy: 404, r: 4.5 },
+  { cx: 1074, cy: 496, r: 4.5 },
+  { cx: 520, cy: 562, r: 3.5 },
+  { cx: 920, cy: 562, r: 3.5 },
+  { cx: 616, cy: 562, r: 4 },
+  { cx: 824, cy: 562, r: 4 },
+];
+
+// Calibrated to frame 무함마드 cleanly on 320px phones, 390px phones, & 3:4 iPad portrait
+const PORTAL_OUTER_PORTRAIT_TRACES = [
+  { id: 'op-top-l', d: 'M 68 0 V 214 L 108 254 V 364', dir: 1, ps: 40 },
+  { id: 'op-top-r', d: 'M 362 0 V 196 L 322 236 V 364', dir: 1, ps: -60 },
+  { id: 'op-edge-l', d: 'M 22 140 V 356 L 44 378', dir: 1, ps: 0 },
+  { id: 'op-edge-r', d: 'M 408 760 V 544 L 386 522', dir: -1, ps: 30 },
+  { id: 'op-bot-l', d: 'M 54 900 V 660 L 106 608 V 536', dir: -1, ps: -30 },
+  { id: 'op-bot-r', d: 'M 376 900 V 682 L 324 630 V 536', dir: 1, ps: 50 },
+];
+
+const PORTAL_OUTER_PORTRAIT_NODES = [
+  { cx: 108, cy: 364, r: 3.8 },
+  { cx: 322, cy: 364, r: 3.8 },
+  { cx: 44, cy: 378, r: 3.6 },
+  { cx: 386, cy: 522, r: 3.6 },
+  { cx: 106, cy: 536, r: 3.8 },
+  { cx: 324, cy: 536, r: 3.8 },
+];
+
+const PORTAL_INNER_LANDSCAPE_TRACES = [
+  {
+    id: 'il-top-l',
+    d: 'M 0 132 H 264 L 316 184 H 558 L 604 230 V 342',
+    dir: 1,
+    ps: 20,
+  },
+  {
+    id: 'il-top-r',
+    d: 'M 1440 132 H 1176 L 1124 184 H 882 L 836 230 V 342',
+    dir: -1,
+    ps: -40,
+  },
+  {
+    id: 'il-bus-c',
+    d: 'M 720 0 V 268 L 760 308 V 560 L 720 600 V 900',
+    dir: 1,
+    ps: -90,
+  },
+  {
+    id: 'il-mid-l',
+    d: 'M 0 468 H 214 L 266 416 H 512 L 560 464 V 690 L 490 760 V 900',
+    dir: 1,
+    ps: 40,
+  },
+  {
+    id: 'il-mid-r',
+    d: 'M 1440 468 H 1226 L 1174 416 H 928 L 880 464 V 690 L 950 760 V 900',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'il-low-l',
+    d: 'M 136 900 V 660 L 188 608 H 416 L 456 648 V 900',
+    dir: -1,
+    ps: 70,
+  },
+  {
+    id: 'il-low-r',
+    d: 'M 1304 900 V 660 L 1252 608 H 1024 L 984 648 V 900',
+    dir: -1,
+    ps: -60,
+  },
+];
+
+const PORTAL_INNER_LANDSCAPE_NODES = [
+  { cx: 604, cy: 342, r: 4.5 },
+  { cx: 836, cy: 342, r: 4.5 },
+  { cx: 760, cy: 450, r: 5 },
+  { cx: 512, cy: 416, r: 3.5 },
+  { cx: 928, cy: 416, r: 3.5 },
+  { cx: 490, cy: 760, r: 4 },
+  { cx: 950, cy: 760, r: 4 },
+  { cx: 720, cy: 742, r: 4.5 },
+];
+
+const PORTAL_INNER_PORTRAIT_TRACES = [
+  { id: 'ip-top-l', d: 'M 0 144 H 96 L 136 184 V 330', dir: 1, ps: 20 },
+  { id: 'ip-top-r', d: 'M 430 144 H 334 L 294 184 V 330', dir: -1, ps: -40 },
+  {
+    id: 'ip-center',
+    d: 'M 215 0 V 250 L 238 273 V 590 L 215 613 V 900',
+    dir: 1,
+    ps: -70,
+  },
+  {
+    id: 'ip-side-l',
+    d: 'M 38 280 V 530 L 82 574 V 740 L 116 774 V 900',
+    dir: 1,
+    ps: 40,
+  },
+  {
+    id: 'ip-side-r',
+    d: 'M 392 280 V 530 L 348 574 V 740 L 314 774 V 900',
+    dir: 1,
+    ps: -30,
+  },
+];
+
+const PORTAL_INNER_PORTRAIT_NODES = [
+  { cx: 136, cy: 330, r: 4 },
+  { cx: 294, cy: 330, r: 4 },
+  { cx: 238, cy: 450, r: 4.5 },
+  { cx: 82, cy: 574, r: 3.5 },
+  { cx: 348, cy: 574, r: 3.5 },
+  { cx: 215, cy: 760, r: 4 },
+];
+
+const PORTAL_HUD_INSET_STYLE = {
+  position: 'absolute',
+  top: 'max(clamp(14px, 3.5vw, 44px), env(safe-area-inset-top, 0px))',
+  bottom: 'max(clamp(14px, 3.5vw, 44px), env(safe-area-inset-bottom, 0px))',
+  left: 'max(clamp(14px, 3.5vw, 44px), env(safe-area-inset-left, 0px))',
+  right: 'max(clamp(14px, 3.5vw, 44px), env(safe-area-inset-right, 0px))',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  pointerEvents: 'none',
+};
+
+function clamp01(v) {
+  return v <= 0 ? 0 : v >= 1 ? 1 : v;
+}
+
+function easeOutQuart(t) {
+  return 1 - Math.pow(1 - t, 4);
+}
+
 function useThemeIntensity() {
   const [intensity, setIntensity] = useState(() => {
     if (typeof window === 'undefined') return 0;
@@ -4108,12 +4306,177 @@ function useThemeIntensity() {
   return intensity;
 }
 
+const PortalCircuitLayer = React.memo(function PortalCircuitLayer({
+  variant = 'outer', // 'outer' | 'inner'
+  strokeColor = 'var(--theme-ink, #121212)',
+  accentColor = '#D94E28',
+  zIndex = 1,
+  layerRef = null,
+  stateRef = null,
+}) {
+  const localRef = useRef(null);
+  const resolvedRef = layerRef || localRef;
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  const isInner = variant === 'inner';
+  const landTraces = isInner
+    ? PORTAL_INNER_LANDSCAPE_TRACES
+    : PORTAL_OUTER_LANDSCAPE_TRACES;
+  const landNodes = isInner
+    ? PORTAL_INNER_LANDSCAPE_NODES
+    : PORTAL_OUTER_LANDSCAPE_NODES;
+  const portTraces = isInner
+    ? PORTAL_INNER_PORTRAIT_TRACES
+    : PORTAL_OUTER_PORTRAIT_TRACES;
+  const portNodes = isInner
+    ? PORTAL_INNER_PORTRAIT_NODES
+    : PORTAL_OUTER_PORTRAIT_NODES;
+
+  useLayoutEffect(() => {
+    const root = resolvedRef.current;
+    if (!root || !stateRef) return;
+    stateRef.current = {
+      draws: Array.from(root.querySelectorAll('.portal-circuit-draw')),
+      pulses: Array.from(root.querySelectorAll('.portal-circuit-pulse')),
+      nodes: Array.from(root.querySelectorAll('.portal-circuit-node')),
+    };
+  }, [resolvedRef, stateRef]);
+
+  const renderSvg = (cls, viewBox, traces, nodes, strokeW) => (
+    <svg
+      className={`portal-circuit-svg ${cls}`}
+      viewBox={viewBox}
+      preserveAspectRatio='xMidYMid slice'
+      fill='none'
+      aria-hidden='true'>
+      {traces.map((t) => (
+        <g key={t.id}>
+          <path
+            className='portal-circuit-rail'
+            d={t.d}
+            stroke={strokeColor}
+            strokeWidth={strokeW}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-draw'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='1000'
+            strokeDashoffset='1000'
+            stroke={strokeColor}
+            strokeWidth={strokeW + 0.35}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-pulse'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='105 895'
+            strokeDashoffset={t.ps}
+            data-dir={t.dir}
+            data-ps={t.ps}
+            stroke={resolvedAccent}
+            strokeWidth={strokeW + 1.05}
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+        </g>
+      ))}
+      {nodes.map((n, idx) => (
+        <g key={`${cls}-n-${idx}`}>
+          <circle
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r + 3.4}
+            stroke={strokeColor}
+            strokeWidth={0.95}
+            strokeOpacity={isInner ? 0.28 : 0.22}
+            vectorEffect='non-scaling-stroke'
+            fill='none'
+          />
+          <circle
+            className='portal-circuit-node'
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r}
+            fill={resolvedAccent}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              opacity: 0.35,
+            }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+
+  return (
+    <div
+      ref={resolvedRef}
+      className={`portal-circuit-overlay ${
+        isInner ? 'portal-circuit-inner' : 'portal-circuit-outer'
+      }`}
+      style={{ zIndex }}
+      aria-hidden='true'>
+      {renderSvg(
+        'portal-circuit-landscape',
+        '0 0 1440 900',
+        landTraces,
+        landNodes,
+        1.1,
+      )}
+      {renderSvg(
+        'portal-circuit-portrait',
+        '0 0 430 900',
+        portTraces,
+        portNodes,
+        1.1,
+      )}
+    </div>
+  );
+});
+
+function applyCircuitProgress(stateRef, drawP, pulseP, nodeP) {
+  const cache = stateRef?.current;
+  if (!cache) return;
+  const dashVal = String(((1 - drawP) * 1000).toFixed(1));
+  for (let i = 0; i < cache.draws.length; i++) {
+    cache.draws[i].style.strokeDashoffset = dashVal;
+  }
+  for (let i = 0; i < cache.pulses.length; i++) {
+    const el = cache.pulses[i];
+    const dir = Number(el.getAttribute('data-dir')) || 1;
+    const ps = Number(el.getAttribute('data-ps')) || 0;
+    el.style.strokeDashoffset = String((ps - dir * pulseP * 920).toFixed(1));
+  }
+  const nodeScale = (0.72 + nodeP * 0.48).toFixed(3);
+  const nodeOp = (0.28 + nodeP * 0.72).toFixed(3);
+  for (let i = 0; i < cache.nodes.length; i++) {
+    const n = cache.nodes[i];
+    n.style.transform = `scale(${nodeScale})`;
+    n.style.opacity = nodeOp;
+  }
+}
+
 const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
   fillColor = '#121212',
+  accentColor = '#D94E28',
   ghostGroupRef = null,
+  partRefs = null,
+  showLockGuides = false,
+  lockOverlayRef = null,
+  focalNodeRef = null,
 }) {
   const tileSize = 0.84;
   const inset = (1 - tileSize) / 2;
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
 
   return (
     <svg
@@ -4138,25 +4501,122 @@ const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
           />
         ))}
       </g>
+
       <g>
-        {HANGEUL_PIXELS.active.map((pt) => (
-          <rect
-            key={pt.key}
-            x={pt.x + inset}
-            y={pt.y + inset}
-            width={tileSize}
-            height={tileSize}
-            fill={fillColor}
-          />
+        {HANGEUL_PART_SPECS.map((spec) => (
+          <g
+            key={spec.id}
+            ref={(el) => {
+              if (partRefs?.current) partRefs.current[spec.id] = el;
+            }}>
+            {HANGEUL_PIXELS.partsMap[spec.id].map((pt) => (
+              <rect
+                key={pt.key}
+                x={pt.x + inset}
+                y={pt.y + inset}
+                width={tileSize}
+                height={tileSize}
+                fill={fillColor}
+              />
+            ))}
+          </g>
         ))}
       </g>
+
+      {showLockGuides && (
+        <g
+          ref={lockOverlayRef}
+          className='portal-lock-guide'
+          shapeRendering='geometricPrecision'
+          style={{ opacity: 0, pointerEvents: 'none' }}>
+          {/* Horizontal alignment hairlines */}
+          <line
+            x1={-1.4}
+            y1={-0.95}
+            x2={HANGEUL_PIXELS.cols + 1.4}
+            y2={-0.95}
+            stroke={fillColor}
+            strokeOpacity={0.26}
+            strokeWidth={0.08}
+          />
+          <line
+            x1={-1.4}
+            y1={HANGEUL_PIXELS.rows + 0.95}
+            x2={HANGEUL_PIXELS.cols + 1.4}
+            y2={HANGEUL_PIXELS.rows + 0.95}
+            stroke={fillColor}
+            strokeOpacity={0.26}
+            strokeWidth={0.08}
+          />
+
+          {/* 4 minimal registration corner brackets */}
+          <path
+            d={`M -1.4 0.8 V -0.95 H 0.4 M ${HANGEUL_PIXELS.cols - 0.4} -0.95 H ${
+              HANGEUL_PIXELS.cols + 1.4
+            } V 0.8 M -1.4 ${HANGEUL_PIXELS.rows - 0.8} V ${
+              HANGEUL_PIXELS.rows + 0.95
+            } H 0.4 M ${HANGEUL_PIXELS.cols - 0.4} ${
+              HANGEUL_PIXELS.rows + 0.95
+            } H ${HANGEUL_PIXELS.cols + 1.4} V ${HANGEUL_PIXELS.rows - 0.8}`}
+            fill='none'
+            stroke={resolvedAccent}
+            strokeWidth={0.14}
+          />
+
+          {/* Syllable lock dots + emphasized focal node at zoom origin (28.5, 5.5) */}
+          <circle
+            cx={4.5}
+            cy={-0.95}
+            r={0.24}
+            fill={resolvedAccent}
+          />
+          <circle
+            cx={15.5}
+            cy={-0.95}
+            r={0.24}
+            fill={resolvedAccent}
+          />
+          <circle
+            cx={26.5}
+            cy={-0.95}
+            r={0.24}
+            fill={resolvedAccent}
+          />
+          <circle
+            cx={37.5}
+            cy={-0.95}
+            r={0.24}
+            fill={resolvedAccent}
+          />
+
+          <g
+            ref={focalNodeRef}
+            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <circle
+              cx={28.5}
+              cy={5.5}
+              r={0.85}
+              fill='none'
+              stroke={resolvedAccent}
+              strokeWidth={0.12}
+              strokeOpacity={0.85}
+            />
+            <circle
+              cx={28.5}
+              cy={5.5}
+              r={0.34}
+              fill={resolvedAccent}
+            />
+          </g>
+        </g>
+      )}
     </svg>
   );
 });
 
 /**
-- PORTAL A: Pure geometric zoom into "무함마드" pixel until it fills 100% of the screen.
-- Automatically flips pixel polarity (#121212 in light mode, #F4F3EF in dark mode).
+ * PORTAL A: PCB Lock-In Assembly -> Hold -> Pure geometric zoom into "무함마드"
+ * with dual-state PCB circuit overlays (outer light canvas + inner dark chamber).
  */
 export function PixelHangeulPortalEnter({
   accentColor = '#D94E28',
@@ -4165,31 +4625,132 @@ export function PixelHangeulPortalEnter({
   const sectionRef = useRef(null);
   const glyphWrapRef = useRef(null);
   const ghostGroupRef = useRef(null);
+  const partRefs = useRef({});
+  const lockOverlayRef = useRef(null);
+  const focalNodeRef = useRef(null);
+  const outerCircuitRef = useRef(null);
+  const outerCircuitState = useRef(null);
+  const innerCircuitRef = useRef(null);
+  const innerCircuitState = useRef(null);
   const hudFadeRef = useRef(null);
+  const hudStatusRef = useRef(null);
+  const lastLockedRef = useRef(null);
   const innerPromptRef = useRef(null);
+  const innerHudRef = useRef(null);
   const themeIntensity = useThemeIntensity();
 
   const isDarkTheme = themeIntensity >= 50;
   const effectiveFill = isDarkTheme ? '#F4F3EF' : chamberBg;
   const effectivePromptInk = isDarkTheme ? '#121212' : '#F4F3EF';
 
-  useLayoutEffect(() => {
+  const applyFrame = useCallback((p) => {
+    // Phase 1 (0.00 -> 0.32): Staggered jamo pick-and-place assembly
+    for (let i = 0; i < HANGEUL_PART_SPECS.length; i++) {
+      const spec = HANGEUL_PART_SPECS[i];
+      const el = partRefs.current[spec.id];
+      if (!el) continue;
+      const localT = clamp01((p - spec.start) / spec.dur);
+      const ease = easeOutQuart(localT);
+      const dx = spec.initX * (1 - ease);
+      const dy = spec.initY * (1 - ease);
+      el.setAttribute(
+        'transform',
+        dx === 0 && dy === 0
+          ? ''
+          : `translate(${dx.toFixed(3)} ${dy.toFixed(3)})`,
+      );
+      el.style.opacity = (0.44 + 0.56 * ease).toFixed(3);
+    }
+
+    // Phase 2 (0.28 -> 0.48): Lock-in alignment hairlines + focal junction pulse
+    const lockIn = clamp01((p - 0.28) / 0.08);
+    const lockOut = p <= 0.43 ? 0 : clamp01((p - 0.43) / 0.06);
+    const lockOp = lockIn * (1 - lockOut);
+    if (lockOverlayRef.current) {
+      lockOverlayRef.current.style.opacity = lockOp.toFixed(3);
+    }
+    if (focalNodeRef.current) {
+      const holdBeat = Math.sin(clamp01((p - 0.32) / 0.11) * Math.PI);
+      const fScale = 0.72 + lockIn * 0.28 + holdBeat * 0.32;
+      focalNodeRef.current.style.transform = `scale(${fScale.toFixed(3)})`;
+    }
+
+    // Outer PCB circuit draws inward during assembly & holds, fades out as portal dives
+    const outerFade = p <= 0.44 ? 1 : 1 - clamp01((p - 0.44) / 0.22);
+    if (outerCircuitRef.current) {
+      outerCircuitRef.current.style.opacity = outerFade.toFixed(3);
+    }
+    applyCircuitProgress(
+      outerCircuitState,
+      clamp01(p / 0.34),
+      clamp01(p / 0.65),
+      clamp01((p - 0.18) / 0.2),
+    );
+
+    // Phase 3 (0.42 -> 0.86): Exponential geometric zoom into junction pixel (28, 5)
+    const zoomT = clamp01((p - 0.42) / 0.44);
+    const easedZoom =
+      zoomT < 0.5 ? 2 * zoomT * zoomT : 1 - Math.pow(-2 * zoomT + 2, 2) / 2;
+    const scale = Math.pow(HANGEUL_MAX_ZOOM, easedZoom);
     if (glyphWrapRef.current) {
       gsap.set(glyphWrapRef.current, {
-        scale: 1,
+        scale,
         transformOrigin: HANGEUL_PIXELS.originPct,
       });
     }
+
+    // Ghost dots brighten into sockets during assembly, then vanish on zoom
     if (ghostGroupRef.current) {
-      gsap.set(ghostGroupRef.current, { opacity: 1 });
+      const ghostOp =
+        p < 0.42
+          ? 0.58 + 0.42 * clamp01(p / 0.3)
+          : Math.max(0, 1 - zoomT * 4.5);
+      ghostGroupRef.current.style.opacity = ghostOp.toFixed(3);
     }
+
+    // Outer HUD fade + lock status label switch (zero React re-renders)
+    if (hudFadeRef.current) {
+      const hudOp = Math.max(0, 1 - zoomT * 4.2);
+      gsap.set(hudFadeRef.current, {
+        opacity: hudOp,
+        y: -zoomT * 26,
+      });
+    }
+    const isLocked = p >= 0.31;
+    if (hudStatusRef.current && lastLockedRef.current !== isLocked) {
+      lastLockedRef.current = isLocked;
+      hudStatusRef.current.textContent = isLocked
+        ? 'LOCKED // ENTERING ↓'
+        : 'SCROLL TO ALIGN ↓';
+    }
+
+    // Phase 4 (0.82 -> 1.00): Solid chamber already covers 100% viewport -> bring inner PCB blueprint alive
+    const innerVis = p <= 0.82 ? 0 : clamp01((p - 0.82) / 0.06);
+    if (innerCircuitRef.current) {
+      innerCircuitRef.current.style.opacity = innerVis.toFixed(3);
+    }
+    const innerDraw = p <= 0.82 ? 0 : clamp01((p - 0.82) / 0.14);
+    const innerPulse = p <= 0.83 ? 0 : clamp01((p - 0.83) / 0.17);
+    applyCircuitProgress(innerCircuitState, innerDraw, innerPulse, innerDraw);
+
+    const promptOp = p <= 0.84 ? 0 : clamp01((p - 0.84) / 0.12);
     if (innerPromptRef.current) {
-      gsap.set(innerPromptRef.current, { opacity: 0, y: 14 });
+      gsap.set(innerPromptRef.current, {
+        opacity: promptOp,
+        y: (1 - promptOp) * 12,
+      });
+    }
+    if (innerHudRef.current) {
+      innerHudRef.current.style.opacity = (promptOp * 0.85).toFixed(3);
     }
   }, []);
 
+  useLayoutEffect(() => {
+    applyFrame(0);
+  }, [applyFrame]);
+
   useEffect(() => {
-    if (!sectionRef.current || !glyphWrapRef.current) return;
+    if (!sectionRef.current || !glyphWrapRef.current) return undefined;
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -4204,58 +4765,33 @@ export function PixelHangeulPortalEnter({
         const { isDesktop, reduceMotion } = context.conditions;
 
         if (reduceMotion) {
-          gsap.set(glyphWrapRef.current, {
-            scale: 1,
-            transformOrigin: HANGEUL_PIXELS.originPct,
-          });
+          applyFrame(0.36);
+          if (lockOverlayRef.current)
+            lockOverlayRef.current.style.opacity = '0.55';
+          if (innerCircuitRef.current)
+            innerCircuitRef.current.style.opacity = '0';
+          if (innerPromptRef.current) {
+            gsap.set(innerPromptRef.current, { opacity: 0 });
+          }
           return;
         }
 
         ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top top',
-          end: isDesktop ? '+=130%' : '+=95%',
+          end: isDesktop ? '+=210%' : '+=160%',
           pin: true,
           anticipatePin: 1,
           scrub: 0.65,
-          onUpdate: (self) => {
-            const p = self.progress;
-            const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            const scale = Math.pow(HANGEUL_MAX_ZOOM, eased);
-
-            gsap.set(glyphWrapRef.current, {
-              scale,
-              transformOrigin: HANGEUL_PIXELS.originPct,
-            });
-
-            if (ghostGroupRef.current) {
-              gsap.set(ghostGroupRef.current, {
-                opacity: Math.max(0, 1 - p * 4.5),
-              });
-            }
-
-            if (hudFadeRef.current) {
-              gsap.set(hudFadeRef.current, {
-                opacity: Math.max(0, 1 - p * 4.5),
-                y: -p * 28,
-              });
-            }
-
-            if (innerPromptRef.current) {
-              const promptOpacity =
-                p <= 0.8 ? 0 : Math.min(1, (p - 0.8) / 0.18);
-              gsap.set(innerPromptRef.current, {
-                opacity: promptOpacity,
-                y: (1 - promptOpacity) * 12,
-              });
-            }
-          },
+          invalidateOnRefresh: true,
+          onUpdate: (self) => applyFrame(self.progress),
+          onRefresh: (self) => applyFrame(self.progress),
         });
       },
     );
 
     return () => mm.revert();
-  }, []);
+  }, [applyFrame]);
 
   return (
     <section
@@ -4273,15 +4809,19 @@ export function PixelHangeulPortalEnter({
         alignItems: 'center',
         justifyContent: 'center',
       }}>
+      <PortalCircuitLayer
+        variant='outer'
+        strokeColor='var(--theme-ink, #121212)'
+        accentColor={accentColor}
+        zIndex={1}
+        layerRef={outerCircuitRef}
+        stateRef={outerCircuitState}
+      />
+
       <div
         ref={hudFadeRef}
         style={{
-          position: 'absolute',
-          inset: 'clamp(14px, 3.5vw, 44px)',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          pointerEvents: 'none',
+          ...PORTAL_HUD_INSET_STYLE,
           zIndex: 2,
         }}>
         <div
@@ -4301,8 +4841,10 @@ export function PixelHangeulPortalEnter({
             }}>
             APERTURE
           </span>
-          <span style={{ color: 'var(--theme-muted, #5A5A54)' }}>
-            SCROLL TO ENTER ↓
+          <span
+            ref={hudStatusRef}
+            style={{ color: 'var(--theme-muted, #5A5A54)' }}>
+            SCROLL TO ALIGN ↓
           </span>
         </div>
 
@@ -4324,22 +4866,71 @@ export function PixelHangeulPortalEnter({
       <div
         ref={glyphWrapRef}
         style={{
-          width: 'min(82vw, 560px, 145vh)',
+          width: 'min(82vw, 560px, 128vh)',
           imageRendering: 'pixelated',
           zIndex: 3,
           pointerEvents: 'none',
         }}>
         <PixelHangeulSvg
           fillColor={effectiveFill}
+          accentColor={accentColor}
           ghostGroupRef={ghostGroupRef}
+          partRefs={partRefs}
+          showLockGuides={true}
+          lockOverlayRef={lockOverlayRef}
+          focalNodeRef={focalNodeRef}
         />
+      </div>
+
+      <PortalCircuitLayer
+        variant='inner'
+        strokeColor={effectivePromptInk}
+        accentColor={accentColor}
+        zIndex={4}
+        layerRef={innerCircuitRef}
+        stateRef={innerCircuitState}
+      />
+
+      <div
+        ref={innerHudRef}
+        style={{
+          ...PORTAL_HUD_INSET_STYLE,
+          zIndex: 5,
+          opacity: 0,
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 'clamp(9.5px, 1.05vw, 10.5px)',
+          letterSpacing: '0.12em',
+          color: effectivePromptInk,
+        }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+          <span style={{ opacity: 0.72 }}>CHAMBER // 01</span>
+          <span style={{ color: `var(--theme-accent, ${accentColor})` }}>
+            SYS.LOCKED
+          </span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            opacity: 0.48,
+          }}>
+          <span>무함마드</span>
+          <span>BUS.READY</span>
+        </div>
       </div>
 
       <div
         ref={innerPromptRef}
         style={{
           position: 'absolute',
-          bottom: 'clamp(20px, 4vh, 34px)',
+          bottom:
+            'max(clamp(22px, 4.5vh, 38px), env(safe-area-inset-bottom, 0px))',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 5,
@@ -4368,8 +4959,8 @@ export function PixelHangeulPortalEnter({
 }
 
 /**
-- PORTAL B: Contracts from full-screen chamber back into "무함마드",
-- then lifts upward off-screen to reveal Selected Work.
+ * PORTAL B: Continues dark-chamber PCB blueprint -> contracts back into "무함마드",
+ * then lifts upward off-screen to reveal Selected Work.
  */
 export function PixelHangeulPortalExit({
   accentColor = '#D94E28',
@@ -4381,35 +4972,103 @@ export function PixelHangeulPortalExit({
   const ghostGroupRef = useRef(null);
   const captionRef = useRef(null);
   const backdropCueRef = useRef(null);
+  const outerCircuitRef = useRef(null);
+  const outerCircuitState = useRef(null);
+  const innerCircuitRef = useRef(null);
+  const innerCircuitState = useRef(null);
   const themeIntensity = useThemeIntensity();
 
   const isDarkTheme = themeIntensity >= 50;
   const effectiveFill = isDarkTheme ? '#F4F3EF' : chamberBg;
+  const effectivePromptInk = isDarkTheme ? '#121212' : '#F4F3EF';
 
-  useLayoutEffect(() => {
+  const applyFrame = useCallback((p) => {
+    // Phase 0 (0.00 -> 0.17): Inner chamber PCB blueprint stays alive right out of SplitScreenDeck
+    const innerOp = p <= 0.08 ? 1 : 1 - clamp01((p - 0.08) / 0.09);
+    if (innerCircuitRef.current) {
+      innerCircuitRef.current.style.opacity = innerOp.toFixed(3);
+    }
+    applyCircuitProgress(
+      innerCircuitState,
+      p <= 0.06 ? 1 : 1 - clamp01((p - 0.06) / 0.12),
+      clamp01(1 - p / 0.18),
+      innerOp,
+    );
+
+    // Phase 1 (0.14 -> 0.62): Contract pure geometry from 420x down to 1x "무함마드"
+    const closeT = clamp01((p - 0.14) / 0.48);
+    const easedClose =
+      closeT < 0.5 ? 2 * closeT * closeT : 1 - Math.pow(-2 * closeT + 2, 2) / 2;
+    const scale = Math.pow(HANGEUL_MAX_ZOOM, 1 - easedClose);
+
     if (glyphWrapRef.current) {
       gsap.set(glyphWrapRef.current, {
-        scale: HANGEUL_MAX_ZOOM,
+        scale,
         transformOrigin: HANGEUL_PIXELS.originPct,
       });
     }
+
     if (ghostGroupRef.current) {
-      gsap.set(ghostGroupRef.current, { opacity: 0 });
+      const ghostVis = closeT <= 0.72 ? 0 : Math.min(1, (closeT - 0.72) / 0.28);
+      ghostGroupRef.current.style.opacity = ghostVis.toFixed(3);
     }
+
+    // Phase 2 (0.62 -> 1.00): Lift the closed "무함마드" gate upward off-screen
+    const liftT = p <= 0.62 ? 0 : (p - 0.62) / 0.38;
+    const easedLift = liftT * liftT * (3 - 2 * liftT);
+    const liftY = -easedLift * 62;
+    const gateOpacity = liftT > 0.55 ? 1 - (liftT - 0.55) / 0.45 : 1;
+
     if (liftStageRef.current) {
-      gsap.set(liftStageRef.current, { y: '0vh', opacity: 1 });
+      gsap.set(liftStageRef.current, {
+        y: `${liftY}vh`,
+        opacity: Math.max(0, gateOpacity),
+      });
     }
+
+    // Outer light-canvas PCB traces emerge while shrinking & settle gently during lift
+    const outerIn = closeT <= 0.42 ? 0 : clamp01((closeT - 0.42) / 0.38);
+    const outerOut = liftT <= 0.48 ? 0 : clamp01((liftT - 0.48) / 0.52);
+    if (outerCircuitRef.current) {
+      outerCircuitRef.current.style.opacity = (
+        outerIn *
+        (1 - outerOut)
+      ).toFixed(3);
+    }
+    applyCircuitProgress(
+      outerCircuitState,
+      clamp01((closeT - 0.4) / 0.45),
+      clamp01((p - 0.35) / 0.55),
+      outerIn,
+    );
+
     if (captionRef.current) {
-      gsap.set(captionRef.current, { opacity: 0, y: 10 });
+      const capVis =
+        closeT > 0.82
+          ? Math.min(1, (closeT - 0.82) / 0.18) * Math.max(0, gateOpacity)
+          : 0;
+      gsap.set(captionRef.current, {
+        opacity: capVis,
+        y: (1 - capVis) * 10,
+      });
     }
+
     if (backdropCueRef.current) {
-      gsap.set(backdropCueRef.current, { opacity: 0, y: 18 });
+      const cueVis = p > 0.66 ? Math.min(1, (p - 0.66) / 0.26) : 0;
+      gsap.set(backdropCueRef.current, {
+        opacity: cueVis,
+        y: (1 - cueVis) * 18,
+      });
     }
   }, []);
 
+  useLayoutEffect(() => {
+    applyFrame(0);
+  }, [applyFrame]);
+
   useEffect(() => {
     if (!sectionRef.current || !glyphWrapRef.current || !liftStageRef.current) {
-      return;
+      return undefined;
     }
 
     const mm = gsap.matchMedia();
@@ -4425,81 +5084,31 @@ export function PixelHangeulPortalExit({
         const { isDesktop, reduceMotion } = context.conditions;
 
         if (reduceMotion) {
-          gsap.set(glyphWrapRef.current, {
-            scale: 1,
-            transformOrigin: HANGEUL_PIXELS.originPct,
-          });
-          gsap.set(ghostGroupRef.current, { opacity: 1 });
-          gsap.set(captionRef.current, { opacity: 1, y: 0 });
+          applyFrame(0.62);
+          if (innerCircuitRef.current)
+            innerCircuitRef.current.style.opacity = '0';
+          if (captionRef.current) {
+            gsap.set(captionRef.current, { opacity: 1, y: 0 });
+          }
           return;
         }
 
         ScrollTrigger.create({
           trigger: sectionRef.current,
           start: 'top top',
-          end: isDesktop ? '+=135%' : '+=100%',
+          end: isDesktop ? '+=155%' : '+=115%',
           pin: true,
           anticipatePin: 1,
           scrub: 0.7,
-          onUpdate: (self) => {
-            const p = self.progress;
-
-            // Phase 1 (0.0 -> 0.62): Contract pure geometry from 420x down to 1x "무함마드"
-            const closeT = Math.min(1, p / 0.62);
-            const easedClose =
-              closeT < 0.5
-                ? 2 * closeT * closeT
-                : 1 - Math.pow(-2 * closeT + 2, 2) / 2;
-            const scale = Math.pow(HANGEUL_MAX_ZOOM, 1 - easedClose);
-
-            gsap.set(glyphWrapRef.current, {
-              scale,
-              transformOrigin: HANGEUL_PIXELS.originPct,
-            });
-
-            if (ghostGroupRef.current) {
-              const ghostVis =
-                closeT <= 0.72 ? 0 : Math.min(1, (closeT - 0.72) / 0.28);
-              gsap.set(ghostGroupRef.current, { opacity: ghostVis });
-            }
-
-            // Phase 2 (0.62 -> 1.0): Lift the closed "무함마드" gate upward off-screen
-            const liftT = p <= 0.62 ? 0 : (p - 0.62) / 0.38;
-            const easedLift = liftT * liftT * (3 - 2 * liftT);
-            const liftY = -easedLift * 62;
-            const gateOpacity = liftT > 0.55 ? 1 - (liftT - 0.55) / 0.45 : 1;
-
-            gsap.set(liftStageRef.current, {
-              y: `${liftY}vh`,
-              opacity: Math.max(0, gateOpacity),
-            });
-
-            if (captionRef.current) {
-              const capVis =
-                closeT > 0.82
-                  ? Math.min(1, (closeT - 0.82) / 0.18) *
-                    Math.max(0, gateOpacity)
-                  : 0;
-              gsap.set(captionRef.current, {
-                opacity: capVis,
-                y: (1 - capVis) * 10,
-              });
-            }
-
-            if (backdropCueRef.current) {
-              const cueVis = p > 0.66 ? Math.min(1, (p - 0.66) / 0.26) : 0;
-              gsap.set(backdropCueRef.current, {
-                opacity: cueVis,
-                y: (1 - cueVis) * 18,
-              });
-            }
-          },
+          invalidateOnRefresh: true,
+          onUpdate: (self) => applyFrame(self.progress),
+          onRefresh: (self) => applyFrame(self.progress),
         });
       },
     );
 
     return () => mm.revert();
-  }, []);
+  }, [applyFrame]);
 
   return (
     <section
@@ -4517,11 +5126,21 @@ export function PixelHangeulPortalExit({
         alignItems: 'center',
         justifyContent: 'center',
       }}>
+      <PortalCircuitLayer
+        variant='outer'
+        strokeColor='var(--theme-ink, #121212)'
+        accentColor={accentColor}
+        zIndex={1}
+        layerRef={outerCircuitRef}
+        stateRef={outerCircuitState}
+      />
+
       <div
         ref={backdropCueRef}
         style={{
           position: 'absolute',
-          bottom: 'clamp(22px, 5vh, 56px)',
+          bottom:
+            'max(clamp(22px, 5vh, 56px), env(safe-area-inset-bottom, 0px))',
           left: '50%',
           transform: 'translateX(-50%)',
           display: 'flex',
@@ -4533,7 +5152,7 @@ export function PixelHangeulPortalExit({
           letterSpacing: '0.14em',
           color: 'var(--theme-muted, #5A5A54)',
           pointerEvents: 'none',
-          zIndex: 1,
+          zIndex: 2,
         }}>
         <span
           style={{
@@ -4559,11 +5178,12 @@ export function PixelHangeulPortalExit({
         <div
           ref={glyphWrapRef}
           style={{
-            width: 'min(82vw, 560px, 145vh)',
+            width: 'min(82vw, 560px, 128vh)',
             imageRendering: 'pixelated',
           }}>
           <PixelHangeulSvg
             fillColor={effectiveFill}
+            accentColor={accentColor}
             ghostGroupRef={ghostGroupRef}
           />
         </div>
@@ -4579,6 +5199,15 @@ export function PixelHangeulPortalExit({
           ARCHIVE SEALED | 무함마드
         </div>
       </div>
+
+      <PortalCircuitLayer
+        variant='inner'
+        strokeColor={effectivePromptInk}
+        accentColor={accentColor}
+        zIndex={4}
+        layerRef={innerCircuitRef}
+        stateRef={innerCircuitState}
+      />
     </section>
   );
 }

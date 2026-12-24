@@ -4804,7 +4804,6 @@ export function PixelHangeulPortalEnter({
         overflow: 'hidden',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
-        borderBottom: '1px solid var(--theme-border, #D6D3C9)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -5121,7 +5120,6 @@ export function PixelHangeulPortalExit({
         overflow: 'hidden',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
-        borderBottom: '1px solid var(--theme-border, #D6D3C9)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -5212,6 +5210,214 @@ export function PixelHangeulPortalExit({
   );
 }
 
+// Calibrated to join cleanly into PortalCircuitLayer (inner):
+// Top entries match PortalEnter bottom (x = 456, 720, 984);
+// Bottom converges into center spine x = 720 -> PortalExit il-bus-c (720, 0)
+// invariant across 4:3, 16:10, 16:9, and 21:9 aspect crops.
+const DECK_LANDSCAPE_TRACES = [
+  {
+    id: 'dl-spine',
+    d: 'M 720 0 V 220 L 748 248 V 520 L 720 548 V 900',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'dl-top-l',
+    d: 'M 456 0 V 96 L 412 140 H 64 L 24 180 V 420',
+    dir: 1,
+    ps: 30,
+  },
+  {
+    id: 'dl-top-r',
+    d: 'M 984 0 V 96 L 1028 140 H 1376 L 1416 180 V 440',
+    dir: 1,
+    ps: -40,
+  },
+  {
+    id: 'dl-side-l',
+    d: 'M 24 520 V 736 L 68 780 H 644 L 686 822 H 720',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'dl-side-r',
+    d: 'M 1416 540 V 736 L 1372 780 H 796 L 754 822 H 720',
+    dir: 1,
+    ps: -20,
+  },
+  { id: 'dl-tap-l', d: 'M 748 316 H 790', dir: 1, ps: 10 },
+  { id: 'dl-tap-r', d: 'M 720 628 H 676', dir: -1, ps: 40 },
+];
+
+const DECK_LANDSCAPE_NODES = [
+  { cx: 748, cy: 316, r: 4.2 },
+  { cx: 720, cy: 628, r: 4.2 },
+  { cx: 720, cy: 822, r: 4.5 }, // collector junction feeding PixelHangeulPortalExit (720, 0)
+  { cx: 24, cy: 420, r: 3.6 },
+  { cx: 24, cy: 520, r: 3.6 },
+  { cx: 1416, cy: 440, r: 3.6 },
+  { cx: 1416, cy: 540, r: 3.6 },
+  { cx: 644, cy: 780, r: 3.6 },
+  { cx: 796, cy: 780, r: 3.6 },
+];
+
+// Portrait: top entries match PortalEnter (x = 116, 215, 314);
+// Bottom converges into center spine x = 215 -> PortalExit ip-center (215, 0)
+const DECK_PORTRAIT_TRACES = [
+  { id: 'dp-spine-top', d: 'M 215 0 V 188', dir: 1, ps: -20 },
+  {
+    id: 'dp-side-l',
+    d: 'M 116 0 V 72 L 88 100 V 760 L 116 788 H 185 L 215 818',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'dp-side-r',
+    d: 'M 314 0 V 72 L 342 100 V 760 L 314 788 H 245 L 215 818',
+    dir: 1,
+    ps: -20,
+  },
+  { id: 'dp-spine-bot', d: 'M 215 700 V 900', dir: 1, ps: -20 },
+];
+
+const DECK_PORTRAIT_NODES = [
+  { cx: 215, cy: 188, r: 3.6 },
+  { cx: 88, cy: 420, r: 3.4 },
+  { cx: 342, cy: 420, r: 3.4 },
+  { cx: 215, cy: 818, r: 4.2 }, // collector junction feeding PixelHangeulPortalExit (215, 0)
+];
+
+function parseMarqueeSegments(rawText) {
+  const fallback = [
+    'SELECTED AUDITS',
+    'TELEMETRY SYSTEMS',
+    'PYTHON & DATA ENGINEERING',
+  ];
+  if (!rawText || typeof rawText !== 'string') return fallback;
+  const parts = rawText
+    .split(/\s*[•·*|/—]\s*|\s+-\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts : fallback;
+}
+
+const DeckCircuitOverlay = React.memo(function DeckCircuitOverlay({
+  strokeColor = '#F4F3EF',
+  accentColor = '#D94E28',
+  stateRef = null,
+}) {
+  const rootRef = useRef(null);
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !stateRef) return;
+    stateRef.current = {
+      draws: Array.from(root.querySelectorAll('.portal-circuit-draw')),
+      pulses: Array.from(root.querySelectorAll('.portal-circuit-pulse')),
+      nodes: Array.from(root.querySelectorAll('.portal-circuit-node')),
+    };
+  }, [stateRef]);
+
+  const renderSvg = (cls, viewBox, traces, nodes, strokeW) => (
+    <svg
+      className={`portal-circuit-svg ${cls}`}
+      viewBox={viewBox}
+      preserveAspectRatio='xMidYMid slice'
+      fill='none'
+      aria-hidden='true'>
+      {traces.map((t) => (
+        <g key={t.id}>
+          <path
+            className='portal-circuit-rail'
+            d={t.d}
+            stroke={strokeColor}
+            strokeWidth={strokeW}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-draw'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='1000'
+            strokeDashoffset='1000'
+            stroke={strokeColor}
+            strokeWidth={strokeW + 0.35}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-pulse'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='105 895'
+            strokeDashoffset={t.ps}
+            data-dir={t.dir}
+            data-ps={t.ps}
+            stroke={resolvedAccent}
+            strokeWidth={strokeW + 1.05}
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+        </g>
+      ))}
+      {nodes.map((n, idx) => (
+        <g key={`${cls}-dn-${idx}`}>
+          <circle
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r + 3.4}
+            stroke={strokeColor}
+            strokeWidth={0.9}
+            strokeOpacity={0.28}
+            vectorEffect='non-scaling-stroke'
+            fill='none'
+          />
+          <circle
+            className='portal-circuit-node'
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r}
+            fill={resolvedAccent}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              opacity: 0.32,
+            }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      className='portal-circuit-overlay deck-circuit-overlay'
+      style={{ zIndex: 0 }}
+      aria-hidden='true'>
+      {renderSvg(
+        'portal-circuit-landscape',
+        '0 0 1440 900',
+        DECK_LANDSCAPE_TRACES,
+        DECK_LANDSCAPE_NODES,
+        1.1,
+      )}
+      {renderSvg(
+        'portal-circuit-portrait',
+        '0 0 430 900',
+        DECK_PORTRAIT_TRACES,
+        DECK_PORTRAIT_NODES,
+        1.1,
+      )}
+    </div>
+  );
+});
+
 export function SplitScreenDeck({
   items = [],
   marqueeText = 'SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *',
@@ -5227,9 +5433,13 @@ export function SplitScreenDeck({
   const wheelLockRef = useRef(0);
   const marqueeTrackRef = useRef(null);
   const marqueePosRef = useRef(0);
+  const marqueeHoveredRef = useRef(false);
+  const marqueeSpeedFactorRef = useRef(1);
   const scrollDirRef = useRef(1);
   const scrollBoostRef = useRef(0);
   const lastScrollYRef = useRef(0);
+  const circuitStateRef = useRef(null);
+  const circuitPhaseRef = useRef({ entry: 0, pin: 0 });
 
   const themeIntensity = useThemeIntensity();
   const isInvertedLightChamber = darkChamber && themeIntensity >= 50;
@@ -5261,10 +5471,36 @@ export function SplitScreenDeck({
       ? '#EAE7DF'
       : 'var(--theme-surface, #EAE7DF)';
   const total = items.length;
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
 
-  // 1. Scroll-Direction Reversing Kinetic Marquee
+  // Parse marqueeText into individual chamfered PCB frame modules
+  const marqueeSegments = useMemo(
+    () => parseMarqueeSegments(marqueeText),
+    [marqueeText],
+  );
+  const marqueeHalfItems = useMemo(() => {
+    const repeatCount = Math.max(2, Math.ceil(8 / marqueeSegments.length));
+    const list = [];
+    for (let r = 0; r < repeatCount; r++) {
+      for (let i = 0; i < marqueeSegments.length; i++) {
+        list.push({
+          key: `mq-${r}-${i}`,
+          label: marqueeSegments[i],
+          idx: String(i + 1).padStart(2, '0'),
+        });
+      }
+    }
+    return list;
+  }, [marqueeSegments]);
+
+  // 1. Scroll-Direction Reversing Kinetic Marquee (smooth brake on hover + reduced-motion safe)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    const prefersReduced =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
     lastScrollYRef.current = window.scrollY;
 
     const onScroll = () => {
@@ -5272,7 +5508,7 @@ export function SplitScreenDeck({
       const delta = currentY - lastScrollYRef.current;
       if (Math.abs(delta) > 1) {
         scrollDirRef.current = delta > 0 ? 1 : -1;
-        scrollBoostRef.current = Math.min(28, Math.abs(delta) * 0.45);
+        scrollBoostRef.current = Math.min(26, Math.abs(delta) * 0.42);
       }
       lastScrollYRef.current = currentY;
     };
@@ -5285,8 +5521,13 @@ export function SplitScreenDeck({
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const baseSpeed = 4.2;
-      const speed = baseSpeed + scrollBoostRef.current;
+      const targetFactor = marqueeHoveredRef.current ? 0.14 : 1;
+      marqueeSpeedFactorRef.current +=
+        (targetFactor - marqueeSpeedFactorRef.current) * 0.1;
+
+      const baseSpeed = 3.6;
+      const speed =
+        (baseSpeed + scrollBoostRef.current) * marqueeSpeedFactorRef.current;
       scrollBoostRef.current *= 0.92;
 
       marqueePosRef.current -= scrollDirRef.current * speed * dt;
@@ -5306,44 +5547,132 @@ export function SplitScreenDeck({
     };
   }, []);
 
-  // 2. GSAP MatchMedia Pinning (Desktop >=1024px & height >=620px; unpinned on mobile/landscape)
+  // 2. GSAP MatchMedia Pinning + Scroll-Synced PCB Circuit across all viewports/orientations
   useEffect(() => {
-    if (!deckRef.current || total <= 1) return;
+    if (!deckRef.current) return undefined;
+
+    const syncPinnedCircuit = () => {
+      const { entry, pin } = circuitPhaseRef.current;
+      const drawP = clamp01(entry * 0.28 + pin * 0.72);
+      const pulseP = clamp01(entry * 0.14 + pin * 0.86);
+      const nodeP = clamp01(entry * 0.35 + pin * 0.65);
+      applyCircuitProgress(circuitStateRef, drawP, pulseP, nodeP);
+    };
 
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
-      stRef.current = ScrollTrigger.create({
-        trigger: deckRef.current,
-        start: 'top top',
-        end: () => `+=${(total - 1) * 520}`,
-        pin: true,
-        anticipatePin: 1,
-        scrub: 0.75,
-        snap: {
-          snapTo: 1 / (total - 1),
-          duration: { min: 0.35, max: 0.7 },
-          delay: 0.18,
-          ease: 'power1.inOut',
-        },
-        onUpdate: (self) => {
-          const idx = Math.min(
-            total - 1,
-            Math.max(0, Math.round(self.progress * (total - 1))),
-          );
-          setActiveIndex((prev) => (prev !== idx ? idx : prev));
-        },
-      });
-      return () => {
-        stRef.current = null;
-      };
-    });
+    mm.add(
+      {
+        isPinnedDesktop:
+          '(min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',
+        isUnpinnedMotion:
+          '(max-width: 1023px) and (prefers-reduced-motion: no-preference), (max-height: 619px) and (prefers-reduced-motion: no-preference)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isPinnedDesktop, isUnpinnedMotion, reduceMotion } =
+          context.conditions;
+
+        if (reduceMotion) {
+          applyCircuitProgress(circuitStateRef, 1, 0.22, 0.75);
+          return undefined;
+        }
+
+        if (isPinnedDesktop) {
+          const entryST = ScrollTrigger.create({
+            trigger: deckRef.current,
+            start: 'top 92%',
+            end: 'top top',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              circuitPhaseRef.current.entry = self.progress;
+              syncPinnedCircuit();
+            },
+            onRefresh: (self) => {
+              circuitPhaseRef.current.entry = self.progress;
+              syncPinnedCircuit();
+            },
+          });
+
+          if (total > 1) {
+            stRef.current = ScrollTrigger.create({
+              trigger: deckRef.current,
+              start: 'top top',
+              end: () => `+=${(total - 1) * 520}`,
+              pin: true,
+              anticipatePin: 1,
+              scrub: 0.75,
+              invalidateOnRefresh: true,
+              snap: {
+                snapTo: 1 / (total - 1),
+                duration: { min: 0.35, max: 0.7 },
+                delay: 0.18,
+                ease: 'power1.inOut',
+              },
+              onUpdate: (self) => {
+                circuitPhaseRef.current.pin = self.progress;
+                syncPinnedCircuit();
+                const idx = Math.min(
+                  total - 1,
+                  Math.max(0, Math.round(self.progress * (total - 1))),
+                );
+                setActiveIndex((prev) => (prev !== idx ? idx : prev));
+              },
+              onRefresh: (self) => {
+                circuitPhaseRef.current.pin = self.progress;
+                syncPinnedCircuit();
+              },
+            });
+          } else {
+            circuitPhaseRef.current.pin = 1;
+            syncPinnedCircuit();
+          }
+
+          return () => {
+            entryST.kill();
+            stRef.current = null;
+          };
+        }
+
+        if (isUnpinnedMotion) {
+          const mobileST = ScrollTrigger.create({
+            trigger: deckRef.current,
+            start: 'top 88%',
+            end: 'bottom 18%',
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const p = self.progress;
+              applyCircuitProgress(
+                circuitStateRef,
+                clamp01(p * 1.15),
+                p,
+                clamp01(p * 1.25),
+              );
+            },
+            onRefresh: (self) => {
+              const p = self.progress;
+              applyCircuitProgress(
+                circuitStateRef,
+                clamp01(p * 1.15),
+                p,
+                clamp01(p * 1.25),
+              );
+            },
+          });
+          return () => mobileST.kill();
+        }
+
+        return undefined;
+      },
+    );
 
     return () => mm.revert();
   }, [total]);
 
   // 3. Working AUTO Play Timer
   useEffect(() => {
-    if (!isPlaying || total <= 1) return;
+    if (!isPlaying || total <= 1) return undefined;
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 3400);
@@ -5383,6 +5712,20 @@ export function SplitScreenDeck({
     }
   };
 
+  const onMarqueeEnter = () => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(hover: hover)').matches
+    ) {
+      marqueeHoveredRef.current = true;
+    }
+  };
+
+  const onMarqueeLeave = () => {
+    marqueeHoveredRef.current = false;
+  };
+
   const stackHeaderOffset = 15;
   const activeTop = Math.min(activeIndex, 4) * stackHeaderOffset;
   const activeCardHeight = 136;
@@ -5390,132 +5733,178 @@ export function SplitScreenDeck({
   return (
     <div
       ref={deckRef}
-      className='stage-pinned-shell'
+      className='stage-pinned-shell deck-chamber-shell'
       style={{
+        position: 'relative',
+        overflow: 'hidden',
         width: '100%',
+        minHeight: '100dvh',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         backgroundColor: deckBg,
         color: deckInk,
-        borderBottom: `1px solid ${deckBorder}`,
       }}>
-      {/* Full-Bleed Scroll-Reversing Marquee */}
+      {/* Scroll-Synced Dual-Orientation PCB Circuit Backdrop */}
+      <DeckCircuitOverlay
+        strokeColor={deckInk}
+        accentColor={accentColor}
+        stateRef={circuitStateRef}
+      />
+
+      {/* Full-Bleed Scroll-Reversing Marquee with Chamfered PCB Frame Modules */}
       <div
+        className='deck-marquee-band'
+        onMouseEnter={onMarqueeEnter}
+        onMouseLeave={onMarqueeLeave}
         style={{
+          position: 'relative',
+          zIndex: 3,
           width: '100%',
           overflow: 'hidden',
-          backgroundColor: `var(--theme-accent, ${accentColor})`,
+          backgroundColor: resolvedAccent,
           color: '#121212',
-          padding: '12px 0',
-          borderTop: `1px solid ${deckBorder}`,
           borderBottom: `1px solid ${deckBorder}`,
           flexShrink: 0,
         }}>
         <div
           ref={marqueeTrackRef}
-          style={{
-            display: 'flex',
-            width: 'max-content',
-            whiteSpace: 'nowrap',
-            willChange: 'transform',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
-            fontWeight: 800,
-            fontSize: 'clamp(1.35rem, 2.8vw, 2.3rem)',
-            letterSpacing: '-0.03em',
-          }}>
-          <span style={{ paddingRight: '36px' }}>{marqueeText}</span>
-          <span style={{ paddingRight: '36px' }}>{marqueeText}</span>
-          <span style={{ paddingRight: '36px' }}>{marqueeText}</span>
-          <span style={{ paddingRight: '36px' }}>{marqueeText}</span>
+          className='deck-marquee-track'>
+          {[0, 1].map((half) => (
+            <div
+              key={`mq-half-${half}`}
+              className='deck-marquee-half'
+              aria-hidden={half === 1 ? 'true' : undefined}>
+              {marqueeHalfItems.map((seg) => (
+                <div
+                  key={`${half}-${seg.key}`}
+                  className='deck-marquee-slot'>
+                  <span
+                    className='chamfer-frame deck-marquee-chip'
+                    style={{
+                      '--ch-border-color': 'rgba(18, 18, 18, 0.92)',
+                      '--ch-bg': '#121212',
+                    }}>
+                    <span className='chamfer-inner deck-marquee-chip-inner'>
+                      <span
+                        className='deck-marquee-dot'
+                        style={{ backgroundColor: resolvedAccent }}
+                      />
+                      <span
+                        className='deck-marquee-idx'
+                        style={{ color: resolvedAccent }}>
+                        {seg.idx}
+                      </span>
+                      <span className='deck-marquee-label'>{seg.label}</span>
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Main Split-Screen Body */}
       <div
-        className='stage-split-grid'
+        className='stage-split-grid deck-chamber-grid'
         style={{
+          position: 'relative',
+          zIndex: 2,
           flex: 1,
           width: '100%',
           maxWidth: '1360px',
           margin: '0 auto',
-          padding: '22px clamp(16px, 4vw, 48px)',
           alignItems: 'center',
         }}>
-        {/* LEFT PANEL: Visual Media + Wave-Masked Text + Bold Awwwards Controls */}
+        {/* LEFT PANEL: Chamfered Preview Frame + Wave-Masked Text + Chamfered Controls */}
         <div
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: 'clamp(10px, 1.8vh, 14px)',
+            minWidth: 0,
           }}>
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              gap: '10px',
               fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '11px',
+              fontSize: 'clamp(9.5px, 1.05vw, 11px)',
               letterSpacing: '0.08em',
             }}>
             <span
               style={{
-                color: `var(--theme-accent, ${accentColor})`,
+                color: resolvedAccent,
                 fontWeight: 700,
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}>
               02 | CASE INSPECTOR — {active.category}
             </span>
             <span
+              className='chamfer-frame deck-counter-badge'
               style={{
-                color: deckInk,
-                fontWeight: 700,
+                '--ch-border-color': deckBorder,
+                '--ch-bg': deckSurface,
+                flexShrink: 0,
               }}>
-              {String(activeIndex + 1).padStart(2, '0')} |{' '}
-              {String(total).padStart(2, '0')}
+              <span
+                className='chamfer-inner deck-counter-badge-inner'
+                style={{ color: deckInk }}>
+                {String(activeIndex + 1).padStart(2, '0')} |{' '}
+                {String(total).padStart(2, '0')}
+              </span>
             </span>
           </div>
 
+          {/* Chamfered Media Preview Frame (exact unbroken 1px diagonal border) */}
           <div
+            className='chamfer-frame deck-preview-frame'
             style={{
+              '--ch-border-color': isDarkChamberActive ? '#3D3D38' : deckBorder,
+              '--ch-bg': deckSurface,
               position: 'relative',
               width: '100%',
-              aspectRatio: '16 / 9.2',
-              border: `1px solid ${deckBorder}`,
-              overflow: 'hidden',
-              backgroundColor: deckSurface,
             }}
             data-cursor='PREVIEW'>
-            <AnimatePresence mode='wait'>
-              <motion.div
-                key={active.id || activeIndex}
-                initial={{
-                  clipPath: 'inset(100% 0% 0% 0%)',
-                  scale: 1.12,
-                }}
-                animate={{
-                  clipPath: 'inset(0% 0% 0% 0%)',
-                  scale: 1.0,
-                }}
-                exit={{
-                  clipPath: 'inset(0% 0% 100% 0%)',
-                  scale: 1.04,
-                }}
-                transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-                style={{ width: '100%', height: '100%' }}>
-                <CaseInspectorMediaFrame
-                  item={active}
-                  accentColor={accentColor}
-                  deckInk={deckInk}
-                  deckMuted={deckMuted}
-                  deckBorder={deckBorder}
-                  deckSurface={deckSurface}
-                />
-              </motion.div>
-            </AnimatePresence>
+            <div className='chamfer-inner-abs deck-preview-inner'>
+              <AnimatePresence mode='wait'>
+                <motion.div
+                  key={active.id || activeIndex}
+                  initial={{
+                    clipPath: 'inset(100% 0% 0% 0%)',
+                    scale: 1.12,
+                  }}
+                  animate={{
+                    clipPath: 'inset(0% 0% 0% 0%)',
+                    scale: 1.0,
+                  }}
+                  exit={{
+                    clipPath: 'inset(0% 0% 100% 0%)',
+                    scale: 1.04,
+                  }}
+                  transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+                  style={{ width: '100%', height: '100%' }}>
+                  <CaseInspectorMediaFrame
+                    item={active}
+                    accentColor={accentColor}
+                    deckInk={deckInk}
+                    deckMuted={deckMuted}
+                    deckBorder={deckBorder}
+                    deckSurface={deckSurface}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Wave-Masked Per-Line Entrance Typography */}
-          <div style={{ minHeight: '104px' }}>
+          <div style={{ minHeight: 'clamp(92px, 14vh, 108px)' }}>
             <AnimatePresence mode='wait'>
               <motion.div key={`caption-${active.id || activeIndex}`}>
                 <div style={{ overflow: 'hidden' }}>
@@ -5526,8 +5915,8 @@ export function SplitScreenDeck({
                     transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '11px',
-                      color: `var(--theme-accent, ${accentColor})`,
+                      fontSize: 'clamp(10px, 1.05vw, 11px)',
+                      color: resolvedAccent,
                       fontWeight: 700,
                       letterSpacing: '0.06em',
                     }}>
@@ -5547,7 +5936,7 @@ export function SplitScreenDeck({
                     }}
                     style={{
                       fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontSize: 'clamp(1.3rem, 2.1vw, 1.7rem)',
+                      fontSize: 'clamp(1.2rem, 2.05vw, 1.7rem)',
                       fontWeight: 800,
                       letterSpacing: '-0.03em',
                       color: deckInk,
@@ -5568,7 +5957,7 @@ export function SplitScreenDeck({
                       ease: EDITORIAL_EASE,
                     }}
                     style={{
-                      fontSize: '0.9rem',
+                      fontSize: 'clamp(0.84rem, 1.05vw, 0.9rem)',
                       color: deckMuted,
                       lineHeight: 1.55,
                     }}>
@@ -5579,159 +5968,152 @@ export function SplitScreenDeck({
             </AnimatePresence>
           </div>
 
-          {/* Modern Bold SVG Controls + Working AUTO Timer Pill */}
+          {/* Chamfered PCB Controls + Working AUTO Timer */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              gap: '10px',
               paddingTop: '12px',
-              borderTop: `1px solid ${deckBorder}`,
+              minWidth: 0,
             }}>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 'clamp(6px, 1.5vw, 10px)',
+                alignItems: 'center',
+              }}>
               <motion.button
                 type='button'
+                className='chamfer-frame deck-chamfer-btn deck-btn-icon'
                 onClick={handlePrev}
                 whileTap={{ scale: 0.92 }}
                 data-cursor='PREV'
                 aria-label='Previous case'
                 style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '9999px',
-                  border: `1.5px solid ${deckInk}`,
-                  backgroundColor: deckBg,
-                  color: deckInk,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  '--ch-border-color': deckInk,
+                  '--ch-bg': deckBg,
+                  '--ch-fg': deckInk,
+                  '--ch-hover-border': resolvedAccent,
+                  '--ch-hover-bg': resolvedAccent,
+                  '--ch-hover-fg': '#121212',
                 }}>
-                <svg
-                  width='16'
-                  height='16'
-                  viewBox='0 0 24 24'
-                  fill='none'>
-                  <path
-                    d='M19 12H5M5 12L11 6M5 12L11 18'
-                    stroke='currentColor'
-                    strokeWidth='2.4'
-                    strokeLinecap='square'
-                  />
-                </svg>
+                <span className='chamfer-inner deck-btn-inner'>
+                  <svg
+                    width='15'
+                    height='15'
+                    viewBox='0 0 24 24'
+                    fill='none'>
+                    <path
+                      d='M19 12H5M5 12L11 6M5 12L11 18'
+                      stroke='currentColor'
+                      strokeWidth='2.4'
+                      strokeLinecap='square'
+                    />
+                  </svg>
+                </span>
               </motion.button>
 
               <motion.button
                 type='button'
+                className='chamfer-frame deck-chamfer-btn deck-btn-auto'
                 onClick={() => setIsPlaying((p) => !p)}
                 whileTap={{ scale: 0.95 }}
                 data-cursor={isPlaying ? 'PAUSE AUTO' : 'START AUTO'}
                 style={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  height: '40px',
-                  padding: '0 18px',
-                  borderRadius: '9999px',
-                  border: `1.5px solid ${deckInk}`,
-                  backgroundColor: isPlaying ? deckInk : deckBg,
-                  color: isPlaying ? deckBg : deckInk,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
+                  '--ch-border-color': isPlaying ? resolvedAccent : deckInk,
+                  '--ch-bg': isPlaying ? deckInk : deckBg,
+                  '--ch-fg': isPlaying ? deckBg : deckInk,
+                  '--ch-hover-border': resolvedAccent,
+                  '--ch-hover-bg': isPlaying ? deckInk : deckSurface,
+                  '--ch-hover-fg': isPlaying ? deckBg : deckInk,
                 }}>
-                {isPlaying ? (
-                  <svg
-                    width='12'
-                    height='12'
-                    viewBox='0 0 24 24'
-                    fill='currentColor'>
-                    <rect
-                      x='5'
-                      y='4'
-                      width='5'
-                      height='16'
+                <span className='chamfer-inner deck-btn-auto-inner'>
+                  {isPlaying ? (
+                    <svg
+                      width='11'
+                      height='11'
+                      viewBox='0 0 24 24'
+                      fill='currentColor'>
+                      <rect
+                        x='5'
+                        y='4'
+                        width='5'
+                        height='16'
+                      />
+                      <rect
+                        x='14'
+                        y='4'
+                        width='5'
+                        height='16'
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      width='11'
+                      height='11'
+                      viewBox='0 0 24 24'
+                      fill='currentColor'>
+                      <polygon points='5,3 20,12 5,21' />
+                    </svg>
+                  )}
+                  <span>{isPlaying ? 'AUTO | ON' : 'AUTO | OFF'}</span>
+                  {isPlaying && (
+                    <motion.span
+                      key={`progress-${activeIndex}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 3.4, ease: 'linear' }}
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: '3px',
+                        backgroundColor: resolvedAccent,
+                        transformOrigin: 'left center',
+                      }}
                     />
-                    <rect
-                      x='14'
-                      y='4'
-                      width='5'
-                      height='16'
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    width='12'
-                    height='12'
-                    viewBox='0 0 24 24'
-                    fill='currentColor'>
-                    <polygon points='5,3 20,12 5,21' />
-                  </svg>
-                )}
-                <span>{isPlaying ? 'AUTO | ON' : 'AUTO | OFF'}</span>
-                {isPlaying && (
-                  <motion.span
-                    key={`progress-${activeIndex}`}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 3.4, ease: 'linear' }}
-                    style={{
-                      position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: '3px',
-                      backgroundColor: `var(--theme-accent, ${accentColor})`,
-                      transformOrigin: 'left center',
-                    }}
-                  />
-                )}
+                  )}
+                </span>
               </motion.button>
 
               <motion.button
                 type='button'
+                className='chamfer-frame deck-chamfer-btn deck-btn-icon'
                 onClick={handleNext}
                 whileTap={{ scale: 0.92 }}
                 data-cursor='NEXT'
                 aria-label='Next case'
                 style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '9999px',
-                  border: `1.5px solid ${deckInk}`,
-                  backgroundColor: deckBg,
-                  color: deckInk,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  '--ch-border-color': deckInk,
+                  '--ch-bg': deckBg,
+                  '--ch-fg': deckInk,
+                  '--ch-hover-border': resolvedAccent,
+                  '--ch-hover-bg': resolvedAccent,
+                  '--ch-hover-fg': '#121212',
                 }}>
-                <svg
-                  width='16'
-                  height='16'
-                  viewBox='0 0 24 24'
-                  fill='none'>
-                  <path
-                    d='M5 12H19M19 12L13 6M19 12L13 18'
-                    stroke='currentColor'
-                    strokeWidth='2.4'
-                    strokeLinecap='square'
-                  />
-                </svg>
+                <span className='chamfer-inner deck-btn-inner'>
+                  <svg
+                    width='15'
+                    height='15'
+                    viewBox='0 0 24 24'
+                    fill='none'>
+                    <path
+                      d='M5 12H19M19 12L13 6M19 12L13 18'
+                      stroke='currentColor'
+                      strokeWidth='2.4'
+                      strokeLinecap='square'
+                    />
+                  </svg>
+                </span>
               </motion.button>
             </div>
 
             <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                gap: '3px',
-                height: '20px',
-              }}>
+              className='deck-eq-bars'
+              aria-hidden='true'>
               {[10, 18, 13, 20, 12, 16, 9, 15].map((h, i) => (
                 <motion.span
                   key={i}
@@ -5747,7 +6129,7 @@ export function SplitScreenDeck({
                   }}
                   style={{
                     width: '2.5px',
-                    backgroundColor: `var(--theme-accent, ${accentColor})`,
+                    backgroundColor: resolvedAccent,
                     display: 'inline-block',
                   }}
                 />
@@ -5756,35 +6138,38 @@ export function SplitScreenDeck({
           </div>
         </div>
 
-        {/* RIGHT PANEL: True Physical Stacking Card Deck (Scrollable + Clickable) */}
+        {/* RIGHT PANEL: True Physical Chamfered Stacking Card Deck */}
         <div
           onWheel={handleStackWheel}
           style={{
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
+            minWidth: 0,
           }}>
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
               fontFamily: "'JetBrains Mono', monospace",
-              fontSize: '11px',
+              fontSize: 'clamp(9.5px, 1.05vw, 11px)',
               color: deckMuted,
               letterSpacing: '0.08em',
             }}>
-            <span>STACKED CASE DECK </span>
+            <span>STACKED CASE DECK</span>
             <span
               style={{
-                color: `var(--theme-accent, ${accentColor})`,
+                color: resolvedAccent,
                 fontWeight: 700,
+                flexShrink: 0,
               }}>
               {String(activeIndex + 1).padStart(2, '0')} |{' '}
               {String(total).padStart(2, '0')} STACKED
             </span>
           </div>
 
-          {/* Relative Deck Stage where Passed Cards Stack at Top & Upcoming Cards Cascade Below */}
           <div
             style={{
               position: 'relative',
@@ -5827,9 +6212,18 @@ export function SplitScreenDeck({
                   targetY > 395 ? 0 : Math.max(0.65, 1 - aheadIdx * 0.1);
               }
 
+              const cardBorderColor = isSelected
+                ? isDarkChamberActive
+                  ? '#F4F3EF'
+                  : '#121212'
+                : isHovered
+                  ? resolvedAccent
+                  : deckBorder;
+
               return (
                 <motion.div
                   key={item.id || idx}
+                  className='chamfer-frame deck-stack-card'
                   animate={{
                     y: targetY,
                     scale: targetScale,
@@ -5849,157 +6243,173 @@ export function SplitScreenDeck({
                     isPassed ? 'UNSTACK' : isSelected ? 'ACTIVE' : 'SELECT'
                   }
                   style={{
+                    '--ch-border-color': cardBorderColor,
+                    '--ch-bg': deckSurface,
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     right: 0,
-                    overflow: 'hidden',
-                    border: `1px solid ${deckBorder}`,
-                    backgroundColor: deckSurface,
-                    padding: isSelected ? '18px 22px' : '15px 22px',
                     cursor: 'pointer',
                     zIndex,
                     transformOrigin: 'top center',
                     pointerEvents: opacity === 0 ? 'none' : 'auto',
                   }}>
-                  {/* Left-to-Right Directional Background Wipe */}
                   <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      backgroundColor: `var(--theme-accent, ${accentColor})`,
-                      transform: showSweep ? 'scaleX(1)' : 'scaleX(0)',
-                      transformOrigin: 'left center',
-                      transition:
-                        'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)',
-                      zIndex: 0,
-                    }}
-                  />
-
-                  <div
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      height: '100%',
-                    }}>
+                    className={`chamfer-inner-abs deck-stack-card-inner ${
+                      isSelected ? 'is-selected' : ''
+                    }`}>
+                    {/* Left-to-Right Directional Accent Wipe (clipped cleanly by chamfer) */}
                     <div
                       style={{
+                        position: 'absolute',
+                        inset: 0,
+                        backgroundColor: resolvedAccent,
+                        transform: showSweep ? 'scaleX(1)' : 'scaleX(0)',
+                        transformOrigin: 'left center',
+                        transition:
+                          'transform 0.48s cubic-bezier(0.16, 1, 0.3, 1)',
+                        zIndex: 0,
+                      }}
+                    />
+
+                    <div
+                      style={{
+                        position: 'relative',
+                        zIndex: 1,
                         display: 'flex',
-                        alignItems: 'center',
+                        flexDirection: 'column',
                         justifyContent: 'space-between',
-                        gap: '16px',
+                        height: '100%',
+                        minWidth: 0,
                       }}>
                       <div
                         style={{
                           display: 'flex',
-                          alignItems: 'baseline',
-                          gap: '14px',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '12px',
                           minWidth: 0,
                         }}>
-                        <span
+                        <div
                           style={{
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            color: showSweep
-                              ? '#121212'
-                              : `var(--theme-accent, ${accentColor})`,
-                            transition: 'color 0.25s ease',
-                            flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            gap: 'clamp(8px, 1.4vw, 14px)',
+                            minWidth: 0,
                           }}>
-                          {item.index || String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
-                            fontWeight: 700,
-                            fontSize: '1.02rem',
-                            letterSpacing: '-0.02em',
-                            color: showSweep ? '#121212' : deckInk,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}>
-                          <RollingText
-                            hovered={isHovered}
-                            hoverColor='#F4F3EF'
-                            charStagger={false}>
-                            {item.title}
-                          </RollingText>
-                        </span>
-                      </div>
+                          <span
+                            style={{
+                              fontFamily: "'JetBrains Mono', monospace",
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              color: showSweep ? '#121212' : resolvedAccent,
+                              transition: 'color 0.25s ease',
+                              flexShrink: 0,
+                            }}>
+                            {item.index || String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: "'Plus Jakarta Sans', sans-serif",
+                              fontWeight: 700,
+                              fontSize: 'clamp(0.92rem, 1.3vw, 1.02rem)',
+                              letterSpacing: '-0.02em',
+                              color: showSweep ? '#121212' : deckInk,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}>
+                            <RollingText
+                              hovered={isHovered}
+                              hoverColor='#F4F3EF'
+                              charStagger={false}>
+                              {item.title}
+                            </RollingText>
+                          </span>
+                        </div>
 
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          flexShrink: 0,
-                        }}>
-                        <span
+                        <div
                           style={{
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontSize: '10px',
-                            fontWeight: 600,
-                            color: showSweep ? '#121212' : deckMuted,
-                            textTransform: 'uppercase',
-                          }}>
-                          {item.category}
-                        </span>
-                        <a
-                          href='/projects'
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`Open ${item.title}`}
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            borderRadius: '9999px',
-                            border: `1.5px solid ${showSweep ? '#121212' : deckInk}`,
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            color: showSweep ? '#121212' : deckInk,
-                            textDecoration: 'none',
-                            backgroundColor: showSweep ? '#F4F3EF' : deckBg,
-                            transition: 'background-color 0.25s ease',
+                            gap: 'clamp(6px, 1.1vw, 10px)',
+                            flexShrink: 0,
                           }}>
-                          <svg
-                            width='12'
-                            height='12'
-                            viewBox='0 0 24 24'
-                            fill='none'>
-                            <path
-                              d='M7 17L17 7M17 7H8M17 7V16'
-                              stroke='currentColor'
-                              strokeWidth='2.4'
-                              strokeLinecap='square'
-                            />
-                          </svg>
-                        </a>
+                          <span
+                            className='deck-card-cat'
+                            style={{
+                              fontFamily: "'JetBrains Mono', monospace",
+                              fontSize: '10px',
+                              fontWeight: 600,
+                              color: showSweep ? '#121212' : deckMuted,
+                              textTransform: 'uppercase',
+                            }}>
+                            {item.category}
+                          </span>
+                          <a
+                            href='/projects'
+                            className='chamfer-frame deck-chamfer-btn deck-btn-mini'
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Open ${item.title}`}
+                            style={{
+                              '--ch-border-color': showSweep
+                                ? '#121212'
+                                : deckInk,
+                              '--ch-bg': showSweep ? '#F4F3EF' : deckBg,
+                              '--ch-fg': showSweep ? '#121212' : deckInk,
+                              '--ch-hover-border': '#121212',
+                              '--ch-hover-bg': '#121212',
+                              '--ch-hover-fg': '#F4F3EF',
+                              textDecoration: 'none',
+                            }}>
+                            <span className='chamfer-inner deck-btn-inner'>
+                              <svg
+                                width='12'
+                                height='12'
+                                viewBox='0 0 24 24'
+                                fill='none'>
+                                <path
+                                  d='M7 17L17 7M17 7H8M17 7V16'
+                                  stroke='currentColor'
+                                  strokeWidth='2.4'
+                                  strokeLinecap='square'
+                                />
+                              </svg>
+                            </span>
+                          </a>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Expanded Detail Strip Visible on Active Stacked Card */}
-                    {isSelected && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          paddingTop: '10px',
-                          borderTop: '1px solid rgba(18, 18, 18, 0.22)',
-                          fontFamily: "'JetBrains Mono', monospace",
-                          fontSize: '10px',
-                          fontWeight: 700,
-                          color: '#121212',
-                        }}>
-                        <span>{item.metric}</span>
-                        <span>YEAR | {item.year}</span>
-                      </div>
-                    )}
+                      {/* Expanded Detail Strip Visible on Active Stacked Card */}
+                      {isSelected && (
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '12px',
+                            paddingTop: '10px',
+                            borderTop: '1px solid rgba(18, 18, 18, 0.22)',
+                            fontFamily: "'JetBrains Mono', monospace",
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            color: '#121212',
+                          }}>
+                          <span
+                            style={{
+                              minWidth: 0,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}>
+                            {item.metric}
+                          </span>
+                          <span style={{ flexShrink: 0 }}>
+                            YEAR | {item.year}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -6010,7 +6420,6 @@ export function SplitScreenDeck({
     </div>
   );
 }
-
 /**
  * Plakat Visual Sertifikat & Penghargaan (Image jika ada, atau Typographic Plaque)
  */

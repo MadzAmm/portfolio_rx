@@ -521,3 +521,370 @@ a[href^='https://reflex.dev?'] {
     will-change: auto;
   }
 }
+
+/* ===== Case Inspector: Chamfered Geometry, PCB Marquee & Scroll Circuit ===== */
+.chamfer-frame {
+  --ch-border: 1px;
+  --ch-tl: 10px;
+  --ch-tr: 10px;
+  --ch-br: 10px;
+  --ch-bl: 10px;
+  --ch-border-color: #2e2e2b;
+  --ch-bg: #1b1b19;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  padding: var(--ch-border);
+  background: var(--ch-border-color);
+  clip-path: polygon(
+    var(--ch-tl) 0,
+    calc(100% - var(--ch-tr)) 0,
+    100% var(--ch-tr),
+    100% calc(100% - var(--ch-br)),
+    calc(100% - var(--ch-br)) 100%,
+    var(--ch-bl) 100%,
+    0 calc(100% - var(--ch-bl)),
+    0 var(--ch-tl)
+  );
+  transition: background-color 0.25s ease;
+}
+
+/* Mathematically exact inner offset: c_inner = c - (2 - sqrt(2)) * b (~0.586 * b) */
+.chamfer-inner,
+.chamfer-inner-abs {
+  --ci-tl: max(0px, calc(var(--ch-tl) - var(--ch-border) * 0.586));
+  --ci-tr: max(0px, calc(var(--ch-tr) - var(--ch-border) * 0.586));
+  --ci-br: max(0px, calc(var(--ch-br) - var(--ch-border) * 0.586));
+  --ci-bl: max(0px, calc(var(--ch-bl) - var(--ch-border) * 0.586));
+  box-sizing: border-box;
+  background: var(--ch-bg);
+  overflow: hidden;
+  clip-path: polygon(
+    var(--ci-tl) 0,
+    calc(100% - var(--ci-tr)) 0,
+    100% var(--ci-tr),
+    100% calc(100% - var(--ci-br)),
+    calc(100% - var(--ci-br)) 100%,
+    var(--ci-bl) 100%,
+    0 calc(100% - var(--ci-bl)),
+    0 var(--ci-tl)
+  );
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.chamfer-inner {
+  width: 100%;
+  height: 100%;
+}
+
+.chamfer-inner-abs {
+  position: absolute;
+  inset: var(--ch-border);
+}
+
+/* Scroll-synced PCB circuit inside Case Inspector (matched to .portal-circuit-inner) */
+.deck-circuit-overlay .portal-circuit-rail {
+  opacity: 0.095;
+}
+
+.deck-circuit-overlay .portal-circuit-draw {
+  opacity: 0.34;
+  will-change: stroke-dashoffset;
+}
+
+.deck-circuit-overlay .portal-circuit-pulse {
+  opacity: 0.92;
+  will-change: stroke-dashoffset;
+}
+
+/* Marquee Band + Chamfered Nameplate Chips */
+.deck-marquee-band {
+  --mq-gap: clamp(16px, 2.4vw, 30px);
+  padding: clamp(9px, 1.3vh, 13px) 0;
+}
+
+.deck-marquee-band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: rgba(18, 18, 18, 0.34);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.deck-marquee-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.deck-marquee-half {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.deck-marquee-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-right: var(--mq-gap);
+  flex-shrink: 0;
+}
+
+.deck-marquee-chip {
+  --ch-border: 1.5px;
+  --ch-tl: clamp(8px, 1.1vw, 12px);
+  --ch-br: clamp(8px, 1.1vw, 12px);
+  --ch-tr: 3px;
+  --ch-bl: 3px;
+  display: inline-block;
+}
+
+.deck-marquee-chip-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(7px, 1vw, 11px);
+  padding: clamp(5px, 0.85vh, 8px) clamp(12px, 1.8vw, 20px);
+  color: #f4f3ef;
+}
+
+.deck-marquee-dot {
+  width: clamp(5px, 0.7vw, 7px);
+  height: clamp(5px, 0.7vw, 7px);
+  flex-shrink: 0;
+}
+
+.deck-marquee-idx {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(9px, 0.9vw, 10.5px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.92;
+}
+
+.deck-marquee-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(0.95rem, 2vw, 1.55rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* Split Layout (safe-area + mobile portrait + short landscape + 4K) */
+.deck-chamber-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(20px, 3vw, 42px);
+  padding-top: clamp(16px, 2.6vh, 26px);
+  padding-bottom: clamp(18px, 3vh, 28px);
+  padding-left: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+
+/* Counter Badge */
+.deck-counter-badge {
+  --ch-border: 1px;
+  --ch-tl: 6px;
+  --ch-br: 6px;
+  --ch-tr: 2px;
+  --ch-bl: 2px;
+}
+
+.deck-counter-badge-inner {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Preview Media Frame */
+.deck-preview-frame {
+  --ch-border: 1px;
+  --ch-tl: clamp(12px, 1.6vw, 20px);
+  --ch-br: clamp(12px, 1.6vw, 20px);
+  --ch-tr: clamp(4px, 0.6vw, 7px);
+  --ch-bl: clamp(4px, 0.6vw, 7px);
+  aspect-ratio: 16 / 9.2;
+}
+
+/* Stacked Case Deck Cards */
+.deck-stack-card {
+  --ch-border: 1px;
+  --ch-tl: clamp(10px, 1.3vw, 15px);
+  --ch-br: clamp(10px, 1.3vw, 15px);
+  --ch-tr: 4px;
+  --ch-bl: 4px;
+}
+
+.deck-stack-card-inner {
+  padding: 15px clamp(14px, 1.8vw, 22px);
+}
+
+.deck-stack-card-inner.is-selected {
+  padding: 18px clamp(14px, 1.8vw, 22px);
+}
+
+/* Chamfered Buttons (PREV / AUTO / NEXT / Mini Open Link) */
+.deck-chamfer-btn {
+  --ch-border: 1.5px;
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--ch-fg, #f4f3ef);
+  outline: none;
+  flex-shrink: 0;
+}
+
+.deck-chamfer-btn .chamfer-inner {
+  color: var(--ch-fg, #f4f3ef);
+}
+
+.deck-chamfer-btn:hover,
+.deck-chamfer-btn:focus-visible {
+  --ch-border-color: var(--ch-hover-border, #d94e28);
+  --ch-bg: var(--ch-hover-bg, #d94e28);
+}
+
+.deck-chamfer-btn:hover .chamfer-inner,
+.deck-chamfer-btn:focus-visible .chamfer-inner {
+  color: var(--ch-hover-fg, #121212);
+}
+
+.deck-btn-icon {
+  --ch-tl: 8px;
+  --ch-tr: 8px;
+  --ch-br: 8px;
+  --ch-bl: 8px;
+  width: 40px;
+  height: 40px;
+}
+
+.deck-btn-auto {
+  --ch-tl: 10px;
+  --ch-br: 10px;
+  --ch-tr: 4px;
+  --ch-bl: 4px;
+  height: 40px;
+}
+
+.deck-btn-mini {
+  --ch-tl: 6px;
+  --ch-tr: 6px;
+  --ch-br: 6px;
+  --ch-bl: 6px;
+  width: 32px;
+  height: 32px;
+}
+
+.deck-btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck-btn-auto-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 clamp(12px, 1.8vw, 18px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.deck-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Tablet / Phone Portrait & Short Landscape */
+@media (max-width: 1023px), (max-height: 619px) {
+  .deck-chamber-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(18px, 3vh, 28px);
+  }
+}
+
+@media (max-width: 768px) {
+  .deck-circuit-overlay .portal-circuit-rail {
+    opacity: 0.065;
+  }
+
+  .deck-circuit-overlay .portal-circuit-draw {
+    opacity: 0.26;
+  }
+
+  .deck-circuit-overlay .portal-circuit-pulse {
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 480px) {
+  .deck-preview-frame {
+    aspect-ratio: 16 / 10;
+  }
+
+  .deck-btn-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .deck-btn-auto {
+    height: 38px;
+  }
+
+  .deck-card-cat {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .deck-eq-bars {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .deck-marquee-band {
+    padding: 7px 0;
+  }
+
+  .deck-marquee-label {
+    font-size: clamp(0.84rem, 1.8vw, 1.1rem);
+  }
+
+  .deck-circuit-overlay .portal-circuit-rail {
+    opacity: 0.06;
+  }
+
+  .deck-circuit-overlay .portal-circuit-draw {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-circuit-overlay .portal-circuit-draw,
+  .deck-circuit-overlay .portal-circuit-pulse,
+  .deck-marquee-track {
+    will-change: auto;
+  }
+}

@@ -1753,6 +1753,8 @@ export function LineBlurWaveText({
   color = 'var(--theme-muted, #5A5A54)',
   letterSpacing = 'normal',
   maxWidth = '640px',
+  enableUnderline = false,
+  underlineColor = '',
 }) {
   const wrapRef = useRef(null);
   const [dynamicMaxChars, setDynamicMaxChars] = useState(maxChars);
@@ -1763,7 +1765,7 @@ export function LineBlurWaveText({
     const updateChars = () => {
       const w = el.getBoundingClientRect().width;
       if (w > 0) {
-        const estimated = Math.max(28, Math.min(maxChars, Math.floor(w / 9.2)));
+        const estimated = Math.max(26, Math.min(maxChars, Math.floor(w / 9.5)));
         setDynamicMaxChars((prev) => (prev === estimated ? prev : estimated));
       }
     };
@@ -1785,40 +1787,111 @@ export function LineBlurWaveText({
       ? lines
       : splitIntoVisualLines(rawText, dynamicMaxChars);
   const linesKey = resolvedLines.join('|');
+  const resolvedUnderlineColor =
+    underlineColor && underlineColor.trim().length > 0
+      ? underlineColor
+      : 'var(--theme-accent, #D94E28)';
 
   useEffect(() => {
     if (!wrapRef.current) return;
 
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     const ctx = gsap.context(() => {
       const lineEls = wrapRef.current.querySelectorAll('.blur-wave-line');
+      const underlineEls = enableUnderline
+        ? wrapRef.current.querySelectorAll('.blur-wave-underline-text')
+        : [];
       if (lineEls.length === 0) return;
 
+      if (prefersReduced) {
+        gsap.set(lineEls, { y: 0, filter: 'blur(0px)', opacity: 1 });
+        if (underlineEls.length > 0) {
+          gsap.set(underlineEls, { '--ul-p': '100%' });
+        }
+        return;
+      }
+
       if (triggerMode === 'scroll') {
+        const heroHost = enableUnderline
+          ? wrapRef.current.closest('[data-hero-circuit-host]')
+          : null;
+
         const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrapRef.current,
-            start: 'top 80%',
-            end: 'top 34%',
-            scrub: 0.65,
-          },
+          scrollTrigger: heroHost
+            ? {
+                trigger: heroHost,
+                start: 'top top',
+                end: 'bottom 18%',
+                scrub: 0.55,
+                invalidateOnRefresh: true,
+              }
+            : {
+                trigger: wrapRef.current,
+                start: 'top 80%',
+                end: 'top 34%',
+                scrub: 0.65,
+                invalidateOnRefresh: true,
+              },
         });
 
-        tl.fromTo(
-          lineEls,
-          {
-            y: 14,
-            filter: 'blur(12px)',
-            opacity: 0.14,
-          },
-          {
-            y: 0,
-            filter: 'blur(0px)',
-            opacity: 1,
-            duration: 1,
-            stagger: 0.45,
-            ease: 'none',
-          },
-        );
+        if (enableUnderline && underlineEls.length > 0) {
+          const blurDur = 0.36;
+          const blurStagger = 0.09;
+          const blurTotal =
+            blurDur + Math.max(0, lineEls.length - 1) * blurStagger;
+          const ulStart = blurTotal + 0.1;
+
+          tl.fromTo(
+            lineEls,
+            {
+              y: 12,
+              filter: 'blur(11px)',
+              opacity: 0.18,
+            },
+            {
+              y: 0,
+              filter: 'blur(0px)',
+              opacity: 1,
+              duration: blurDur,
+              stagger: blurStagger,
+              ease: 'power1.out',
+            },
+            0,
+          );
+
+          tl.fromTo(
+            underlineEls,
+            { '--ul-p': '0%' },
+            {
+              '--ul-p': '100%',
+              duration: 0.52,
+              stagger: 0.28,
+              ease: 'power2.inOut',
+            },
+            ulStart,
+          );
+        } else {
+          tl.fromTo(
+            lineEls,
+            {
+              y: 14,
+              filter: 'blur(12px)',
+              opacity: 0.14,
+            },
+            {
+              y: 0,
+              filter: 'blur(0px)',
+              opacity: 1,
+              duration: 1,
+              stagger: 0.45,
+              ease: 'none',
+            },
+            0,
+          );
+        }
       } else {
         gsap.fromTo(
           lineEls,
@@ -1837,6 +1910,20 @@ export function LineBlurWaveText({
             stagger: 0.15,
           },
         );
+
+        if (underlineEls.length > 0) {
+          gsap.fromTo(
+            underlineEls,
+            { '--ul-p': '0%' },
+            {
+              '--ul-p': '100%',
+              delay: delay + 0.18,
+              duration: 0.85,
+              ease: 'power3.out',
+              stagger: 0.15,
+            },
+          );
+        }
       }
     }, wrapRef);
 
@@ -1850,7 +1937,7 @@ export function LineBlurWaveText({
       clearTimeout(refreshId);
       ctx.revert();
     };
-  }, [triggerMode, delay, linesKey]);
+  }, [triggerMode, delay, linesKey, enableUnderline]);
 
   return (
     <div
@@ -1858,7 +1945,7 @@ export function LineBlurWaveText({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '4px',
+        gap: enableUnderline ? '7px' : '4px',
         width: '100%',
         maxWidth,
       }}>
@@ -1866,7 +1953,7 @@ export function LineBlurWaveText({
         <div
           key={idx}
           style={{
-            paddingBottom: '3px',
+            paddingBottom: enableUnderline ? '4px' : '3px',
           }}>
           <div
             className='blur-wave-line'
@@ -1878,14 +1965,24 @@ export function LineBlurWaveText({
               transformOrigin: 'left bottom',
               willChange: 'transform, filter, opacity',
             }}>
-            {line}
+            {enableUnderline ? (
+              <span
+                className='blur-wave-underline-text'
+                style={{
+                  '--ul-p': '0%',
+                  '--ul-color': resolvedUnderlineColor,
+                }}>
+                {line}
+              </span>
+            ) : (
+              line
+            )}
           </div>
         </div>
       ))}
     </div>
   );
 }
-
 /**
  * PIXEL-MATRIX 5x7 GLYPH DICTIONARY
  */
@@ -2260,11 +2357,13 @@ export function JumboPixelHero({
   lines = ['SAPERE', 'AUDE'],
   accentWord = 'AUDE',
   accentColor = '#D94E28',
+  enableScroll = true,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
   const colorsRef = useRef({ ink: '#121212', accent: accentColor });
+  const scrollTargetRef = useRef(0);
 
   // Sync canvas colors whenever theme intensity slider changes
   useEffect(() => {
@@ -2333,15 +2432,30 @@ export function JumboPixelHero({
                   continue;
                 }
 
-                const seed = (idCounter * 9301 + 49297) % 233280;
-                const norm = seed / 233280;
-                const angle = norm * Math.PI * 2;
-                const scatterDist = 110 + ((idCounter * 29) % 240);
+                // Deterministic uniform hash (hindari pola garis diagonal)
+                const h1 = (((idCounter + 1) * 2654435761) >>> 0) / 4294967295;
+                const h2 = (((idCounter + 17) * 1597334677) >>> 0) / 4294967295;
+                const angle = h1 * Math.PI * 2;
+                const scatterDist = 110 + h2 * 240;
 
-                // Distance from center for staggered coalescence
+                // Normalized position relative to title center (-0.5 .. 0.5)
                 const nx = gx / Math.max(1, maxCols) - 0.5;
                 const ny = gy / Math.max(1, totalRows) - 0.5;
                 const centerDist = Math.sqrt(nx * nx + ny * ny);
+
+                // Radial exit direction biased outward + slightly upward like embers
+                const radialAngle = Math.atan2(ny, nx) + (h1 - 0.5) * 1.45;
+                const exitDist = 115 + h2 * 240 + centerDist * 155;
+                const edgeBias = Math.min(1, centerDist * 1.45);
+
+                // Sebagian besar piksel langsung ikut pecah di awal scroll (0 .. 0.18)
+                const breakStart = Math.max(
+                  0,
+                  Math.min(
+                    0.18,
+                    (1 - edgeBias) * 0.09 + h1 * 0.07 + (ny + 0.5) * 0.03,
+                  ),
+                );
 
                 activePixels.push({
                   gx,
@@ -2349,7 +2463,14 @@ export function JumboPixelHero({
                   isAccent: isAccentLine,
                   scatterX: Math.cos(angle) * scatterDist,
                   scatterY: Math.sin(angle) * scatterDist,
-                  delayFactor: centerDist * 0.42 + norm * 0.14,
+                  delayFactor: centerDist * 0.42 + h1 * 0.14,
+                  exitX: Math.cos(radialAngle) * exitDist,
+                  exitY: Math.sin(radialAngle) * exitDist - (28 + h2 * 64),
+                  breakStart,
+                  isEmber: isAccentLine || h2 > 0.36,
+                  isGlow: h1 > 0.74, // ~26% piksel jadi halo berpendar (tetap ringan 60fps)
+                  flickerPhase: h2 * Math.PI * 2,
+                  flickerSpeed: 2.2 + h1 * 2.6,
                 });
                 idCounter++;
               }
@@ -2362,18 +2483,92 @@ export function JumboPixelHero({
     return { activePixels, ghostPixels, maxCols, totalRows };
   }, [lines, accentWord]);
 
+  // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof window === 'undefined') return undefined;
+
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    if (
+      !enableScroll ||
+      prefersReduced ||
+      typeof ScrollTrigger === 'undefined'
+    ) {
+      scrollTargetRef.current = 0;
+      return undefined;
+    }
+
+    const heroHost = wrap.closest('[data-hero-circuit-host]');
+    const triggerEl = heroHost || wrap;
+
+    const st = ScrollTrigger.create({
+      trigger: triggerEl,
+      start: () => {
+        const topDoc = triggerEl.getBoundingClientRect().top + window.scrollY;
+        const clamped = Math.max(
+          0,
+          Math.min(Math.round(window.innerHeight * 0.25), Math.round(topDoc)),
+        );
+        return `top ${clamped}px`;
+      },
+      end: 'bottom top',
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        scrollTargetRef.current = self.progress;
+      },
+      onRefresh: (self) => {
+        scrollTargetRef.current = self.progress;
+      },
+    });
+    scrollTargetRef.current = st.progress || 0;
+
+    let refreshTimer = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+      }, 160);
+    };
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+    window.addEventListener('orientationchange', scheduleRefresh, {
+      passive: true,
+    });
+    scheduleRefresh();
+
+    return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      window.removeEventListener('resize', scheduleRefresh);
+      window.removeEventListener('orientationchange', scheduleRefresh);
+      st.kill();
+    };
+  }, [enableScroll, matrixData]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
+    if (!canvas || !wrap) return undefined;
 
     const ctx = canvas.getContext('2d');
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     let width = 0;
     let height = 0;
+    let canvasW = 0;
+    let canvasH = 0;
+    let bleedX = 48;
+    let bleedY = 64;
     let pitch = 3;
     let pxSize = 2.15;
     let padX = 4;
     let padY = 10;
+    let smoothScroll = scrollTargetRef.current;
+    let clearedWhenOut = false;
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
@@ -2395,17 +2590,102 @@ export function JumboPixelHero({
       padX = 4;
       padY = 10;
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      // Update tinggi wrap dulu sebelum ukur host supaya tinggi hero akurat
+      const hKey = String(height);
+      if (wrap.dataset.h !== hKey) {
+        wrap.style.height = `${height}px`;
+        wrap.dataset.h = hKey;
+      }
+
+      // Perluas canvas memenuhi seluruh section hero (full width layar x full tinggi hero)
+      const wrapRect = wrap.getBoundingClientRect();
+      const host = wrap.closest('[data-hero-circuit-host]');
+      if (host) {
+        const hostRect = host.getBoundingClientRect();
+        bleedX = Math.round(wrapRect.left - hostRect.left);
+        bleedY = Math.round(wrapRect.top - hostRect.top);
+        canvasW = Math.max(width, Math.ceil(hostRect.width));
+        canvasH = Math.max(height, Math.ceil(hostRect.height));
+      } else {
+        bleedX = Math.max(0, Math.round(wrapRect.left));
+        bleedY = Math.max(0, Math.round(wrapRect.top));
+        canvasW = Math.max(width, window.innerWidth);
+        canvasH = Math.max(height + bleedY + 220, window.innerHeight);
+      }
+
+      // Batasi DPR di layar besar agar backing buffer canvas tetap enteng
+      const dpr = Math.min(
+        canvasW * canvasH > 1000000 ? 1.5 : 2,
+        window.devicePixelRatio || 1,
+      );
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      canvas.style.width = `${canvasW}px`;
+      canvas.style.height = `${canvasH}px`;
+      canvas.style.left = `${-bleedX}px`;
+      canvas.style.top = `${-bleedY}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clearedWhenOut = false;
+    };
+
+    const drawStatic = () => {
+      const { ink, accent } = colorsRef.current;
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.06;
+      for (let i = 0; i < matrixData.ghostPixels.length; i++) {
+        const g = matrixData.ghostPixels[i];
+        ctx.fillRect(
+          bleedX + padX + g.gx * pitch,
+          bleedY + padY + g.gy * pitch,
+          pxSize,
+          pxSize,
+        );
+      }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < matrixData.activePixels.length; i++) {
+        const p = matrixData.activePixels[i];
+        ctx.fillStyle = p.isAccent ? accent : ink;
+        ctx.fillRect(
+          bleedX + padX + p.gx * pitch,
+          bleedY + padY + p.gy * pitch,
+          pxSize,
+          pxSize,
+        );
+      }
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    const hostEl = wrap.closest('[data-hero-circuit-host]');
+    const onWinResize = () => {
+      resize();
+      if (prefersReduced) drawStatic();
+    };
+    const ro = new ResizeObserver(onWinResize);
     ro.observe(wrap);
+    if (hostEl && hostEl !== wrap) ro.observe(hostEl);
+    window.addEventListener('resize', onWinResize, { passive: true });
+    window.addEventListener('orientationchange', onWinResize, {
+      passive: true,
+    });
+    const settleId = window.setTimeout(onWinResize, 220);
+
+    const cleanupResize = () => {
+      window.clearTimeout(settleId);
+      ro.disconnect();
+      window.removeEventListener('resize', onWinResize);
+      window.removeEventListener('orientationchange', onWinResize);
+    };
+
+    if (prefersReduced) {
+      drawStatic();
+      const onTheme = () => drawStatic();
+      window.addEventListener('mhd-theme-change', onTheme);
+      return () => {
+        cleanupResize();
+        window.removeEventListener('mhd-theme-change', onTheme);
+      };
+    }
 
     const startTime = performance.now();
     let rafId;
@@ -2416,26 +2696,60 @@ export function JumboPixelHero({
       const ptr = pointerRef.current;
       const { ink, accent } = colorsRef.current;
 
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw faint architectural pixel grid background
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.06;
-      for (let i = 0; i < matrixData.ghostPixels.length; i++) {
-        const g = matrixData.ghostPixels[i];
-        ctx.fillRect(padX + g.gx * pitch, padY + g.gy * pitch, pxSize, pxSize);
+      const target = enableScroll ? scrollTargetRef.current : 0;
+      const diff = target - smoothScroll;
+      if (Math.abs(diff) < 0.0008) {
+        smoothScroll = target;
+      } else {
+        smoothScroll += diff * 0.24;
       }
 
-      // Draw 10-pixel-thick active micro-pixels with entrance coalescence + 3D wave ripple
+      const burstP =
+        smoothScroll <= 0 ? 0 : Math.min(1, Math.pow(smoothScroll, 0.62));
+
+      const isFullyOut = burstP > 0.992 && target > 0.992 && !ptr.active;
+      if (isFullyOut) {
+        if (!clearedWhenOut) {
+          ctx.clearRect(0, 0, canvasW, canvasH);
+          clearedWhenOut = true;
+        }
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      clearedWhenOut = false;
+
+      const scatterScale = Math.max(0.45, Math.min(1.15, width / 1100));
+      const hasScrollScatter = burstP > 0.004;
+
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      const ghostAlpha = 0.06 * Math.max(0, 1 - burstP * 1.4);
+      if (ghostAlpha > 0.004) {
+        ctx.fillStyle = ink;
+        ctx.globalAlpha = ghostAlpha;
+        for (let i = 0; i < matrixData.ghostPixels.length; i++) {
+          const g = matrixData.ghostPixels[i];
+          ctx.fillRect(
+            bleedX + padX + g.gx * pitch,
+            bleedY + padY + g.gy * pitch,
+            pxSize,
+            pxSize,
+          );
+        }
+      }
+
       const radius = Math.max(95, width * 0.17);
       const radiusSq = radius * radius;
+      const edgePad = Math.max(
+        24,
+        Math.min(56, Math.min(canvasW, canvasH) * 0.08),
+      );
 
       for (let i = 0; i < matrixData.activePixels.length; i++) {
         const p = matrixData.activePixels[i];
-        const baseX = padX + p.gx * pitch;
-        const baseY = padY + p.gy * pitch;
+        const baseX = bleedX + padX + p.gx * pitch;
+        const baseY = bleedY + padY + p.gy * pitch;
 
-        // Smooth entrance coalescence (0 -> 1)
         const localT = Math.max(
           0,
           Math.min(1, (elapsed - p.delayFactor) / 0.85),
@@ -2448,8 +2762,7 @@ export function JumboPixelHero({
         let alpha = 0.15 + 0.85 * ease;
         let fill = p.isAccent ? accent : ink;
 
-        // 3D Harmonic Wave Ripple when cursor or touch moves over the pixel field
-        if (ptr.active && ease > 0.85) {
+        if (ptr.active && ease > 0.85 && burstP < 0.35) {
           const dx = drawX - ptr.x;
           const dy = drawY - ptr.y;
           const distSq = dx * dx + dy * dy;
@@ -2458,19 +2771,70 @@ export function JumboPixelHero({
             const dist = Math.sqrt(distSq);
             const falloff = 1 - dist / radius;
             const smoothFalloff = falloff * falloff * (3 - 2 * falloff);
+            const rippleFade = 1 - burstP / 0.35;
             const wave = Math.sin(dist * 0.075 - t * 2.6);
 
-            // 3D perspective lift + radial wave displacement
-            const lift = smoothFalloff * (14 + wave * 8);
+            const lift = smoothFalloff * rippleFade * (14 + wave * 8);
             const invDist = 1 / (dist + 1);
-            drawX += dx * invDist * smoothFalloff * (7 + wave * 3);
+            drawX += dx * invDist * smoothFalloff * rippleFade * (7 + wave * 3);
             drawY +=
-              dy * invDist * smoothFalloff * (7 + wave * 3) - lift * 0.65;
+              dy * invDist * smoothFalloff * rippleFade * (7 + wave * 3) -
+              lift * 0.65;
             size =
-              pxSize * (1 + smoothFalloff * 0.45 + wave * 0.12 * smoothFalloff);
+              pxSize * (1 + smoothFalloff * rippleFade * (0.45 + wave * 0.12));
 
             if (smoothFalloff > 0.36) {
               fill = accent;
+            }
+          }
+        }
+
+        if (hasScrollScatter) {
+          const localBreak = Math.max(
+            0,
+            Math.min(1, (burstP - p.breakStart) / 0.62),
+          );
+          if (localBreak > 0) {
+            const breakEase = Math.pow(localBreak, 0.72);
+            const shimmer =
+              0.5 + 0.5 * Math.sin(t * p.flickerSpeed + p.flickerPhase);
+
+            drawX += p.exitX * breakEase * scatterScale;
+            drawY += p.exitY * breakEase * scatterScale;
+
+            const exitFade = Math.max(0, 1 - Math.pow(localBreak, 2.8));
+            alpha *= exitFade * (0.82 + 0.18 * shimmer);
+
+            // Redam halus dekat tepi canvas/hero agar tidak terpotong batas persegi kaku
+            const edgeMin = Math.min(
+              drawX,
+              canvasW - drawX,
+              drawY,
+              canvasH - drawY,
+            );
+            if (edgeMin < edgePad) {
+              const edgeRaw = Math.max(0, edgeMin / edgePad);
+              const blend = Math.min(1, localBreak * 2.2);
+              alpha *= 1 - (1 - edgeRaw) * blend;
+            }
+            if (alpha <= 0.015) continue;
+
+            size *= 1 + breakEase * (0.38 + shimmer * 0.28) - localBreak * 0.38;
+
+            if (p.isEmber && localBreak > 0.08) {
+              fill = accent;
+            }
+
+            if (p.isGlow && localBreak > 0.04 && localBreak < 0.96) {
+              const glowPulse = 0.62 + 0.38 * shimmer;
+              const glowSize = size * (2.6 + breakEase * 2.1 * glowPulse);
+              const gOff = (glowSize - size) * 0.5;
+              ctx.globalAlpha = Math.min(
+                0.36,
+                (0.16 + breakEase * 0.24) * glowPulse * (1 - localBreak * 0.62),
+              );
+              ctx.fillStyle = accent;
+              ctx.fillRect(drawX - gOff, drawY - gOff, glowSize, glowSize);
             }
           }
         }
@@ -2486,10 +2850,10 @@ export function JumboPixelHero({
 
     rafId = requestAnimationFrame(render);
     return () => {
-      ro.disconnect();
+      cleanupResize();
       cancelAnimationFrame(rafId);
     };
-  }, [matrixData]);
+  }, [matrixData, enableScroll]);
 
   const updatePointer = (clientX, clientY) => {
     if (!canvasRef.current) return;
@@ -2523,20 +2887,24 @@ export function JumboPixelHero({
       }}
       data-cursor='3D PIXEL FIELD'
       style={{
+        position: 'relative',
         width: '100%',
-        overflow: 'hidden',
+        overflow: 'visible',
         padding: '6px 0',
         cursor: 'crosshair',
         userSelect: 'none',
       }}>
       <canvas
         ref={canvasRef}
-        style={{ display: 'block', maxWidth: '100%' }}
+        style={{
+          position: 'absolute',
+          display: 'block',
+          pointerEvents: 'none',
+        }}
       />
     </div>
   );
 }
-
 /**
  * WAVE-MASKED HEADLINE REVEAL + INTERACTIVE WORD HOVER
  */
@@ -7236,6 +7604,328 @@ export function CredentialListShowcase({
       {mounted && typeof document !== 'undefined' && canHover
         ? createPortal(floatingPreview, document.body)
         : null}
+    </div>
+  );
+}
+
+const HERO_CIRCUIT_LANDSCAPE_TRACES = [
+  {
+    id: 'l-top-left',
+    d: 'M 0 96 H 138 L 176 134 H 286 L 314 106 H 410',
+    startDraw: 800,
+    pulseDir: 1,
+    pulseStart: 40,
+  },
+  {
+    id: 'l-top-right-a',
+    d: 'M 1440 120 H 1260 L 1218 162 H 1110 L 1072 124 H 960',
+    startDraw: 760,
+    pulseDir: -1,
+    pulseStart: -120,
+  },
+  {
+    id: 'l-top-right-b',
+    d: 'M 1440 144 H 1272 L 1228 188 H 1126',
+    startDraw: 860,
+    pulseDir: -1,
+    pulseStart: 80,
+  },
+  {
+    id: 'l-left-trunk',
+    d: 'M 54 0 V 218 L 96 260 V 456 L 138 498 H 320',
+    startDraw: 780,
+    pulseDir: 1,
+    pulseStart: -60,
+  },
+  {
+    id: 'l-right-trunk',
+    d: 'M 1396 0 V 256 L 1346 306 V 488 L 1288 546 H 1090',
+    startDraw: 820,
+    pulseDir: 1,
+    pulseStart: 100,
+  },
+  {
+    id: 'l-mid-bus',
+    d: 'M 0 546 H 260 L 296 510 H 520 L 552 542 H 848 L 882 508 H 1140 L 1180 548 H 1440',
+    startDraw: 700,
+    pulseDir: 1,
+    pulseStart: -20,
+  },
+  {
+    id: 'l-bot-left',
+    d: 'M 192 760 V 646 L 236 602 H 496 L 528 634 H 660',
+    startDraw: 840,
+    pulseDir: -1,
+    pulseStart: 60,
+  },
+  {
+    id: 'l-bot-right',
+    d: 'M 1244 760 V 628 L 1200 584 H 980 L 948 616 H 820',
+    startDraw: 840,
+    pulseDir: 1,
+    pulseStart: -80,
+  },
+];
+
+const HERO_CIRCUIT_LANDSCAPE_NODES = [
+  { cx: 410, cy: 106, r: 4, at: 0.25 },
+  { cx: 960, cy: 124, r: 4.5, at: 0.2 },
+  { cx: 1126, cy: 188, r: 3.5, at: 0.35 },
+  { cx: 320, cy: 498, r: 4.5, at: 0.48 },
+  { cx: 1090, cy: 546, r: 4.5, at: 0.5 },
+  { cx: 520, cy: 510, r: 3.5, at: 0.42 },
+  { cx: 882, cy: 508, r: 3.5, at: 0.58 },
+  { cx: 660, cy: 634, r: 4, at: 0.72 },
+  { cx: 820, cy: 616, r: 4, at: 0.76 },
+];
+
+const HERO_CIRCUIT_PORTRAIT_TRACES = [
+  {
+    id: 'p-top-left',
+    d: 'M 0 64 H 96 L 122 90 H 214',
+    startDraw: 780,
+    pulseDir: 1,
+    pulseStart: 20,
+  },
+  {
+    id: 'p-top-right',
+    d: 'M 386 0 V 134 L 356 164 V 252',
+    startDraw: 820,
+    pulseDir: -1,
+    pulseStart: -40,
+  },
+  {
+    id: 'p-left-edge',
+    d: 'M 28 0 V 274 L 54 300 V 454 L 30 478 V 680',
+    startDraw: 740,
+    pulseDir: 1,
+    pulseStart: -20,
+  },
+  {
+    id: 'p-right-edge',
+    d: 'M 404 196 V 426 L 378 452 V 618 L 404 644 V 820',
+    startDraw: 780,
+    pulseDir: -1,
+    pulseStart: 60,
+  },
+  {
+    id: 'p-mid-bus',
+    d: 'M 0 518 H 116 L 142 492 H 294 L 320 518 H 430',
+    startDraw: 720,
+    pulseDir: 1,
+    pulseStart: 0,
+  },
+  {
+    id: 'p-bot-branch',
+    d: 'M 118 820 V 718 L 152 684 H 286 L 318 716 V 768',
+    startDraw: 840,
+    pulseDir: -1,
+    pulseStart: 40,
+  },
+];
+
+const HERO_CIRCUIT_PORTRAIT_NODES = [
+  { cx: 214, cy: 90, r: 3.5, at: 0.2 },
+  { cx: 356, cy: 252, r: 3.5, at: 0.3 },
+  { cx: 30, cy: 680, r: 4, at: 0.56 },
+  { cx: 142, cy: 492, r: 3.5, at: 0.45 },
+  { cx: 294, cy: 492, r: 3.5, at: 0.52 },
+  { cx: 318, cy: 768, r: 4, at: 0.72 },
+];
+
+/**
+ * ARCHITECTURAL PCB CIRCUIT OVERLAY (SCROLL-SCRUBBED)
+ * Dua viewBox terpisah (landscape & portrait) via CSS agar presisi di semua device & orientasi.
+ */
+export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
+  const overlayRef = useRef(null);
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-hero-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      const draws = el.querySelectorAll('.hero-circuit-draw');
+      const pulses = el.querySelectorAll('.hero-circuit-pulse');
+      const nodes = el.querySelectorAll('.hero-circuit-node');
+
+      if (prefersReduced) {
+        gsap.set(draws, { strokeDashoffset: 320, opacity: 0.32 });
+        gsap.set(pulses, { strokeDashoffset: -180, opacity: 0.45 });
+        gsap.set(nodes, { scale: 1, opacity: 0.55 });
+        return;
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: host,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      draws.forEach((path, i) => {
+        const startOffset = Number(path.getAttribute('data-start-draw')) || 800;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: 0, duration: 1, ease: 'none' },
+          (i % 4) * 0.04,
+        );
+      });
+
+      pulses.forEach((path, i) => {
+        const dir = Number(path.getAttribute('data-pulse-dir')) || 1;
+        const startOffset = Number(path.getAttribute('data-pulse-start')) || 0;
+        const endOffset = startOffset - dir * 920;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: endOffset, duration: 1.05, ease: 'none' },
+          (i % 3) * 0.03,
+        );
+      });
+
+      nodes.forEach((node) => {
+        const at = Number(node.getAttribute('data-at')) || 0.3;
+        tl.fromTo(
+          node,
+          { scale: 0.72, opacity: 0.38 },
+          {
+            scale: 1.18,
+            opacity: 1,
+            duration: 0.24,
+            ease: 'power2.out',
+          },
+          Math.min(0.82, Math.max(0.05, at - 0.14)),
+        );
+      });
+    }, el);
+
+    let refreshTimer = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+      }, 150);
+    };
+
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+    window.addEventListener('orientationchange', scheduleRefresh, {
+      passive: true,
+    });
+    scheduleRefresh();
+
+    return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      window.removeEventListener('resize', scheduleRefresh);
+      window.removeEventListener('orientationchange', scheduleRefresh);
+      ctx.revert();
+    };
+  }, []);
+
+  const renderSvg = (className, viewBox, traces, nodes, strokeBase) => (
+    <svg
+      className={className}
+      viewBox={viewBox}
+      preserveAspectRatio='xMidYMid slice'
+      fill='none'
+      aria-hidden='true'>
+      {traces.map((t) => (
+        <g key={t.id}>
+          <path
+            className='hero-circuit-rail'
+            d={t.d}
+            stroke='var(--theme-ink, #121212)'
+            strokeWidth={strokeBase}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='hero-circuit-draw'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='1000'
+            strokeDashoffset={t.startDraw}
+            data-start-draw={t.startDraw}
+            stroke='var(--theme-ink, #121212)'
+            strokeWidth={strokeBase + 0.25}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+          />
+          <path
+            className='hero-circuit-pulse'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='110 890'
+            strokeDashoffset={t.pulseStart}
+            data-pulse-dir={t.pulseDir}
+            data-pulse-start={t.pulseStart}
+            stroke={resolvedAccent}
+            strokeWidth={strokeBase + 0.75}
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          />
+        </g>
+      ))}
+      {nodes.map((n, idx) => (
+        <g key={`${className}-node-${idx}`}>
+          <circle
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r + 3.2}
+            stroke='var(--theme-ink, #121212)'
+            strokeWidth={0.9}
+            strokeOpacity='0.22'
+            fill='var(--theme-bg, #F4F3EF)'
+          />
+          <circle
+            className='hero-circuit-node'
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r}
+            data-at={n.at}
+            fill={resolvedAccent}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+            }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+
+  return (
+    <div
+      ref={overlayRef}
+      className='hero-circuit-overlay'
+      aria-hidden='true'>
+      {renderSvg(
+        'hero-circuit-svg hero-circuit-landscape',
+        '0 0 1440 760',
+        HERO_CIRCUIT_LANDSCAPE_TRACES,
+        HERO_CIRCUIT_LANDSCAPE_NODES,
+        1.1,
+      )}
+      {renderSvg(
+        'hero-circuit-svg hero-circuit-portrait',
+        '0 0 430 820',
+        HERO_CIRCUIT_PORTRAIT_TRACES,
+        HERO_CIRCUIT_PORTRAIT_NODES,
+        1.1,
+      )}
     </div>
   );
 }

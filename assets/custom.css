@@ -294,3 +294,122 @@ a[href^='https://reflex.dev?'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Hero Blur Underline Slide ===== */
+.blur-wave-underline-text {
+  display: inline;
+  background-image: linear-gradient(
+    var(--ul-color, var(--theme-accent, #d94e28)),
+    var(--ul-color, var(--theme-accent, #d94e28))
+  );
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 1px);
+  background-size: var(--ul-p, 0%) 1.5px;
+  padding-bottom: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: none;
+}
+
+/* ===== Hero Architectural PCB Circuit Overlay ===== */
+.hero-circuit-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hero-circuit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-circuit-landscape {
+  display: block;
+}
+
+.hero-circuit-portrait {
+  display: none;
+}
+
+.hero-circuit-rail {
+  opacity: 0.09;
+}
+
+.hero-circuit-draw {
+  opacity: 0.24;
+  will-change: stroke-dashoffset;
+}
+
+.hero-circuit-pulse {
+  opacity: 0.82;
+  will-change: stroke-dashoffset;
+}
+
+.hero-circuit-node {
+  will-change: transform, opacity;
+}
+
+/* Ganti viewBox otomatis untuk HP & Tablet portrait */
+@media (orientation: portrait) {
+  .hero-circuit-landscape {
+    display: none;
+  }
+
+  .hero-circuit-portrait {
+    display: block;
+  }
+}
+
+/* Redam tipis intensitas di layar kecil agar teks hero tetap tajam dibaca */
+@media (max-width: 768px) {
+  .blur-wave-underline-text {
+    background-size: var(--ul-p, 0%) 1.5px;
+    padding-bottom: 2px;
+  }
+
+  .hero-circuit-rail {
+    opacity: 0.07;
+  }
+
+  .hero-circuit-draw {
+    opacity: 0.18;
+  }
+
+  .hero-circuit-pulse {
+    opacity: 0.65;
+  }
+}
+
+/* Mobile landscape pendek */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hero-circuit-rail {
+    opacity: 0.06;
+  }
+
+  .hero-circuit-draw {
+    opacity: 0.16;
+  }
+
+  .hero-circuit-pulse {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blur-wave-underline-text {
+    background-size: var(--ul-p, 0%) 2px;
+  }
+
+  .hero-circuit-draw,
+  .hero-circuit-pulse,
+  .hero-circuit-node {
+    will-change: auto;
+  }
+}

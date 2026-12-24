@@ -22,6 +22,8 @@ from reflex_web.components.motion import (
     split_screen_deck,
     coverflow_stage,
     pinned_pipeline_sequence,
+    line_blur_wave_text,
+    hero_circuit_overlay,
 )
 
 
@@ -63,13 +65,6 @@ def index() -> rx.Component:
                                 ),
                                 margin_top="24px",
                             ),
-                            rx.box(
-                                class_name="gsap-line",
-                                height="1px",
-                                background_color=COLORS["ink"],
-                                width="100%",
-                                margin_y="clamp(20px, 4vh, 34px)",
-                            ),
                             rx.flex(
                                 line_blur_wave_text(
                                     lines=[
@@ -83,6 +78,8 @@ def index() -> rx.Component:
                                     line_height=1.65,
                                     color=COLORS["muted"],
                                     max_width="600px",
+                                    enable_underline=True,
+                                    underline_color=cfg.accent_color,
                                 ),
                                 rx.flex(
                                     magnetic_element(
@@ -109,11 +106,22 @@ def index() -> rx.Component:
                                 align="end",
                                 wrap="wrap",
                                 gap="24px",
+                                margin_top="clamp(40px, 7vh, 72px)",
                             ),
                             padding_y="clamp(36px, 7vh, 72px)",
-                            style=CONTAINER_STYLE,
+                            style={
+                                **CONTAINER_STYLE,
+                                "position": "relative",
+                                "z_index": "1",
+                            },
                         ),
-                        style=HALFTONE_GRID_BG,
+                        hero_circuit_overlay(accent_color=cfg.accent_color),
+                        style={
+                            **HALFTONE_GRID_BG,
+                            "position": "relative",
+                            "overflow": "hidden",
+                        },
+                        custom_attrs={"data-hero-circuit-host": "true"},
                     ),
                 ),
                 # 1. Portal Pembuka: "무함마드" Zoom-In menjadi ruang gelap Case Inspector

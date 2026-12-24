@@ -68,6 +68,8 @@ class LineBlurWaveText(MotionBridgeBase):
     color: rx.Var[str] = "var(--theme-muted, #5A5A54)"
     letter_spacing: rx.Var[str] = "normal"
     max_width: rx.Var[str] = "640px"
+    enable_underline: rx.Var[bool] = False
+    underline_color: rx.Var[str] = ""
 
 
 class JumboPixelHero(MotionBridgeBase):
@@ -164,6 +166,11 @@ class CredentialListShowcase(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
+class HeroCircuitOverlay(MotionBridgeBase):
+    tag = "HeroCircuitOverlay"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
 smooth_scroll = SmoothScrollProvider.create
 pixel_preloader = PixelPreloader.create
 cursor_heat_trail = CursorHeatTrail.create
@@ -186,3 +193,4 @@ clip_reveal_frame = ClipRevealFrame.create
 pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
 pixel_hangeul_portal_exit = PixelHangeulPortalExit.create
 credential_list_showcase = CredentialListShowcase.create
+hero_circuit_overlay = HeroCircuitOverlay.create

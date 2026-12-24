@@ -6,6 +6,8 @@ import React, {
   useLayoutEffect,
   useState,
 } from 'react';
+
+import { createPortal } from 'react-dom';
 import {
   AnimatePresence,
   motion,
@@ -13,6 +15,8 @@ import {
   useMotionValueEvent,
   useScroll,
   useSpring,
+  useTransform,
+  useVelocity,
 } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -6334,6 +6338,904 @@ export function ClipRevealFrame({ children, enableScroll = true, style = {} }) {
         }}>
         {children}
       </div>
+    </div>
+  );
+}
+
+const CRED_PREVIEW_ASPECT = 1.555;
+
+function calcCredPreviewSize() {
+  if (typeof window === 'undefined') return { w: 392, h: 252 };
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxByWidth = Math.min(520, vw * 0.32, Math.max(220, vw - 32));
+  const maxByHeight = vh * 0.62 * CRED_PREVIEW_ASPECT;
+  const w = Math.max(220, Math.round(Math.min(maxByWidth, maxByHeight)));
+  const h = Math.round(w / CRED_PREVIEW_ASPECT);
+  return { w, h };
+}
+
+function CredentialVisual({
+  item,
+  idx,
+  activeAccent,
+  isActive = true,
+  isBroken = false,
+  onImgError,
+  compact = false,
+  showSummary = true,
+}) {
+  const imgUrl = String(item.image_url || '').trim();
+  const hasValidImg = Boolean(imgUrl) && !isBroken;
+  const indexLabel = item.index || String(idx + 1).padStart(2, '0');
+
+  if (hasValidImg) {
+    return (
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          padding: compact ? '10px' : '14px',
+          backgroundColor: '#10100F',
+          backgroundImage:
+            'radial-gradient(circle at 20% 0%, #242321 0%, #10100F 72%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <motion.img
+          src={imgUrl}
+          alt={item.title || 'Credential'}
+          loading='lazy'
+          onError={onImgError}
+          animate={{ scale: isActive ? 1 : 1.07 }}
+          transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            maxWidth: '100%',
+            maxHeight: '100%',
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className='cred-specimen-card'
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        padding: compact ? '14px' : '22px',
+        backgroundColor: '#121210',
+        backgroundImage: `radial-gradient(circle at 86% 12%, color-mix(in srgb, ${activeAccent} 24%, transparent) 0%, transparent 48%), repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 28px)`,
+        color: '#F4F2EC',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: compact ? '8px' : '10px',
+      }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '8px',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: compact ? '9px' : '10px',
+          letterSpacing: '0.12em',
+          color: 'rgba(244,242,236,0.68)',
+        }}>
+        <span
+          style={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
+          {`${item.category || 'CREDENTIAL'} // ${indexLabel}`}
+        </span>
+        <span style={{ flexShrink: 0 }}>{item.year || '2026'}</span>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: compact ? '5px' : '8px',
+          minWidth: 0,
+        }}>
+        <span
+          style={{
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: compact ? '9px' : '10px',
+            letterSpacing: '0.1em',
+            color: activeAccent,
+            textTransform: 'uppercase',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
+          {item.issuer || 'VERIFIED ISSUER'}
+        </span>
+        <div
+          style={{
+            fontSize: compact ? '15px' : '19px',
+            lineHeight: 1.18,
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
+            color: '#FAF9F5',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}>
+          {item.title}
+        </div>
+        {showSummary && item.summary && (
+          <div
+            style={{
+              fontSize: compact ? '10.5px' : '11.5px',
+              lineHeight: 1.45,
+              color: 'rgba(244,242,236,0.62)',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}>
+            {item.summary}
+          </div>
+        )}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          borderTop: '1px solid rgba(255,255,255,0.12)',
+          paddingTop: compact ? '8px' : '10px',
+          paddingRight: compact ? '66px' : '82px',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: compact ? '9px' : '10px',
+          letterSpacing: '0.09em',
+          color: 'rgba(244,242,236,0.72)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}>
+        <span>{item.metric || 'VERIFIED RECORD'}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * AWWWARDS-GRADE CREDENTIAL INDEX LIST + ROLLING FLOATING PREVIEW REEL
+ * Desktop/Pointer: rolling preview mengikuti kursor & velocity tilt.
+ * Touch/Tablet/Mobile: tap-to-expand accordion yang proporsional.
+ */
+export function CredentialListShowcase({
+  items = [],
+  accentColor = '#D94E28',
+}) {
+  const [mounted, setMounted] = useState(false);
+  const [canHover, setCanHover] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [previewSize, setPreviewSize] = useState({ w: 392, h: 252 });
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [lastIdx, setLastIdx] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const [expandedIdx, setExpandedIdx] = useState(null);
+  const [brokenImgs, setBrokenImgs] = useState({});
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const smoothX = useSpring(rawX, { stiffness: 260, damping: 28, mass: 0.55 });
+  const smoothY = useSpring(rawY, { stiffness: 260, damping: 28, mass: 0.55 });
+  const smoothVelX = useVelocity(smoothX);
+  const tiltRotate = useTransform(smoothVelX, [-1600, 0, 1600], [-6, 0, 6]);
+  const rootRef = useRef(null);
+  const pointerRef = useRef({ x: 0, y: 0, hasPos: false });
+  const inputModeRef = useRef('pointer');
+  const isOpenRef = useRef(false);
+  const hoveredIdxRef = useRef(null);
+  const itemsLenRef = useRef(items?.length || 0);
+  const syncRafRef = useRef(null);
+
+  useEffect(() => {
+    itemsLenRef.current = items?.length || 0;
+  }, [items?.length]);
+
+  useEffect(() => {
+    setMounted(true);
+    if (typeof window === 'undefined') return undefined;
+
+    const mqHover = window.matchMedia
+      ? window.matchMedia('(hover: hover) and (pointer: fine)')
+      : null;
+    const mqMotion = window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+    let orientTimer = null;
+
+    const syncViewport = () => {
+      const next = calcCredPreviewSize();
+      setPreviewSize((prev) =>
+        prev.w === next.w && prev.h === next.h ? prev : next,
+      );
+      if (mqHover) {
+        const hoverCapable = mqHover.matches;
+        setCanHover(hoverCapable);
+        if (!hoverCapable) {
+          isOpenRef.current = false;
+          hoveredIdxRef.current = null;
+          setIsOpen(false);
+          setHoveredIdx(null);
+          setIsOpen(false);
+          setHoveredIdx(null);
+        } else {
+          setExpandedIdx(null);
+        }
+      }
+      if (mqMotion) {
+        setReducedMotion(mqMotion.matches);
+      }
+    };
+
+    const onOrientationChange = () => {
+      isOpenRef.current = false;
+      hoveredIdxRef.current = null;
+      setIsOpen(false);
+      setHoveredIdx(null);
+      setIsOpen(false);
+      setHoveredIdx(null);
+      syncViewport();
+      if (orientTimer) window.clearTimeout(orientTimer);
+      orientTimer = window.setTimeout(syncViewport, 120);
+    };
+
+    syncViewport();
+    window.addEventListener('resize', syncViewport, { passive: true });
+    window.addEventListener('orientationchange', onOrientationChange, {
+      passive: true,
+    });
+    mqHover?.addEventListener?.('change', syncViewport);
+    mqMotion?.addEventListener?.('change', syncViewport);
+
+    return () => {
+      if (orientTimer) window.clearTimeout(orientTimer);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', onOrientationChange);
+      mqHover?.removeEventListener?.('change', syncViewport);
+      mqMotion?.removeEventListener?.('change', syncViewport);
+    };
+  }, []);
+
+  const calcPos = useCallback(
+    (clientX, clientY) => {
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+      const padX = Math.max(12, Math.min(24, vw * 0.02));
+      const padTop = vh < 500 ? 12 : 68;
+      const padBottom = vh < 500 ? 12 : 20;
+      const offsetX = vw < 1100 ? 22 : 36;
+
+      let x = clientX + offsetX;
+      if (x + previewSize.w + padX > vw) {
+        x = clientX - previewSize.w - offsetX;
+      }
+      x = Math.min(
+        Math.max(padX, x),
+        Math.max(padX, vw - previewSize.w - padX),
+      );
+
+      const y = Math.min(
+        Math.max(padTop, clientY - previewSize.h / 2),
+        Math.max(padTop, vh - previewSize.h - padBottom),
+      );
+      return { x, y };
+    },
+    [previewSize.w, previewSize.h],
+  );
+
+  const jumpTo = useCallback(
+    (x, y) => {
+      if (rawX.jump) rawX.jump(x);
+      else rawX.set(x);
+      if (rawY.jump) rawY.jump(y);
+      else rawY.set(y);
+      if (smoothX.jump) smoothX.jump(x);
+      else smoothX.set(x);
+      if (smoothY.jump) smoothY.jump(y);
+      else smoothY.set(y);
+    },
+    [rawX, rawY, smoothX, smoothY],
+  );
+
+  const openPreviewAt = useCallback(
+    (idx, clientX, clientY, mode = 'pointer') => {
+      const { x, y } = calcPos(clientX, clientY);
+      inputModeRef.current = mode;
+
+      if (!isOpenRef.current) {
+        jumpTo(x, y);
+        isOpenRef.current = true;
+        setIsOpen(true);
+      } else {
+        rawX.set(x);
+        rawY.set(y);
+      }
+
+      if (hoveredIdxRef.current !== idx) {
+        hoveredIdxRef.current = idx;
+        setLastIdx(idx);
+        setHoveredIdx(idx);
+      }
+    },
+    [calcPos, jumpTo, rawX, rawY],
+  );
+
+  const closePreview = useCallback(() => {
+    if (!isOpenRef.current && hoveredIdxRef.current === null) return;
+    isOpenRef.current = false;
+    hoveredIdxRef.current = null;
+    setIsOpen(false);
+    setHoveredIdx(null);
+  }, []);
+
+  const syncUnderPointer = useCallback(() => {
+    if (!canHover || typeof document === 'undefined' || !rootRef.current)
+      return;
+
+    // Mode fokus keyboard: tetap ikuti baris aktif sampai keluar viewport
+    if (inputModeRef.current === 'focus') {
+      const focused = document.activeElement;
+      if (
+        focused &&
+        rootRef.current.contains(focused) &&
+        focused.hasAttribute?.('data-cred-idx')
+      ) {
+        const rect = focused.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        if (rect.bottom < 0 || rect.top > vh) {
+          closePreview();
+          return;
+        }
+        const nextIdx = Number(focused.getAttribute('data-cred-idx'));
+        if (
+          Number.isInteger(nextIdx) &&
+          nextIdx >= 0 &&
+          nextIdx < itemsLenRef.current
+        ) {
+          openPreviewAt(
+            nextIdx,
+            Math.min(
+              rect.right - previewSize.w - 48,
+              rect.left + rect.width * 0.52,
+            ),
+            rect.top + rect.height / 2,
+            'focus',
+          );
+          return;
+        }
+      }
+      closePreview();
+      return;
+    }
+
+    if (!pointerRef.current.hasPos) return;
+    const { x, y } = pointerRef.current;
+    if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) {
+      closePreview();
+      return;
+    }
+
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || !rootRef.current.contains(hit)) {
+      closePreview();
+      return;
+    }
+
+    const hitRow = hit.closest?.('[data-cred-idx]');
+    if (!hitRow || !rootRef.current.contains(hitRow)) {
+      // Masih berada tepat di border 1px root — tahan state agar tidak kedip
+      return;
+    }
+
+    const nextIdx = Number(hitRow.getAttribute('data-cred-idx'));
+    if (
+      !Number.isInteger(nextIdx) ||
+      nextIdx < 0 ||
+      nextIdx >= itemsLenRef.current
+    ) {
+      closePreview();
+      return;
+    }
+
+    openPreviewAt(nextIdx, x, y, 'pointer');
+  }, [canHover, closePreview, openPreviewAt, previewSize.w]);
+
+  useEffect(() => {
+    if (!canHover || typeof window === 'undefined') return undefined;
+
+    const onPointerMove = (e) => {
+      pointerRef.current = { x: e.clientX, y: e.clientY, hasPos: true };
+      inputModeRef.current = 'pointer';
+    };
+
+    const onScroll = () => {
+      if (syncRafRef.current !== null) return;
+      syncRafRef.current = window.requestAnimationFrame(() => {
+        syncRafRef.current = null;
+        syncUnderPointer();
+      });
+    };
+
+    window.addEventListener('mousemove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener('blur', closePreview);
+
+    return () => {
+      if (syncRafRef.current !== null) {
+        window.cancelAnimationFrame(syncRafRef.current);
+        syncRafRef.current = null;
+      }
+      window.removeEventListener('mousemove', onPointerMove);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('blur', closePreview);
+    };
+  }, [canHover, closePreview, syncUnderPointer]);
+
+  const handleRowEnter = useCallback(
+    (idx, e) => {
+      if (!canHover) return;
+      pointerRef.current = { x: e.clientX, y: e.clientY, hasPos: true };
+      openPreviewAt(idx, e.clientX, e.clientY, 'pointer');
+    },
+    [canHover, openPreviewAt],
+  );
+
+  const handleListMove = useCallback(
+    (e) => {
+      if (!canHover) return;
+      pointerRef.current = { x: e.clientX, y: e.clientY, hasPos: true };
+      inputModeRef.current = 'pointer';
+      if (!isOpenRef.current) return;
+      const { x, y } = calcPos(e.clientX, e.clientY);
+      rawX.set(x);
+      rawY.set(y);
+    },
+    [canHover, calcPos, rawX, rawY],
+  );
+
+  const handleListLeave = useCallback(() => {
+    closePreview();
+  }, [closePreview]);
+
+  const handleRowFocus = useCallback(
+    (idx, e) => {
+      if (!canHover) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      openPreviewAt(
+        idx,
+        Math.min(
+          rect.right - previewSize.w - 48,
+          rect.left + rect.width * 0.52,
+        ),
+        rect.top + rect.height / 2,
+        'focus',
+      );
+    },
+    [canHover, openPreviewAt, previewSize.w],
+  );
+
+  const handleRowBlur = useCallback(
+    (e) => {
+      if (e.relatedTarget && rootRef.current?.contains(e.relatedTarget)) return;
+      closePreview();
+    },
+    [closePreview],
+  );
+
+  const markBroken = useCallback((key) => {
+    setBrokenImgs((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  }, []);
+
+  if (!items || items.length === 0) return null;
+
+  const safeIdx = Math.min(Math.max(0, lastIdx), items.length - 1);
+  const currentCounter = `${String(safeIdx + 1).padStart(2, '0')} / ${String(
+    items.length,
+  ).padStart(2, '0')}`;
+  const activeAccent = `var(--theme-accent, ${accentColor})`;
+  const isCompactPreview = previewSize.w < 340;
+  const showPreviewSummary = previewSize.h >= 210;
+
+  const floatingPreview = (
+    <motion.div
+      aria-hidden='true'
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: `${previewSize.w}px`,
+        height: `${previewSize.h}px`,
+        x: smoothX,
+        y: smoothY,
+        rotate: reducedMotion ? 0 : tiltRotate,
+        pointerEvents: 'none',
+        zIndex: 70,
+        transformOrigin: 'center center',
+        willChange: 'transform, opacity, clip-path',
+      }}
+      initial={false}
+      animate={{
+        opacity: isOpen ? 1 : 0,
+        scale: isOpen ? 1 : 0.88,
+        clipPath: isOpen ? 'inset(0% 0% 0% 0%)' : 'inset(12% 0% 12% 0%)',
+      }}
+      transition={{
+        duration: reducedMotion ? 0.01 : 0.34,
+        ease: [0.22, 1, 0.36, 1],
+      }}>
+      <div
+        className='cred-preview-frame'
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          overflow: 'hidden',
+          backgroundColor: '#111110',
+          border: '1px solid rgba(255,255,255,0.14)',
+          boxShadow: '0 28px 64px rgba(0, 0, 0, 0.38)',
+        }}>
+        <motion.div
+          animate={{ y: -safeIdx * previewSize.h }}
+          transition={{
+            duration: reducedMotion ? 0.01 : 0.56,
+            ease: [0.76, 0, 0.24, 1],
+          }}
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            willChange: 'transform',
+          }}>
+          {items.map((item, idx) => {
+            const key = item.id || `cred-slide-${idx}`;
+            return (
+              <div
+                key={key}
+                style={{
+                  width: '100%',
+                  height: `${previewSize.h}px`,
+                  flexShrink: 0,
+                  position: 'relative',
+                  overflow: 'hidden',
+                }}>
+                <CredentialVisual
+                  item={item}
+                  idx={idx}
+                  activeAccent={activeAccent}
+                  isActive={idx === safeIdx}
+                  isBroken={Boolean(brokenImgs[key])}
+                  onImgError={() => markBroken(key)}
+                  compact={isCompactPreview}
+                  showSummary={showPreviewSummary}
+                />
+              </div>
+            );
+          })}
+        </motion.div>
+
+        <span
+          className='cred-corner cred-corner-tl'
+          style={{ borderColor: activeAccent }}
+        />
+        <span
+          className='cred-corner cred-corner-br'
+          style={{ borderColor: activeAccent }}
+        />
+
+        <div
+          style={{
+            position: 'absolute',
+            right: isCompactPreview ? '8px' : '12px',
+            bottom: isCompactPreview ? '8px' : '12px',
+            padding: isCompactPreview ? '4px 7px' : '5px 9px',
+            backgroundColor: 'rgba(17,17,16,0.84)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid rgba(255,255,255,0.16)',
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: isCompactPreview ? '9px' : '10px',
+            letterSpacing: '0.1em',
+            color: '#F4F2EC',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}>
+          <span
+            style={{
+              width: '5px',
+              height: '5px',
+              borderRadius: '999px',
+              backgroundColor: activeAccent,
+              display: 'inline-block',
+            }}
+          />
+          <span>{currentCounter}</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+
+  return (
+    <div
+      className='cred-index-root'
+      ref={rootRef}
+      onMouseMove={handleListMove}
+      onMouseLeave={handleListLeave}
+      style={{
+        position: 'relative',
+        width: '100%',
+        borderTop: '1px solid var(--theme-border, #D6D3C9)',
+      }}>
+      {items.map((item, idx) => {
+        const key = item.id || `cred-row-${idx}`;
+        const isHovered = canHover && hoveredIdx === idx;
+        const isExpanded = !canHover && expandedIdx === idx;
+        const isActiveRow = isHovered || isExpanded;
+        const isDimmed = canHover && hoveredIdx !== null && hoveredIdx !== idx;
+        const rawUrl = String(item.verify_url || '').trim();
+        const hasLink = rawUrl.length > 0 && rawUrl !== '#';
+        const isExternal = /^https?:\/\//i.test(rawUrl);
+        const indexLabel = item.index || String(idx + 1).padStart(2, '0');
+
+        const rowInner = (
+          <>
+            <motion.span
+              aria-hidden='true'
+              initial={false}
+              animate={{ scaleX: isActiveRow ? 1 : 0 }}
+              transition={{
+                duration: reducedMotion ? 0.01 : 0.42,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: '-1px',
+                height: '2px',
+                backgroundColor: activeAccent,
+                transformOrigin: 'left center',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <span
+              className='cred-index-num'
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: '12px',
+                letterSpacing: '0.08em',
+                color: isActiveRow
+                  ? activeAccent
+                  : 'var(--theme-muted, #6E6A61)',
+                transition: 'color 0.25s ease',
+              }}>
+              {indexLabel}
+            </span>
+
+            <motion.div
+              animate={{ x: isHovered && !reducedMotion ? 12 : 0 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}>
+              <span
+                className='cred-index-title'
+                style={{
+                  color: 'var(--theme-ink, #121212)',
+                  fontWeight: 500,
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.025em',
+                }}>
+                {item.title}
+              </span>
+              {item.metric && (
+                <span
+                  style={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    fontSize: '10px',
+                    letterSpacing: '0.09em',
+                    color: isActiveRow
+                      ? activeAccent
+                      : 'var(--theme-muted, #6E6A61)',
+                    textTransform: 'uppercase',
+                    transition: 'color 0.25s ease',
+                  }}>
+                  {item.metric}
+                </span>
+              )}
+            </motion.div>
+
+            <motion.span
+              className='cred-index-issuer'
+              animate={{ x: isHovered && !reducedMotion ? -6 : 0 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: '11px',
+                letterSpacing: '0.06em',
+                color: 'var(--theme-ink, #121212)',
+                opacity: 0.82,
+                minWidth: 0,
+              }}>
+              {item.issuer}
+            </motion.span>
+
+            <span
+              className='cred-index-meta'
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: '11px',
+                letterSpacing: '0.08em',
+                color: 'var(--theme-muted, #6E6A61)',
+                textAlign: 'right',
+                whiteSpace: 'nowrap',
+              }}>
+              {item.year}
+            </span>
+
+            <motion.span
+              className='cred-index-arrow'
+              animate={{
+                x: isHovered && !reducedMotion ? 4 : 0,
+                y: isHovered && isExternal && !reducedMotion ? -4 : 0,
+              }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: canHover ? '16px' : '18px',
+                textAlign: 'right',
+                color: isActiveRow
+                  ? activeAccent
+                  : 'var(--theme-muted, #6E6A61)',
+                opacity: canHover && !hasLink ? 0.25 : 1,
+                transition: 'color 0.25s ease',
+              }}>
+              {canHover ? (isExternal ? '↗' : '→') : isExpanded ? '−' : '+'}
+            </motion.span>
+          </>
+        );
+
+        if (!canHover) {
+          return (
+            <div
+              key={key}
+              className='cred-index-item'>
+              <button
+                type='button'
+                aria-expanded={isExpanded}
+                className={`cred-index-row cred-index-btn${
+                  isExpanded ? ' is-expanded' : ''
+                }`}
+                onClick={() =>
+                  setExpandedIdx((prev) => (prev === idx ? null : idx))
+                }>
+                {rowInner}
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isExpanded && (
+                  <motion.div
+                    className='cred-accordion-panel'
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{
+                      duration: reducedMotion ? 0.01 : 0.38,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    style={{ overflow: 'hidden' }}>
+                    <div className='cred-accordion-grid'>
+                      <div className='cred-accordion-visual'>
+                        <CredentialVisual
+                          item={item}
+                          idx={idx}
+                          activeAccent={activeAccent}
+                          isActive={true}
+                          isBroken={Boolean(brokenImgs[key])}
+                          onImgError={() => markBroken(key)}
+                          compact={true}
+                          showSummary={false}
+                        />
+                        <span
+                          className='cred-corner cred-corner-tl'
+                          style={{ borderColor: activeAccent }}
+                        />
+                        <span
+                          className='cred-corner cred-corner-br'
+                          style={{ borderColor: activeAccent }}
+                        />
+                      </div>
+
+                      <div className='cred-accordion-body'>
+                        <div className='cred-accordion-meta'>
+                          <span>{item.category || 'CREDENTIAL'}</span>
+                          <span>{item.year}</span>
+                        </div>
+                        {item.summary && (
+                          <p className='cred-accordion-summary'>
+                            {item.summary}
+                          </p>
+                        )}
+                        {hasLink && (
+                          <a
+                            href={rawUrl}
+                            target={isExternal ? '_blank' : undefined}
+                            rel={isExternal ? 'noopener noreferrer' : undefined}
+                            className='cred-accordion-cta'
+                            style={{ color: activeAccent }}>
+                            {isExternal ? 'VERIFY ↗' : 'PROFILE →'}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        }
+
+        const commonProps = {
+          className: 'cred-index-row',
+          'data-cursor': hasLink ? 'OPEN' : 'VIEW',
+          'data-cred-idx': idx,
+          onMouseEnter: (e) => handleRowEnter(idx, e),
+          onFocus: (e) => handleRowFocus(idx, e),
+          onBlur: handleRowBlur,
+          style: {
+            opacity: isDimmed ? 0.32 : 1,
+            transition: 'opacity 0.28s ease',
+          },
+        };
+
+        return hasLink ? (
+          <a
+            key={key}
+            href={rawUrl}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            {...commonProps}>
+            {rowInner}
+          </a>
+        ) : (
+          <div
+            key={key}
+            tabIndex={0}
+            {...commonProps}>
+            {rowInner}
+          </div>
+        );
+      })}
+
+      {mounted && typeof document !== 'undefined' && canHover
+        ? createPortal(floatingPreview, document.body)
+        : null}
     </div>
   );
 }

@@ -630,7 +630,6 @@ def _write_cms_to_disk(payload: dict[str, Any]) -> None:
 _INITIAL_CMS = _read_cms_from_disk()
 
 
-
 import json
 from dataclasses import asdict
 from typing import Any
@@ -708,6 +707,7 @@ _BP_SCALAR_FIELDS: tuple[str, ...] = (
     "bp_table_title",
 )
 
+
 class PortfolioState(rx.State):
     # --- Persistent CMS Data ---
     admin_passcode: str = _INITIAL_CMS["admin_passcode"]
@@ -738,6 +738,7 @@ class PortfolioState(rx.State):
     # --- Public Projects & Case Study State ---
     selected_category: str = "All"
     projects_view_mode: str = "descriptive"
+    credentials_view_mode: str = "list"
     selected_project_id: str = ""
 
     # --- Contact Form State ---
@@ -929,7 +930,12 @@ class PortfolioState(rx.State):
             ("github", "GITHUB", cfg.github_handle, cfg.github_url),
             ("linkedin", "LINKEDIN", cfg.linkedin_handle, cfg.linkedin_url),
             ("kaggle", "KAGGLE", cfg.kaggle_handle, cfg.kaggle_url),
-            ("huggingface", "HUGGING FACE", cfg.huggingface_handle, cfg.huggingface_url),
+            (
+                "huggingface",
+                "HUGGING FACE",
+                cfg.huggingface_handle,
+                cfg.huggingface_url,
+            ),
             ("instagram", "INSTAGRAM", cfg.instagram_handle, cfg.instagram_url),
         )
         out: list[dict[str, str]] = []
@@ -940,7 +946,10 @@ class PortfolioState(rx.State):
             raw_label = str(handle or "").strip()
             label = raw_label or default_label
             if raw_label:
-                short_label = raw_label.split("|", 1)[0].split("//", 1)[0].strip() or default_label
+                short_label = (
+                    raw_label.split("|", 1)[0].split("//", 1)[0].strip()
+                    or default_label
+                )
             else:
                 short_label = default_label
             out.append(
@@ -1067,6 +1076,11 @@ class PortfolioState(rx.State):
     @rx.event
     def set_projects_view_mode(self, mode: str):
         self.projects_view_mode = mode
+
+    @rx.event
+    def set_credentials_view_mode(self, mode: str):
+        if mode in ("cards", "list"):
+            self.credentials_view_mode = mode
 
     @rx.event
     def open_project(self, project_id: str):
@@ -1311,7 +1325,6 @@ class PortfolioState(rx.State):
     def set_proj_form_enable_detail_page(self, value: bool):
         self.proj_form_enable_detail_page = bool(value)
 
-
     @rx.var
     def proj_form_blueprint_source(self) -> str:
         return get_blueprint_source(self.proj_form_effective_slug)
@@ -1437,9 +1450,7 @@ class PortfolioState(rx.State):
     def open_blueprint_modal(self):
         slug = self.proj_form_effective_slug
         if not slug:
-            self.admin_toast = (
-                "Isi ID atau DETAIL SLUG terlebih dahulu sebelum membuka editor blueprint."
-            )
+            self.admin_toast = "Isi ID atau DETAIL SLUG terlebih dahulu sebelum membuka editor blueprint."
             return
 
         self.bp_modal_slug = slug
@@ -1550,9 +1561,7 @@ class PortfolioState(rx.State):
         self.bp_rows_count = cnt
         self.bp_rows_columns_csv = cols_csv
         self.bp_rows_preview = preview
-        self.bp_modal_toast = (
-            f"{cnt} baris dimuat dari '{f.filename}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
-        )
+        self.bp_modal_toast = f"{cnt} baris dimuat dari '{f.filename}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
 
     @rx.event
     def clear_bp_rows(self):
@@ -1580,7 +1589,9 @@ class PortfolioState(rx.State):
             self.bp_modal_toast = "Root JSON harus berupa objek {...}."
             return
 
-        target_slug = self.bp_modal_slug or normalize_slug(str(parsed.get("slug") or ""))
+        target_slug = self.bp_modal_slug or normalize_slug(
+            str(parsed.get("slug") or "")
+        )
         ok, msg = save_runtime_blueprint(target_slug, parsed)
         if not ok:
             self.bp_modal_toast = msg
@@ -1654,7 +1665,9 @@ class PortfolioState(rx.State):
     def download_blueprint_json(self):
         doc = self._build_current_blueprint_dict()
         payload = json.dumps(doc, ensure_ascii=False, indent=2)
-        return rx.download(data=payload, filename=f"{self.bp_modal_slug or 'blueprint'}.json")
+        return rx.download(
+            data=payload, filename=f"{self.bp_modal_slug or 'blueprint'}.json"
+        )
 
     @rx.event
     def set_proj_form_media_type(self, value: str):
@@ -1810,7 +1823,9 @@ class PortfolioState(rx.State):
                     str(rt_raw.get("eyebrow") or ""), old_label, item.index
                 )
                 rt_links = (
-                    dict(rt_raw.get("links")) if isinstance(rt_raw.get("links"), dict) else {}
+                    dict(rt_raw.get("links"))
+                    if isinstance(rt_raw.get("links"), dict)
+                    else {}
                 )
                 rt_links["repo"] = item.repo_url
                 rt_links["demo"] = item.demo_url

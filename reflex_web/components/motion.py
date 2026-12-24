@@ -158,6 +158,12 @@ class ClipRevealFrame(MotionBridgeBase):
     enable_scroll: rx.Var[bool] = True
 
 
+class CredentialListShowcase(MotionBridgeBase):
+    tag = "CredentialListShowcase"
+    items: rx.Var[list[dict[str, str]]] = []
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
 smooth_scroll = SmoothScrollProvider.create
 pixel_preloader = PixelPreloader.create
 cursor_heat_trail = CursorHeatTrail.create
@@ -179,3 +185,4 @@ kinetic_statement = KineticStatement.create
 clip_reveal_frame = ClipRevealFrame.create
 pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
 pixel_hangeul_portal_exit = PixelHangeulPortalExit.create
+credential_list_showcase = CredentialListShowcase.create

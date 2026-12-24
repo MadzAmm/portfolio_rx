@@ -11,6 +11,7 @@ from reflex_web.components.motion import (
     wave_text_reveal,
     clip_reveal_frame,
     project_visual_artwork,
+    credential_list_showcase,
 )
 
 CATEGORIES = ["All", "Data", "Web App", "Credentials"]
@@ -685,8 +686,53 @@ def case_study_modal() -> rx.Component:
     )
 
 
+def credentials_view_toggle() -> rx.Component:
+    is_cards = PortfolioState.credentials_view_mode == "cards"
+    is_list = PortfolioState.credentials_view_mode == "list"
+    return rx.flex(
+        interactive_button(
+            "01 | INDEX",
+            on_click=PortfolioState.set_credentials_view_mode("list"),
+            style={
+                **MONO_LABEL,
+                "padding": "9px 14px",
+                "min_height": "40px",
+                "white_space": "nowrap",
+                "cursor": "pointer",
+                "border_radius": "0px",
+                "border": "none",
+                "background_color": rx.cond(is_list, COLORS["ink"], "transparent"),
+                "color": rx.cond(is_list, COLORS["bg"], COLORS["ink"]),
+            },
+        ),
+        interactive_button(
+            "02 | CARDS",
+            on_click=PortfolioState.set_credentials_view_mode("cards"),
+            style={
+                **MONO_LABEL,
+                "padding": "9px 14px",
+                "min_height": "40px",
+                "white_space": "nowrap",
+                "cursor": "pointer",
+                "border_radius": "0px",
+                "border": "none",
+                "border_left": f"1px solid {COLORS['ink']}",
+                "background_color": rx.cond(is_cards, COLORS["ink"], "transparent"),
+                "color": rx.cond(is_cards, COLORS["bg"], COLORS["ink"]),
+            },
+        ),
+        border=f"1px solid {COLORS['ink']}",
+        align="stretch",
+        wrap="nowrap",
+        max_width="100%",
+        width="fit-content",
+        flex_shrink="0",
+    )
+
+
 def _credentials_section() -> rx.Component:
     is_only_credentials = PortfolioState.selected_category == "Credentials"
+    is_list = PortfolioState.credentials_view_mode == "list"
     return rx.cond(
         (PortfolioState.selected_category == "All") | is_only_credentials,
         rx.box(
@@ -706,20 +752,30 @@ def _credentials_section() -> rx.Component:
                         letter_spacing="-0.025em",
                         margin_top="8px",
                     ),
+                    min_width="0",
                 ),
+                credentials_view_toggle(),
                 justify="between",
                 align="end",
                 wrap="wrap",
-                gap="12px",
+                gap="16px",
                 margin_bottom="24px",
+                width="100%",
             ),
-            rx.grid(
-                rx.foreach(
-                    PortfolioState.honors,
-                    honor_credential_card,
+            rx.cond(
+                is_list,
+                credential_list_showcase(
+                    items=PortfolioState.honor_deck_items,
+                    accent_color=cfg.accent_color,
                 ),
-                columns=rx.breakpoints(initial="1", md="3"),
-                gap="22px",
+                rx.grid(
+                    rx.foreach(
+                        PortfolioState.honors,
+                        honor_credential_card,
+                    ),
+                    columns=rx.breakpoints(initial="1", md="3"),
+                    gap="22px",
+                ),
             ),
             id="credentials",
             margin_top=rx.cond(is_only_credentials, "32px", "72px"),

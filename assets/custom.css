@@ -888,3 +888,348 @@ a[href^='https://reflex.dev?'] {
     will-change: auto;
   }
 }
+
+/* ===== 03 | Honors & Credentials: Chamfered Frames, Counterweight Rails & Circuit ===== */
+.honors-circuit-overlay .portal-circuit-rail {
+  opacity: 0.085;
+}
+
+.honors-circuit-overlay .portal-circuit-draw {
+  opacity: 0.28;
+  will-change: stroke-dashoffset;
+}
+
+.honors-circuit-overlay .portal-circuit-pulse {
+  opacity: 0.86;
+  will-change: stroke-dashoffset;
+}
+
+/* Reusable 2-layer 45-degree chamfered PCB frame (exact perpendicular border math) */
+.honors-chamfer-frame {
+  --hc-b: 1px;
+  --hc-tl: 14px;
+  --hc-tr: 14px;
+  --hc-br: 14px;
+  --hc-bl: 14px;
+  --hc-border-color: var(--theme-ink, #121212);
+  --hc-bg: #eae7df;
+  box-sizing: border-box;
+  position: relative;
+  padding: var(--hc-b);
+  border: 0;
+  background-color: var(--hc-border-color);
+  clip-path: polygon(
+    var(--hc-tl) 0,
+    calc(100% - var(--hc-tr)) 0,
+    100% var(--hc-tr),
+    100% calc(100% - var(--hc-br)),
+    calc(100% - var(--hc-br)) 100%,
+    var(--hc-bl) 100%,
+    0 calc(100% - var(--hc-bl)),
+    0 var(--hc-tl)
+  );
+}
+
+.honors-chamfer-inner {
+  --hc-tl-in: max(0px, calc(var(--hc-tl) - var(--hc-b) * 0.58579));
+  --hc-tr-in: max(0px, calc(var(--hc-tr) - var(--hc-b) * 0.58579));
+  --hc-br-in: max(0px, calc(var(--hc-br) - var(--hc-b) * 0.58579));
+  --hc-bl-in: max(0px, calc(var(--hc-bl) - var(--hc-b) * 0.58579));
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--hc-bg);
+  clip-path: polygon(
+    var(--hc-tl-in) 0,
+    calc(100% - var(--hc-tr-in)) 0,
+    100% var(--hc-tr-in),
+    100% calc(100% - var(--hc-br-in)),
+    calc(100% - var(--hc-br-in)) 100%,
+    var(--hc-bl-in) 100%,
+    0 calc(100% - var(--hc-bl-in)),
+    0 var(--hc-tl-in)
+  );
+}
+
+/* Center preview: 3D micro-tilt + inner window parallax */
+.honors-preview-wrap {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --pan-x: 0px;
+  --pan-y: 0px;
+  perspective: 1100px;
+  width: 100%;
+}
+
+.honors-preview-frame {
+  --hc-tl: clamp(14px, 1.8vw, 22px);
+  --hc-tr: clamp(14px, 1.8vw, 22px);
+  --hc-br: clamp(14px, 1.8vw, 22px);
+  --hc-bl: clamp(14px, 1.8vw, 22px);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.honors-preview-parallax {
+  width: 100%;
+  height: 100%;
+  transform: translate3d(
+      var(--pan-x),
+      calc(var(--pan-y) + var(--scroll-shift-y, 0px)),
+      0
+    )
+    scale(1.05);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Counterweight depth parallax side rails */
+.honors-rail-track {
+  --hc-step: 126px;
+  position: relative;
+  box-sizing: content-box;
+  width: clamp(128px, 13.5vw, 188px);
+  height: min(74dvh, 660px);
+  padding: 0 18px;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.honors-rail-card {
+  --hc-tl: 9px;
+  --hc-tr: 9px;
+  --hc-br: 9px;
+  --hc-bl: 9px;
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  right: 18px;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  cursor: pointer;
+  opacity: var(--hc-opacity, 0.7);
+  filter: grayscale(var(--hc-gray, 0)) blur(var(--hc-blur, 0px));
+  transform: translate3d(
+      var(--hc-x, 0px),
+      calc(-50% + var(--hc-y-off, 0) * var(--hc-step)),
+      0
+    )
+    scale(var(--hc-scale, 1));
+  transition:
+    background-color 0.25s ease,
+    filter 0.2s ease,
+    opacity 0.2s ease;
+  will-change: transform, opacity, filter;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.honors-rail-card:focus-visible {
+  outline: 2px solid var(--theme-accent, #d94e28);
+  outline-offset: 4px;
+}
+
+.honors-rail-card:hover:not(.is-active) {
+  --hc-border-color: var(--theme-ink, #121212);
+  opacity: 0.92;
+  filter: grayscale(0.1) blur(0px);
+}
+
+/* Chamfered quick-step buttons (theme-adaptive opaque inner fill) */
+.honors-chamfer-btn {
+  --hc-b: 1px;
+  --hc-tl: 7px;
+  --hc-tr: 0px;
+  --hc-br: 7px;
+  --hc-bl: 0px;
+  --hc-border-color: var(--theme-ink, #121212);
+  --hc-bg: var(--theme-bg, #f4f3ef);
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  box-sizing: border-box;
+  padding: var(--hc-b);
+  border: 0;
+  background-color: var(--hc-border-color);
+  color: var(--theme-ink, #121212);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  clip-path: polygon(
+    var(--hc-tl) 0,
+    calc(100% - var(--hc-tr)) 0,
+    100% var(--hc-tr),
+    100% calc(100% - var(--hc-br)),
+    calc(100% - var(--hc-br)) 100%,
+    var(--hc-bl) 100%,
+    0 calc(100% - var(--hc-bl)),
+    0 var(--hc-tl)
+  );
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.honors-chamfer-btn-inner {
+  --hc-tl-in: max(0px, calc(var(--hc-tl) - var(--hc-b) * 0.58579));
+  --hc-tr-in: max(0px, calc(var(--hc-tr) - var(--hc-b) * 0.58579));
+  --hc-br-in: max(0px, calc(var(--hc-br) - var(--hc-b) * 0.58579));
+  --hc-bl-in: max(0px, calc(var(--hc-bl) - var(--hc-b) * 0.58579));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  background-color: var(--hc-bg);
+  clip-path: polygon(
+    var(--hc-tl-in) 0,
+    calc(100% - var(--hc-tr-in)) 0,
+    100% var(--hc-tr-in),
+    100% calc(100% - var(--hc-br-in)),
+    calc(100% - var(--hc-br-in)) 100%,
+    var(--hc-bl-in) 100%,
+    0 calc(100% - var(--hc-bl-in)),
+    0 var(--hc-tl-in)
+  );
+  transition: background-color 0.22s ease;
+}
+
+.honors-chamfer-btn:hover,
+.honors-chamfer-btn:focus-visible {
+  --hc-border-color: var(--theme-ink, #121212);
+  --hc-bg: var(--theme-ink, #121212);
+  color: var(--theme-bg, #f4f3ef);
+  outline: none;
+}
+
+.honors-step-tick {
+  width: 8px;
+  height: 7px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--theme-border, #d6d3c9);
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.honors-step-tick.is-active {
+  width: 24px;
+  background-color: var(--theme-accent, #d94e28);
+}
+
+/* Responsive scaling for Honors rails & unpinned circuit seam */
+@media (min-width: 1440px) {
+  .honors-rail-track {
+    --hc-step: 136px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .honors-rail-track {
+    --hc-step: 106px;
+    width: clamp(104px, 11.8vw, 142px);
+    padding: 0 14px;
+  }
+
+  .honors-rail-card {
+    left: 14px;
+    right: 14px;
+  }
+}
+
+@media (max-width: 1023px), (max-height: 619px) {
+  /* Lock unpinned SVG to 100dvh so portrait/short top seam matches PortalExit */
+  .honors-circuit-svg {
+    height: 100dvh;
+    bottom: auto;
+  }
+
+  .honors-preview-parallax {
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .honors-circuit-overlay .portal-circuit-rail {
+    opacity: 0.065;
+  }
+
+  .honors-circuit-overlay .portal-circuit-draw {
+    opacity: 0.22;
+  }
+
+  .honors-circuit-overlay .portal-circuit-pulse {
+    opacity: 0.72;
+  }
+
+  .honors-preview-frame {
+    --hc-tl: 12px;
+    --hc-tr: 12px;
+    --hc-br: 12px;
+    --hc-bl: 12px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .honors-circuit-overlay .portal-circuit-rail {
+    opacity: 0.06;
+  }
+
+  .honors-circuit-overlay .portal-circuit-draw {
+    opacity: 0.2;
+  }
+
+  .honors-rail-track {
+    --hc-step: 86px;
+    height: min(68dvh, 420px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .honors-preview-frame,
+  .honors-preview-parallax,
+  .honors-rail-card,
+  .honors-chamfer-btn,
+  .honors-chamfer-btn-inner,
+  .honors-step-tick {
+    transition-duration: 0.01ms !important;
+    transform: none;
+  }
+
+  .honors-rail-card {
+    transform: translate3d(
+        var(--hc-x, 0px),
+        calc(-50% + var(--hc-y-off, 0) * var(--hc-step)),
+        0
+      )
+      scale(var(--hc-scale, 1));
+  }
+
+  .honors-preview-parallax {
+    transform: none;
+  }
+}

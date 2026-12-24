@@ -5026,13 +5026,10 @@ export function PixelHangeulPortalExit({
     }
 
     // Outer light-canvas PCB traces emerge while shrinking & settle gently during lift
+    // Outer PCB traces stay alive after gate lifts to join seamlessly into Honors
     const outerIn = closeT <= 0.42 ? 0 : clamp01((closeT - 0.42) / 0.38);
-    const outerOut = liftT <= 0.48 ? 0 : clamp01((liftT - 0.48) / 0.52);
     if (outerCircuitRef.current) {
-      outerCircuitRef.current.style.opacity = (
-        outerIn *
-        (1 - outerOut)
-      ).toFixed(3);
+      outerCircuitRef.current.style.opacity = outerIn.toFixed(3);
     }
     applyCircuitProgress(
       outerCircuitState,
@@ -6620,12 +6617,234 @@ function CredentialPlaqueArtwork({
   );
 }
 
-/**
- * 14. HONORS & CREDENTIALS — 100VH PINNED & SNAP 3D FUNNEL STAGE
- */
+const HONORS_LANDSCAPE_TRACES = [
+  {
+    id: 'hl-in-l',
+    d: 'M 410 0 V 188 L 368 230 H 312 L 284 258 V 632 L 320 668 H 368 L 410 710 V 900',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'hl-in-r',
+    d: 'M 1030 0 V 188 L 1072 230 H 1128 L 1156 258 V 632 L 1120 668 H 1072 L 1030 710 V 900',
+    dir: 1,
+    ps: -60,
+  },
+  {
+    id: 'hl-bus-l',
+    d: 'M 0 340 H 188 L 236 388 H 284',
+    dir: 1,
+    ps: 20,
+  },
+  {
+    id: 'hl-bus-r',
+    d: 'M 1440 340 H 1252 L 1204 388 H 1156',
+    dir: -1,
+    ps: 40,
+  },
+  {
+    id: 'hl-branch-l',
+    d: 'M 284 548 H 214 L 166 596 H 52 L 22 626 V 820',
+    dir: 1,
+    ps: 50,
+  },
+  {
+    id: 'hl-branch-r',
+    d: 'M 1156 548 H 1226 L 1274 596 H 1388 L 1418 626 V 820',
+    dir: -1,
+    ps: -30,
+  },
+  {
+    id: 'hl-cross-top',
+    d: 'M 410 116 H 566 L 598 84 H 842 L 874 116 H 1030',
+    dir: 1,
+    ps: -10,
+  },
+  {
+    id: 'hl-cross-bot',
+    d: 'M 410 778 H 584 L 614 808 H 826 L 856 778 H 1030',
+    dir: -1,
+    ps: 30,
+  },
+];
+
+const HONORS_LANDSCAPE_NODES = [
+  { cx: 410, cy: 116, r: 3.4 },
+  { cx: 1030, cy: 116, r: 3.4 },
+  { cx: 410, cy: 188, r: 4.2 },
+  { cx: 1030, cy: 188, r: 4.2 },
+  { cx: 284, cy: 388, r: 3.8 },
+  { cx: 1156, cy: 388, r: 3.8 },
+  { cx: 284, cy: 548, r: 3.6 },
+  { cx: 1156, cy: 548, r: 3.6 },
+  { cx: 410, cy: 710, r: 4.2 },
+  { cx: 1030, cy: 710, r: 4.2 },
+  { cx: 22, cy: 820, r: 3.4 },
+  { cx: 1418, cy: 820, r: 3.4 },
+];
+
+const HONORS_PORTRAIT_TRACES = [
+  {
+    id: 'hp-in-l',
+    d: 'M 54 0 V 140 L 22 172 V 620 L 54 652 V 900',
+    dir: 1,
+    ps: -30,
+  },
+  {
+    id: 'hp-in-r',
+    d: 'M 376 0 V 140 L 408 172 V 620 L 376 652 V 900',
+    dir: 1,
+    ps: 50,
+  },
+  { id: 'hp-tap-l', d: 'M 22 310 H 56', dir: 1, ps: 10 },
+  { id: 'hp-tap-r', d: 'M 408 310 H 374', dir: -1, ps: 30 },
+  {
+    id: 'hp-cross-top',
+    d: 'M 54 88 H 128 L 146 70 H 284 L 302 88 H 376',
+    dir: 1,
+    ps: -20,
+  },
+  {
+    id: 'hp-cross-bot',
+    d: 'M 54 764 H 146 L 166 784 H 264 L 284 764 H 376',
+    dir: -1,
+    ps: 40,
+  },
+];
+
+const HONORS_PORTRAIT_NODES = [
+  { cx: 54, cy: 140, r: 3.8 },
+  { cx: 376, cy: 140, r: 3.8 },
+  { cx: 56, cy: 310, r: 3.2 },
+  { cx: 374, cy: 310, r: 3.2 },
+  { cx: 54, cy: 652, r: 3.8 },
+  { cx: 376, cy: 652, r: 3.8 },
+];
+
+const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
+  accentColor = '#D94E28',
+  stateRef = null,
+}) {
+  const rootRef = useRef(null);
+  const strokeColor = 'var(--theme-ink, #121212)';
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !stateRef) return;
+    stateRef.current = {
+      draws: Array.from(root.querySelectorAll('.portal-circuit-draw')),
+      pulses: Array.from(root.querySelectorAll('.portal-circuit-pulse')),
+      nodes: Array.from(root.querySelectorAll('.portal-circuit-node')),
+    };
+    // Match PortalExit fully-drawn state at seam immediately on mount
+    applyCircuitProgress(stateRef, 1, 0.25, 0.9);
+  }, [stateRef]);
+
+  const renderSvg = (cls, viewBox, traces, nodes, strokeW) => (
+    <svg
+      className={`portal-circuit-svg honors-circuit-svg ${cls}`}
+      viewBox={viewBox}
+      preserveAspectRatio='xMidYMid slice'
+      fill='none'
+      aria-hidden='true'>
+      {traces.map((t) => (
+        <g key={t.id}>
+          <path
+            className='portal-circuit-rail'
+            d={t.d}
+            stroke={strokeColor}
+            strokeWidth={strokeW}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-draw'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='1000'
+            strokeDashoffset='0'
+            stroke={strokeColor}
+            strokeWidth={strokeW + 0.35}
+            strokeLinecap='square'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <path
+            className='portal-circuit-pulse'
+            d={t.d}
+            pathLength='1000'
+            strokeDasharray='105 895'
+            strokeDashoffset={t.ps}
+            data-dir={t.dir}
+            data-ps={t.ps}
+            stroke={resolvedAccent}
+            strokeWidth={strokeW + 1.05}
+            strokeLinecap='round'
+            strokeLinejoin='round'
+            vectorEffect='non-scaling-stroke'
+          />
+        </g>
+      ))}
+      {nodes.map((n, idx) => (
+        <g key={`${cls}-hn-${idx}`}>
+          <circle
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r + 3.4}
+            stroke={strokeColor}
+            strokeWidth={0.95}
+            strokeOpacity={0.22}
+            vectorEffect='non-scaling-stroke'
+            fill='none'
+          />
+          <circle
+            className='portal-circuit-node'
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r}
+            fill={resolvedAccent}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+              opacity: 0.9,
+            }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      className='portal-circuit-overlay honors-circuit-overlay'
+      style={{ zIndex: 0 }}
+      aria-hidden='true'>
+      {renderSvg(
+        'portal-circuit-landscape',
+        '0 0 1440 900',
+        HONORS_LANDSCAPE_TRACES,
+        HONORS_LANDSCAPE_NODES,
+        1.1,
+      )}
+      {renderSvg(
+        'portal-circuit-portrait',
+        '0 0 430 900',
+        HONORS_PORTRAIT_TRACES,
+        HONORS_PORTRAIT_NODES,
+        1.1,
+      )}
+    </div>
+  );
+});
+
 export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   const stageRef = useRef(null);
   const stRef = useRef(null);
+  const honorsCircuitState = useRef(null);
+  const previewTiltRef = useRef(null);
   const touchStartXRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -6636,39 +6855,144 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
     if (!stageRef.current || total === 0) return;
 
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (min-height: 620px)', () => {
-      stRef.current = ScrollTrigger.create({
-        trigger: stageRef.current,
-        start: 'top top',
-        end: () => `+=${Math.max(1, total - 1) * 720}`,
-        pin: true,
-        anticipatePin: 1,
-        scrub: 0.85,
-        snap:
-          total > 1
-            ? {
-                snapTo: 1 / (total - 1),
-                duration: { min: 0.38, max: 0.78 },
-                delay: 0.22,
-                ease: 'power1.inOut',
+    mm.add(
+      {
+        isDesktop:
+          '(min-width: 1024px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)',
+        isTouch:
+          '(max-width: 1023px) and (prefers-reduced-motion: no-preference), (max-height: 619px) and (prefers-reduced-motion: no-preference)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions;
+
+        if (reduceMotion) {
+          applyCircuitProgress(honorsCircuitState, 1, 0.28, 0.9);
+          return;
+        }
+
+        if (isDesktop) {
+          // Entry scrub as Honors enters below PortalExit
+          ScrollTrigger.create({
+            trigger: stageRef.current,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              if (!stRef.current || stRef.current.progress <= 0.001) {
+                applyCircuitProgress(
+                  honorsCircuitState,
+                  1,
+                  self.progress * 0.28,
+                  0.78 + self.progress * 0.14,
+                );
               }
-            : undefined,
-        onUpdate: (self) => {
-          setScrollProgress(self.progress);
-          const idx = Math.min(
-            total - 1,
-            Math.max(0, Math.round(self.progress * (total - 1))),
-          );
-          setActiveIndex(idx);
-        },
-      });
-      return () => {
-        stRef.current = null;
-      };
-    });
+            },
+          });
+
+          // Pinned deck scrub driving counterweight parallax + live circuit pulse
+          stRef.current = ScrollTrigger.create({
+            trigger: stageRef.current,
+            start: 'top top',
+            end: () => `+=${Math.max(1, total - 1) * 720}`,
+            pin: true,
+            anticipatePin: 1,
+            scrub: 0.85,
+            snap:
+              total > 1
+                ? {
+                    snapTo: 1 / (total - 1),
+                    duration: { min: 0.38, max: 0.78 },
+                    delay: 0.22,
+                    ease: 'power1.inOut',
+                  }
+                : undefined,
+            onUpdate: (self) => {
+              setScrollProgress(self.progress);
+              const idx = Math.min(
+                total - 1,
+                Math.max(0, Math.round(self.progress * (total - 1))),
+              );
+              setActiveIndex(idx);
+              applyCircuitProgress(
+                honorsCircuitState,
+                1,
+                0.28 + self.progress * 0.72,
+                0.88 + self.progress * 0.12,
+              );
+            },
+            onRefresh: (self) => {
+              applyCircuitProgress(
+                honorsCircuitState,
+                1,
+                0.28 + self.progress * 0.72,
+                0.88 + self.progress * 0.12,
+              );
+            },
+          });
+
+          return () => {
+            stRef.current = null;
+          };
+        }
+
+        // Touch / unpinned viewport: gentle scroll-scrubbed circuit pulse
+        ScrollTrigger.create({
+          trigger: stageRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            applyCircuitProgress(
+              honorsCircuitState,
+              1,
+              self.progress,
+              0.76 + self.progress * 0.24,
+            );
+          },
+        });
+      },
+    );
 
     return () => mm.revert();
   }, [total]);
+
+  const handleStagePointerMove = useCallback((e) => {
+    const el = previewTiltRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (
+      !window.matchMedia(
+        '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+      ).matches
+    ) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const mx = Math.max(
+      -0.5,
+      Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5),
+    );
+    const my = Math.max(
+      -0.5,
+      Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5),
+    );
+    el.style.setProperty('--tilt-x', `${(-my * 4.2).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(mx * 5.2).toFixed(2)}deg`);
+    el.style.setProperty('--pan-x', `${(-mx * 14).toFixed(2)}px`);
+    el.style.setProperty('--pan-y', `${(-my * 6.5).toFixed(2)}px`);
+  }, []);
+
+  const handleStagePointerLeave = useCallback(() => {
+    const el = previewTiltRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+    el.style.setProperty('--pan-x', '0px');
+    el.style.setProperty('--pan-y', '0px');
+  }, []);
 
   if (!items || total === 0) return null;
 
@@ -6692,57 +7016,74 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   const continuousIdx = scrollProgress * Math.max(1, total - 1);
   const localFraction = continuousIdx - safeActiveIndex;
 
-  const renderFunnelRail = (side) => {
+  // Counterweight Depth Parallax Contact Sheet (left glides UP, right glides DOWN)
+  const renderParallaxRail = (side) => {
     const isLeft = side === 'left';
+    const sideDir = isLeft ? 1 : -1;
+
     return (
       <div
-        className='coverflow-rail'
-        style={{
-          perspective: '850px',
-          height: '74vh',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: isLeft ? 'flex-start' : 'flex-end',
-          gap: '12px',
-        }}>
+        className={`coverflow-rail honors-rail-track ${
+          isLeft ? 'is-left' : 'is-right'
+        }`}
+        aria-label={isLeft ? 'Credential reel left' : 'Credential reel right'}>
         {items.map((item, idx) => {
-          const offset = idx - continuousIdx;
-          const absOffset = Math.abs(offset);
+          const rawOffset = idx - continuousIdx;
+          const signedOffset = isLeft ? rawOffset : -rawOffset;
+          const absOffset = Math.abs(rawOffset);
           const isCenterMatch = idx === safeActiveIndex;
-          const rotateY = isLeft ? 42 : -42;
-          const rotateX = offset * -12;
-          const translateZ = absOffset * 34;
-          const scale = isCenterMatch ? 1.04 : 0.88 + absOffset * 0.05;
+          const isVisible = absOffset <= 2.65;
+
+          const xPull = isCenterMatch
+            ? sideDir * 14
+            : sideDir * Math.max(-14, 2 - absOffset * 7.5);
+          const scaleVal = isCenterMatch
+            ? 1.05
+            : Math.max(0.76, 0.94 - absOffset * 0.08);
+          const opacityVal = isCenterMatch
+            ? 1
+            : isVisible
+              ? Math.max(0.18, 0.72 - absOffset * 0.21)
+              : 0;
+          const blurPx = isCenterMatch ? 0 : Math.min(1.5, absOffset * 0.55);
+          const grayVal = isCenterMatch ? 0 : Math.min(0.85, absOffset * 0.4);
 
           return (
-            <div
+            <button
               key={`${side}-${item.id || idx}`}
+              type='button'
+              tabIndex={isVisible ? 0 : -1}
+              aria-hidden={!isVisible}
+              aria-label={`View credential ${item.index}: ${item.title}`}
               onClick={() => jumpToSlide(idx)}
               data-cursor={`VIEW ${item.index}`}
+              className={`honors-chamfer-frame honors-rail-card${
+                isCenterMatch ? ' is-active' : ''
+              }`}
               style={{
-                width: 'clamp(120px, 13vw, 180px)',
-                aspectRatio: '16 / 10',
-                border: isCenterMatch
-                  ? `1.5px solid var(--theme-accent, ${accentColor})`
-                  : '1px solid var(--theme-border, #D6D3C9)',
-                backgroundColor: '#EAE7DF',
-                overflow: 'hidden',
-                cursor: 'pointer',
-                opacity: isCenterMatch
-                  ? 1
-                  : Math.max(0.3, 0.78 - absOffset * 0.16),
-                transform: `rotateY(${rotateY}deg) rotateX(${rotateX}deg) translateZ(${translateZ}px) scale(${scale})`,
-                transformOrigin: isLeft ? 'left center' : 'right center',
-                transition:
-                  'opacity 0.28s ease, border-color 0.28s ease, transform 0.25s ease-out',
+                '--hc-y-off': signedOffset.toFixed(4),
+                '--hc-x': `${xPull.toFixed(2)}px`,
+                '--hc-scale': scaleVal.toFixed(4),
+                '--hc-opacity': opacityVal.toFixed(3),
+                '--hc-blur': `${blurPx.toFixed(2)}px`,
+                '--hc-gray': grayVal.toFixed(2),
+                '--hc-border-color': isCenterMatch
+                  ? `var(--theme-accent, ${accentColor})`
+                  : 'var(--theme-border, #D6D3C9)',
+                '--hc-b': isCenterMatch ? '1.5px' : '1px',
+                zIndex: isCenterMatch
+                  ? 6
+                  : Math.max(1, 5 - Math.round(absOffset)),
+                pointerEvents: isVisible ? 'auto' : 'none',
               }}>
-              <CredentialPlaqueArtwork
-                item={item}
-                accentColor={accentColor}
-                compact={true}
-              />
-            </div>
+              <div className='honors-chamfer-inner'>
+                <CredentialPlaqueArtwork
+                  item={item}
+                  accentColor={accentColor}
+                  compact={true}
+                />
+              </div>
+            </button>
           );
         })}
       </div>
@@ -6752,21 +7093,28 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   return (
     <div
       ref={stageRef}
-      className='stage-pinned-shell'
+      className='stage-pinned-shell honors-stage-shell'
       style={{
         position: 'relative',
+        isolation: 'isolate',
         width: '100%',
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
-        borderBottom: '1px solid var(--theme-ink, #121212)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         gap: '18px',
         padding: '24px clamp(16px, 3.5vw, 48px)',
       }}>
+      <HonorsCircuitOverlay
+        accentColor={accentColor}
+        stateRef={honorsCircuitState}
+      />
+
       <div
         style={{
+          position: 'relative',
+          zIndex: 2,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -6795,14 +7143,16 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
       <div
         className='coverflow-grid'
         style={{
+          position: 'relative',
+          zIndex: 2,
           flex: 1,
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
         }}>
-        {renderFunnelRail('left')}
+        {renderParallaxRail('left')}
 
-        {/* Center Credential Plaque + Wave-Masked Per-Line Typography */}
+        {/* Center Chamfered Credential Plaque + Window Parallax */}
         <div
           onTouchStart={(e) => {
             if (e.touches && e.touches[0]) {
@@ -6835,37 +7185,49 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             maxWidth: '600px',
           }}>
           <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              aspectRatio: '16 / 10',
-              border: '1px solid var(--theme-ink, #121212)',
-              backgroundColor: '#EAE7DF',
-              overflow: 'hidden',
-            }}
-            data-cursor='SCROLL STAGE'>
-            <AnimatePresence mode='wait'>
-              <motion.div
-                key={`stage-media-${current.id || safeActiveIndex}`}
-                initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.12 }}
-                animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0 }}
-                exit={{ clipPath: 'inset(0% 0% 100% 0%)', scale: 1.05 }}
-                transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  transform: `translateY(${localFraction * -24}px)`,
-                }}>
-                <CredentialPlaqueArtwork
-                  item={current}
-                  accentColor={accentColor}
-                  compact={false}
-                />
-              </motion.div>
-            </AnimatePresence>
+            ref={previewTiltRef}
+            className='honors-preview-wrap'
+            onPointerMove={handleStagePointerMove}
+            onPointerLeave={handleStagePointerLeave}>
+            <div
+              className='honors-chamfer-frame honors-preview-frame'
+              style={{
+                '--hc-border-color': 'var(--theme-ink, #121212)',
+              }}
+              data-cursor='SCROLL STAGE'>
+              <div className='honors-chamfer-inner honors-preview-inner'>
+                <div
+                  className='honors-preview-parallax'
+                  style={{
+                    '--scroll-shift-y': `${(localFraction * -10).toFixed(2)}px`,
+                  }}>
+                  <AnimatePresence mode='wait'>
+                    <motion.div
+                      key={`stage-media-${current.id || safeActiveIndex}`}
+                      initial={{
+                        clipPath: 'inset(100% 0% 0% 0%)',
+                        scale: 1.08,
+                      }}
+                      animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0 }}
+                      exit={{ clipPath: 'inset(0% 0% 100% 0%)', scale: 1.04 }}
+                      transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                      }}>
+                      <CredentialPlaqueArtwork
+                        item={current}
+                        accentColor={accentColor}
+                        compact={false}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Touch & Quick-Step Bar */}
+          {/* Touch & Quick-Step Bar (Chamfered Buttons + Angled Ticks) */}
           {total > 1 && (
             <div
               style={{
@@ -6878,19 +7240,11 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               }}>
               <button
                 type='button'
+                className='honors-chamfer-btn'
                 onClick={() =>
                   jumpToSlide((safeActiveIndex - 1 + total) % total)
-                }
-                style={{
-                  padding: '5px 10px',
-                  border: '1px solid var(--theme-ink, #121212)',
-                  backgroundColor: 'transparent',
-                  color: 'var(--theme-ink, #121212)',
-                  cursor: 'pointer',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '11px',
-                }}>
-                ← PREV
+                }>
+                <span className='honors-chamfer-btn-inner'>← PREV</span>
               </button>
               <div
                 style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -6900,34 +7254,17 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
                     type='button'
                     aria-label={`Slide ${dotIdx + 1}`}
                     onClick={() => jumpToSlide(dotIdx)}
-                    style={{
-                      width: dotIdx === safeActiveIndex ? '20px' : '7px',
-                      height: '7px',
-                      border: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      backgroundColor:
-                        dotIdx === safeActiveIndex
-                          ? `var(--theme-accent, ${accentColor})`
-                          : 'var(--theme-border, #D6D3C9)',
-                      transition: 'all 0.25s ease',
-                    }}
+                    className={`honors-step-tick${
+                      dotIdx === safeActiveIndex ? ' is-active' : ''
+                    }`}
                   />
                 ))}
               </div>
               <button
                 type='button'
-                onClick={() => jumpToSlide((safeActiveIndex + 1) % total)}
-                style={{
-                  padding: '5px 10px',
-                  border: '1px solid var(--theme-ink, #121212)',
-                  backgroundColor: 'transparent',
-                  color: 'var(--theme-ink, #121212)',
-                  cursor: 'pointer',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '11px',
-                }}>
-                NEXT →
+                className='honors-chamfer-btn'
+                onClick={() => jumpToSlide((safeActiveIndex + 1) % total)}>
+                <span className='honors-chamfer-btn-inner'>NEXT →</span>
               </button>
             </div>
           )}
@@ -7003,14 +7340,15 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
           </div>
         </div>
 
-        {renderFunnelRail('right')}
+        {renderParallaxRail('right')}
       </div>
 
       <div
         style={{
+          position: 'relative',
+          zIndex: 2,
           overflow: 'hidden',
-          borderTop: '1px solid var(--theme-border, #D6D3C9)',
-          paddingTop: '12px',
+          paddingTop: '8px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -7052,9 +7390,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   );
 }
 
-/**
- * 15. PINNED EXECUTION SEQUENCE (100VH FULL-SCREEN + PIXEL CODE + SCROLL-DRIVEN VISUAL)
- */
 function PixelMatrixWord({ text = 'T-04', accentColor = '#D94E28' }) {
   const chars = text.split('');
   return (

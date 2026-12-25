@@ -17,7 +17,13 @@ from reflex_web.styles import (
     MONO_LABEL,
     THEME_TOGGLE_SCRIPT,
 )
-from reflex_web.components.motion import interactive_button, rolling_link, smooth_scroll
+from reflex_web.components.motion import (
+    interactive_button,
+    jumbo_pixel_hero,
+    page_circuit_overlay,
+    rolling_link,
+    smooth_scroll,
+)
 
 from reflex_web.lib.blueprint_editor import (
     BpChartSeriesItem,
@@ -125,42 +131,43 @@ def _section_card(
 ) -> rx.Component:
     return rx.box(
         rx.box(
-            rx.text(
-                index_label,
-                style={
-                    **MONO_LABEL,
-                    "color": ACCENT,
-                    "font_weight": "700",
-                },
-            ),
-            rx.heading(
-                title,
-                size="5",
-                color=COLORS["ink"],
-                letter_spacing="-0.02em",
-                margin_top="4px",
-            ),
-            rx.cond(
-                subtitle != "",
+            rx.box(
                 rx.text(
-                    subtitle,
-                    font_size="0.88rem",
-                    color=COLORS["muted"],
-                    margin_top="4px",
-                    line_height="1.55",
+                    index_label,
+                    style={
+                        **MONO_LABEL,
+                        "color": ACCENT,
+                        "font_weight": "700",
+                    },
                 ),
+                rx.heading(
+                    title,
+                    size="5",
+                    color=COLORS["ink"],
+                    letter_spacing="-0.02em",
+                    margin_top="4px",
+                ),
+                rx.cond(
+                    subtitle != "",
+                    rx.text(
+                        subtitle,
+                        font_size="0.88rem",
+                        color=COLORS["muted"],
+                        margin_top="4px",
+                        line_height="1.55",
+                    ),
+                ),
+                padding_bottom="16px",
+                border_bottom=f"1px solid {COLORS['border']}",
+                margin_bottom="20px",
             ),
-            padding_bottom="16px",
-            border_bottom=f"1px solid {COLORS['border']}",
-            margin_bottom="20px",
+            *children,
+            class_name="proj-cf-in",
+            padding="clamp(18px, 2.8vw, 28px)",
+            color=COLORS["ink"],
         ),
-        *children,
-        padding="26px",
-        background_color=COLORS["bg"],
-        color=COLORS["ink"],
-        border=f"1px solid {COLORS['ink']}",
+        class_name="proj-cf admin-section-card",
         margin_top=margin_top,
-        width="100%",
     )
 
 
@@ -201,110 +208,153 @@ def _field_block(
 
 def _admin_tab_button(label: str, tab_key: str) -> rx.Component:
     active = PortfolioState.admin_active_tab == tab_key
-    return interactive_button(
-        label,
-        on_click=PortfolioState.set_admin_tab(tab_key),
-        style={
-            **MONO_LABEL,
-            "padding": "10px 15px",
-            "cursor": "pointer",
-            "background_color": rx.cond(active, COLORS["ink"], COLORS["bg"]),
-            "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
-            "border": f"1px solid {COLORS['ink']}",
-            "box_shadow": rx.cond(active, f"3px 3px 0px {ACCENT}", "none"),
-            "border_radius": "0px",
-            "font_weight": rx.cond(active, "700", "500"),
-        },
+    return rx.box(
+        rx.el.button(
+            label,
+            type="button",
+            on_click=PortfolioState.set_admin_tab(tab_key),
+            class_name=rx.cond(
+                active,
+                "proj-cf-in admin-tab-btn is-active",
+                "proj-cf-in admin-tab-btn",
+            ),
+            style={
+                **MONO_LABEL,
+                "padding": "10px 16px",
+                "cursor": "pointer",
+                "background_color": rx.cond(active, COLORS["ink"], COLORS["bg"]),
+                "color": rx.cond(active, COLORS["bg"], COLORS["ink"]),
+                "border": "none",
+                "border_radius": "0px",
+                "font_weight": rx.cond(active, "700", "500"),
+                "width": "100%",
+                "display": "block",
+            },
+        ),
+        class_name=rx.cond(
+            active,
+            "proj-cf admin-tab-cf is-active",
+            "proj-cf admin-tab-cf",
+        ),
     )
 
 
 def _admin_login_gate() -> rx.Component:
     return rx.box(
+        page_circuit_overlay(accent_color=ACCENT),
         rx.box(
-            rx.text(
-                "RESTRICTED CONSOLE | CMS GATEWAY",
-                style={
-                    **MONO_LABEL,
-                    "color": ACCENT,
-                    "font_weight": "700",
-                },
-            ),
             rx.heading(
-                "Editorial Admin Access",
-                size="7",
-                letter_spacing="-0.03em",
-                margin_top="10px",
+                "CMS Gate — Editorial Admin Access",
+                as_="h1",
+                class_name="sr-only",
             ),
-            rx.text(
-                "Masukkan passcode administrator untuk mengelola identitas visual, arsip projek, "
-                "navigasi, konten halaman, CV, dan kotak masuk pengunjung.",
-                color=COLORS["muted"],
-                font_size="0.94rem",
-                line_height="1.65",
-                margin_top="10px",
+            jumbo_pixel_hero(
+                lines=["CMS GATE"],
+                accent_word="GATE",
+                accent_color=ACCENT,
+                sub=4,
+                max_height_px=120,
             ),
+            width="100%",
+            max_width="480px",
+            padding_bottom="8px",
+            custom_attrs={"data-hero-circuit-host": "true"},
+        ),
+        rx.box(
             rx.box(
-                _field_block(
-                    "ADMIN PASSCODE",
-                    _text_input(
-                        value=PortfolioState.admin_passcode_input,
-                        on_change=PortfolioState.set_admin_passcode_input,
-                        placeholder="Masukkan passcode...",
-                        input_type="password",
-                    ),
-                ),
-                margin_top="24px",
-            ),
-            rx.cond(
-                PortfolioState.admin_auth_error != "",
                 rx.text(
-                    PortfolioState.admin_auth_error,
-                    color=ACCENT,
-                    font_size="0.86rem",
-                    font_weight="600",
-                    margin_top="10px",
-                ),
-            ),
-            rx.flex(
-                interactive_button(
-                    "AUTHENTICATE →",
-                    on_click=PortfolioState.admin_login,
+                    "RESTRICTED CONSOLE | CMS GATEWAY",
                     style={
                         **MONO_LABEL,
-                        "padding": "12px 22px",
-                        "background_color": ACCENT,
-                        "color": "#F4F3EF",
-                        "border": f"1px solid {COLORS['ink']}",
-                        "border_radius": "0px",
-                        "cursor": "pointer",
+                        "color": ACCENT,
                         "font_weight": "700",
                     },
                 ),
-                rolling_link(
-                    "← PUBLIC SITE",
-                    href="/",
-                    is_external=False,
-                    hover_color=ACCENT,
-                    style={**MONO_LABEL, "color": COLORS["ink"]},
+                rx.heading(
+                    "Editorial Admin Access",
+                    size="7",
+                    letter_spacing="-0.03em",
+                    margin_top="10px",
                 ),
-                justify="between",
-                align="center",
-                margin_top="26px",
+                rx.text(
+                    "Masukkan passcode administrator untuk mengelola identitas visual, arsip projek, "
+                    "navigasi, konten halaman, CV, dan kotak masuk pengunjung.",
+                    color=COLORS["muted"],
+                    font_size="0.94rem",
+                    line_height="1.65",
+                    margin_top="10px",
+                ),
+                rx.box(
+                    _field_block(
+                        "ADMIN PASSCODE",
+                        _text_input(
+                            value=PortfolioState.admin_passcode_input,
+                            on_change=PortfolioState.set_admin_passcode_input,
+                            placeholder="Masukkan passcode...",
+                            input_type="password",
+                        ),
+                    ),
+                    margin_top="24px",
+                ),
+                rx.cond(
+                    PortfolioState.admin_auth_error != "",
+                    rx.text(
+                        PortfolioState.admin_auth_error,
+                        color=ACCENT,
+                        font_size="0.86rem",
+                        font_weight="600",
+                        margin_top="10px",
+                    ),
+                ),
+                rx.flex(
+                    rx.box(
+                        rx.el.button(
+                            "AUTHENTICATE →",
+                            type="button",
+                            on_click=PortfolioState.admin_login,
+                            class_name="proj-cf-in admin-util-btn",
+                            style={
+                                **MONO_LABEL,
+                                "padding": "12px 22px",
+                                "background_color": ACCENT,
+                                "color": "#F4F3EF",
+                                "font_weight": "700",
+                            },
+                        ),
+                        class_name="proj-cf admin-util-cf is-accent",
+                    ),
+                    rolling_link(
+                        "← PUBLIC SITE",
+                        href="/",
+                        is_external=False,
+                        hover_color=ACCENT,
+                        style={**MONO_LABEL, "color": COLORS["ink"]},
+                    ),
+                    justify="between",
+                    align="center",
+                    wrap="wrap",
+                    gap="14px",
+                    margin_top="26px",
+                ),
+                class_name="proj-cf-in",
+                padding="clamp(24px, 4vw, 38px)",
+                color=COLORS["ink"],
             ),
-            max_width="480px",
-            width="100%",
-            padding="38px",
-            background_color=COLORS["bg"],
-            color=COLORS["ink"],
-            border=f"1px solid {COLORS['ink']}",
+            class_name="proj-cf admin-login-card",
+            position="relative",
         ),
-        min_height="100vh",
+        min_height="100dvh",
         display="flex",
+        flex_direction="column",
         align_items="center",
         justify_content="center",
+        gap="clamp(16px, 3vh, 24px)",
         padding="24px",
-        background_color=COLORS["surface"],
+        position="relative",
+        overflow="clip",
+        background_color="var(--theme-bg, #F4F3EF)",
         color=COLORS["ink"],
+        custom_attrs={"data-page-circuit-host": "true"},
     )
 
 
@@ -3280,7 +3330,7 @@ def _nav_item_row(item: NavMenuItem, idx: int) -> rx.Component:
                         "padding": "6px 13px",
                         "border": f"1px solid {COLORS['ink']}",
                         "background_color": rx.cond(
-                            item.visible, COLORS["ink"], ACCENT
+                            item.visible, "#181815", ACCENT
                         ),
                         "color": "#F4F3EF",
                         "cursor": "pointer",
@@ -3474,42 +3524,10 @@ def _tab_home_copy() -> rx.Component:
                 gap="18px",
                 margin_top="18px",
             ),
-            rx.flex(
-                _field_block(
-                    "HERO SUBTITLE — BARIS 1",
-                    _text_input(
-                        value=cfg.hero_desc_1,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_desc_1", v
-                        ),
-                    ),
-                ),
-                _field_block(
-                    "HERO SUBTITLE — BARIS 2",
-                    _text_input(
-                        value=cfg.hero_desc_2,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_desc_2", v
-                        ),
-                    ),
-                ),
-                _field_block(
-                    "HERO SUBTITLE — BARIS 3",
-                    _text_input(
-                        value=cfg.hero_desc_3,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "hero_desc_3", v
-                        ),
-                    ),
-                ),
-                direction="column",
-                gap="14px",
-                margin_top="18px",
-            ),
         ),
         _section_card(
-            "02 | MARQUEE & KINETIC STATEMENT",
-            "Teks Berjalan & Blok Pernyataan 3 Baris",
+            "02 | MARQUEE TICKER",
+            "Teks Berjalan di Case Inspector",
             _field_block(
                 "MARQUEE TICKER TEXT",
                 _text_input(
@@ -3519,53 +3537,12 @@ def _tab_home_copy() -> rx.Component:
                     ),
                 ),
             ),
-            rx.grid(
-                _field_block(
-                    "KINETIC LINE 1",
-                    _text_input(
-                        value=cfg.kinetic_line_1,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "kinetic_line_1", v
-                        ),
-                    ),
-                ),
-                _field_block(
-                    "KINETIC LINE 2",
-                    _text_input(
-                        value=cfg.kinetic_line_2,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "kinetic_line_2", v
-                        ),
-                    ),
-                ),
-                _field_block(
-                    "KINETIC LINE 3",
-                    _text_input(
-                        value=cfg.kinetic_line_3,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "kinetic_line_3", v
-                        ),
-                    ),
-                ),
-                columns=rx.breakpoints(initial="1", md="3"),
-                gap="18px",
-                margin_top="18px",
-            ),
             margin_top="20px",
         ),
         _section_card(
             "03 | GLOBAL FOOTER CALL-TO-ACTION",
             "Penutup Halaman & Tombol Ajak Kolaborasi",
             rx.grid(
-                _field_block(
-                    "FOOTER KICKER",
-                    _text_input(
-                        value=cfg.footer_kicker,
-                        on_change=lambda v: PortfolioState.update_site_field(
-                            "footer_kicker", v
-                        ),
-                    ),
-                ),
                 _field_block(
                     "FOOTER CTA BUTTON LABEL",
                     _text_input(
@@ -4342,6 +4319,7 @@ def _tab_about_contact() -> rx.Component:
                             "availability_badge", v
                         ),
                     ),
+                    hint="Satu sumber untuk /contact & status curtain navbar",
                 ),
                 _field_block(
                     "CONTACT ACCENT WORD",
@@ -4958,6 +4936,8 @@ def _tab_inbox_system() -> rx.Component:
 # WORKSPACE SHELL
 def _admin_workspace() -> rx.Component:
     return rx.box(
+        # Continuous unbroken PCB circuit with glowing accent nodes
+        page_circuit_overlay(accent_color=ACCENT),
         # Sticky Top Console Header
         rx.box(
             rx.flex(
@@ -4976,20 +4956,21 @@ def _admin_workspace() -> rx.Component:
                     wrap="wrap",
                 ),
                 rx.flex(
-                    rx.el.button(
-                        "◐ LIGHT / DARK",
-                        type="button",
-                        on_click=rx.call_script(THEME_TOGGLE_SCRIPT),
-                        style={
-                            **MONO_LABEL,
-                            "padding": "8px 13px",
-                            "border": f"1px solid {COLORS['ink']}",
-                            "background_color": COLORS["surface"],
-                            "color": COLORS["ink"],
-                            "cursor": "pointer",
-                            "border_radius": "0px",
-                            "font_weight": "700",
-                        },
+                    rx.box(
+                        rx.el.button(
+                            "◐ LIGHT / DARK",
+                            type="button",
+                            on_click=rx.call_script(THEME_TOGGLE_SCRIPT),
+                            class_name="proj-cf-in admin-util-btn",
+                            style={
+                                **MONO_LABEL,
+                                "padding": "8px 13px",
+                                "background_color": COLORS["surface"],
+                                "color": COLORS["ink"],
+                                "font_weight": "700",
+                            },
+                        ),
+                        class_name="proj-cf admin-util-cf",
                     ),
                     rolling_link(
                         "VIEW LIVE SITE ↗",
@@ -5002,18 +4983,21 @@ def _admin_workspace() -> rx.Component:
                             "font_weight": "700",
                         },
                     ),
-                    interactive_button(
-                        "LOCK SESSION",
-                        on_click=PortfolioState.admin_logout,
-                        style={
-                            **MONO_LABEL,
-                            "padding": "8px 15px",
-                            "border": f"1px solid {COLORS['ink']}",
-                            "background_color": COLORS["ink"],
-                            "color": COLORS["bg"],
-                            "cursor": "pointer",
-                            "border_radius": "0px",
-                        },
+                    rx.box(
+                        rx.el.button(
+                            "LOCK SESSION",
+                            type="button",
+                            on_click=PortfolioState.admin_logout,
+                            class_name="proj-cf-in admin-util-btn",
+                            style={
+                                **MONO_LABEL,
+                                "padding": "8px 15px",
+                                "background_color": COLORS["ink"],
+                                "color": COLORS["bg"],
+                                "font_weight": "700",
+                            },
+                        ),
+                        class_name="proj-cf admin-util-cf is-solid",
                     ),
                     gap="14px",
                     align="center",
@@ -5024,31 +5008,66 @@ def _admin_workspace() -> rx.Component:
                 wrap="wrap",
                 gap="14px",
                 style=CONTAINER_STYLE,
-                padding_y="16px",
+                padding_y="14px",
             ),
-            background_color=COLORS["bg"],
+            class_name="admin-sticky-bar",
             border_bottom=f"1px solid {COLORS['ink']}",
             position="sticky",
             top="0",
             z_index="40",
         ),
+        # Content layer omits z-index so fixed pixel hero canvas (z=15) stays visible
         rx.box(
+            # Compact CMS Pixel Header aligned with Home / Projects / About / Contact
+            rx.box(
+                rx.flex(
+                    rx.text("PORTFOLIO CMS · 7 MODULES", style=MONO_LABEL),
+                    rx.text(
+                        "LIVE JSON PERSISTENCE",
+                        style={**MONO_LABEL, "color": ACCENT, "font_weight": "700"},
+                    ),
+                    justify="between",
+                    align="center",
+                    wrap="wrap",
+                    gap="10px",
+                ),
+                rx.heading(
+                    "CMS Studio — Portfolio Manager",
+                    as_="h1",
+                    class_name="sr-only",
+                ),
+                rx.box(
+                    jumbo_pixel_hero(
+                        lines=["CMS STUDIO"],
+                        accent_word="STUDIO",
+                        accent_color=ACCENT,
+                        sub=4,
+                        max_height_px=150,
+                    ),
+                    margin_top="12px",
+                ),
+                padding_bottom="clamp(14px, 2vh, 22px)",
+                margin_bottom="24px",
+                border_bottom=f"1px solid {COLORS['border']}",
+                custom_attrs={"data-hero-circuit-host": "true"},
+            ),
             # Toast Notification Banner
             rx.cond(
                 PortfolioState.admin_toast != "",
                 rx.box(
-                    rx.text(
-                        f"● {PortfolioState.admin_toast}",
-                        style={
-                            **MONO_LABEL,
-                            "color": ACCENT,
-                            "font_weight": "700",
-                        },
+                    rx.box(
+                        rx.text(
+                            f"● {PortfolioState.admin_toast}",
+                            style={
+                                **MONO_LABEL,
+                                "color": ACCENT,
+                                "font_weight": "700",
+                            },
+                        ),
+                        class_name="proj-cf-in",
+                        padding="14px 18px",
                     ),
-                    padding="14px 18px",
-                    background_color=COLORS["bg"],
-                    border=f"1px solid {ACCENT}",
-                    box_shadow=f"3px 3px 0px {ACCENT}",
+                    class_name="proj-cf admin-toast-cf",
                     margin_bottom="22px",
                 ),
             ),
@@ -5096,12 +5115,16 @@ def _admin_workspace() -> rx.Component:
                     ),
                 ),
             ),
-            padding_y="36px",
+            position="relative",
+            padding_y="clamp(28px, 4.5vh, 44px)",
             style=CONTAINER_STYLE,
         ),
-        min_height="100vh",
-        background_color=COLORS["surface"],
+        min_height="100dvh",
+        position="relative",
+        overflow="clip",
+        background_color="var(--theme-bg, #F4F3EF)",
         color=COLORS["ink"],
+        custom_attrs={"data-page-circuit-host": "true"},
     )
 
 

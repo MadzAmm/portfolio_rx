@@ -78,14 +78,21 @@ function computePerceptualTheme(intensity, accentColor = currentCmsAccent) {
 }
 
 function applyThemeIntensity(intensity, accentColor = currentCmsAccent) {
-  if (accentColor) {
-    currentCmsAccent = accentColor;
+  const rawAccent = typeof accentColor === 'string' ? accentColor.trim() : '';
+  if (
+    /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
+      rawAccent,
+    ) ||
+    /^(rgb|hsl)a?\(/i.test(rawAccent)
+  ) {
+    currentCmsAccent = rawAccent;
   }
   if (typeof document === 'undefined') {
     return computePerceptualTheme(0, currentCmsAccent);
   }
   const theme = computePerceptualTheme(intensity, currentCmsAccent);
   const root = document.documentElement;
+  root.style.setProperty('--theme-intensity', String(Number(intensity) || 0));
   root.style.setProperty('--theme-bg', theme.bg);
   root.style.setProperty('--theme-surface', theme.surface);
   root.style.setProperty('--theme-ink', theme.ink);
@@ -125,13 +132,24 @@ function navigateSpa(href, onBeforeNavigate) {
 /**
 - LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
  */
-export function SmoothScrollProvider({ children }) {
+export function SmoothScrollProvider({ children, accentColor = '' }) {
+  useEffect(() => {
+    if (typeof window === 'undefined' || !accentColor) return;
+    const saved = localStorage.getItem('mhd_theme_intensity');
+    applyThemeIntensity(saved !== null ? Number(saved) : 0, accentColor);
+  }, [accentColor]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.scrollTo(0, 0);
 
+    window.__applyMhdTheme = (raw) =>
+      applyThemeIntensity(raw, currentCmsAccent);
     const saved = localStorage.getItem('mhd_theme_intensity');
-    applyThemeIntensity(saved !== null ? Number(saved) : 0);
+    applyThemeIntensity(
+      saved !== null ? Number(saved) : 0,
+      accentColor || currentCmsAccent,
+    );
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -809,6 +827,7 @@ export function HudNavbar({
   ctaHref = '',
   accentColor = '#D94E28',
   socialLinks = [],
+  statusText = '',
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -922,6 +941,9 @@ export function HudNavbar({
   ];
 
   const navLinks = items && items.length > 0 ? items : fallbackLinks;
+  const cleanStatusText = String(statusText || '')
+    .replace(/^[●•\s]+/, '')
+    .trim();
   const totalPagesStr = String(navLinks.length).padStart(2, '0');
   const currentMatchIdx = navLinks.findIndex((it) => it.href === activePath);
   const currentNav =
@@ -1179,7 +1201,7 @@ export function HudNavbar({
                 margin: '0 auto',
                 padding: '16px 0',
               }}>
-              <div>
+              <div onMouseLeave={() => setHoveredIdx(null)}>
                 {navLinks.map((item, idx) => {
                   const isHovered = hoveredIdx === idx;
                   return (
@@ -1193,7 +1215,6 @@ export function HudNavbar({
                         href={item.href}
                         className='hud-curtain-row'
                         onMouseEnter={() => setHoveredIdx(idx)}
-                        onMouseLeave={() => setHoveredIdx(null)}
                         onClick={(e) => {
                           if (isInternalPath(item.href)) {
                             e.preventDefault();
@@ -1282,6 +1303,9 @@ export function HudNavbar({
                     border: '1px solid #2A2A27',
                     backgroundColor: 'rgba(18, 18, 18, 0.88)',
                     padding: 'clamp(16px, 3vw, 30px)',
+                    minHeight: 'clamp(190px, 26vh, 250px)',
+                    display: 'flex',
+                    flexDirection: 'column',
                   }}>
                   <div
                     style={{
@@ -1309,13 +1333,14 @@ export function HudNavbar({
                       color: '#A8A8A2',
                       lineHeight: 1.6,
                       marginTop: '10px',
+                      marginBottom: '16px',
                     }}>
                     {activeNavMeta.desc ||
                       'Navigasi langsung ke bagian terkait.'}
                   </p>
                   <div
                     style={{
-                      marginTop: '16px',
+                      marginTop: 'auto',
                       paddingTop: '12px',
                       borderTop: '1px solid #2A2A27',
                       display: 'flex',
@@ -1355,7 +1380,11 @@ export function HudNavbar({
                 fontSize: '11px',
                 color: '#8C8C84',
               }}>
-              <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
+              {cleanStatusText ? (
+                <span>● {cleanStatusText}</span>
+              ) : (
+                <span aria-hidden='true' />
+              )}
               {Array.isArray(socialLinks) &&
                 socialLinks.filter(
                   (s) => s && typeof s.url === 'string' && s.url.trim(),
@@ -2457,14 +2486,20 @@ export function JumboPixelHero({
     setPortalTarget(findPortalTarget());
   }, []);
 
-  // Sync canvas colors whenever theme intensity slider changes
+  // Sync canvas colors whenever theme intensity slider OR CMS accent changes
   useEffect(() => {
-    const syncColors = () => {
+    const syncColors = (e) => {
       if (typeof window === 'undefined') return;
+      const detailTheme = e && e.detail && e.detail.theme;
       const styles = getComputedStyle(document.documentElement);
-      const inkVal = styles.getPropertyValue('--theme-ink').trim() || '#121212';
+      const inkVal =
+        (detailTheme && detailTheme.ink) ||
+        styles.getPropertyValue('--theme-ink').trim() ||
+        '#121212';
       const accVal =
-        styles.getPropertyValue('--theme-accent').trim() || accentColor;
+        (detailTheme && detailTheme.accent) ||
+        styles.getPropertyValue('--theme-accent').trim() ||
+        accentColor;
       colorsRef.current = { ink: inkVal, accent: accVal };
     };
     syncColors();
@@ -2868,14 +2903,29 @@ export function JumboPixelHero({
           drawStatic();
         });
       };
+      const onThemeStatic = (e) => {
+        const detailTheme = e && e.detail && e.detail.theme;
+        const styles = getComputedStyle(document.documentElement);
+        colorsRef.current = {
+          ink:
+            (detailTheme && detailTheme.ink) ||
+            styles.getPropertyValue('--theme-ink').trim() ||
+            '#121212',
+          accent:
+            (detailTheme && detailTheme.accent) ||
+            styles.getPropertyValue('--theme-accent').trim() ||
+            accentColor,
+        };
+        drawStatic();
+      };
       drawStatic();
       window.addEventListener('scroll', onStaticScroll, { passive: true });
-      window.addEventListener('mhd-theme-change', drawStatic);
+      window.addEventListener('mhd-theme-change', onThemeStatic);
       return () => {
         if (staticRaf) cancelAnimationFrame(staticRaf);
         cleanupResize();
         window.removeEventListener('scroll', onStaticScroll);
-        window.removeEventListener('mhd-theme-change', drawStatic);
+        window.removeEventListener('mhd-theme-change', onThemeStatic);
       };
     }
 

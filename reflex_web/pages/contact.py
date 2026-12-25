@@ -112,12 +112,15 @@ def contact_page() -> rx.Component:
                                     ),
                                     class_name="proj-cf contact-badge",
                                 ),
-                                rx.text(
-                                    "Isi ringkasan kebutuhan proyek atau posisi yang ditawarkan, atau salin alamat email langsung untuk korespondensi cepat.",
-                                    color=COLORS["muted"],
-                                    line_height="1.65",
-                                    margin_top="20px",
-                                    max_width="440px",
+                                rx.cond(
+                                    cfg.contact_intro != "",
+                                    rx.text(
+                                        cfg.contact_intro,
+                                        color=COLORS["muted"],
+                                        line_height="1.65",
+                                        margin_top="20px",
+                                        max_width="440px",
+                                    ),
                                 ),
                                 # Chamfered Direct Correspondence Box
                                 rx.box(

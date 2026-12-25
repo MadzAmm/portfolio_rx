@@ -100,7 +100,7 @@ def cv_page() -> rx.Component:
                         # Top Utility Strip
                         rx.flex(
                             rx.text(
-                                "CURRICULUM VITAE | EDITION 2026",
+                                cfg.cv_edition,
                                 style=MONO_LABEL,
                             ),
                             rx.flex(
@@ -157,7 +157,7 @@ def cv_page() -> rx.Component:
                             rx.box(
                                 rx.text("LOCATION", style=MONO_LABEL),
                                 rx.text(
-                                    "Jakarta Metropolitan Area, Indonesia",
+                                    cfg.cv_location,
                                     font_weight="500",
                                     margin_top="4px",
                                 ),

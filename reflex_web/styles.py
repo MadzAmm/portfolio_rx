@@ -80,7 +80,7 @@ BASE_STYLE = {
         "display": "grid",
         "grid_template_columns": "1.35fr 0.85fr",
         "gap": "40px",
-        "align_items": "end",
+        "align_items": "start",
         "@media (max-width: 899px)": {
             "grid_template_columns": "1fr",
             "gap": "24px",
@@ -242,13 +242,43 @@ THEME_INIT_SCRIPT = """
     var inkL = t < 0.48 ? 7.0 + (t / 0.48) * 10.0 : 84.0 + ((t - 0.48) / 0.52) * 11.0;
     var mutedL = t < 0.48 ? 36.0 + (t / 0.48) * 10.0 : 56.0 + ((t - 0.48) / 0.52) * 10.0;
     var borderL = 82.0 - easeBg * 62.0;
+    var bg = 'hsl(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%)';
+    var surface = 'hsl(44, ' + bgS.toFixed(1) + '%, ' + surfL.toFixed(1) + '%)';
+    var ink = 'hsl(44, 6%, ' + inkL.toFixed(1) + '%)';
+    var muted = 'hsl(44, 5%, ' + mutedL.toFixed(1) + '%)';
+    var border = 'hsl(44, 8%, ' + borderL.toFixed(1) + '%)';
+    var navbarBg = 'hsla(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%, 0.90)';
+    var dot = t < 0.48 ? 'rgba(18, 18, 18, 0.14)' : 'rgba(244, 243, 239, 0.11)';
     var r = document.documentElement;
     r.style.setProperty('--theme-intensity', String(v));
-    r.style.setProperty('--theme-bg', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + bgL.toFixed(1) + '%)');
-    r.style.setProperty('--theme-surface', 'hsl(44, ' + bgS.toFixed(1) + '%, ' + surfL.toFixed(1) + '%)');
-    r.style.setProperty('--theme-ink', 'hsl(44, 6%, ' + inkL.toFixed(1) + '%)');
-    r.style.setProperty('--theme-muted', 'hsl(44, 5%, ' + mutedL.toFixed(1) + '%)');
-    r.style.setProperty('--theme-border', 'hsl(44, 8%, ' + borderL.toFixed(1) + '%)');
+    r.style.setProperty('--theme-bg', bg);
+    r.style.setProperty('--theme-surface', surface);
+    r.style.setProperty('--theme-ink', ink);
+    r.style.setProperty('--theme-muted', muted);
+    r.style.setProperty('--theme-border', border);
+    r.style.setProperty('--theme-navbar-bg', navbarBg);
+    r.style.setProperty('--theme-dot', dot);
+    try {
+      var curAccent = r.style.getPropertyValue('--theme-accent').trim() || '#D94E28';
+      window.dispatchEvent(
+        new CustomEvent('mhd-theme-change', {
+          detail: {
+            intensity: v,
+            theme: {
+              t: t,
+              bg: bg,
+              surface: surface,
+              ink: ink,
+              muted: muted,
+              border: border,
+              accent: curAccent,
+              navbarBg: navbarBg,
+              dot: dot,
+            },
+          },
+        })
+      );
+    } catch (e) {}
   };
   try {
     var saved = localStorage.getItem('mhd_theme_intensity');

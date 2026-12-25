@@ -10,6 +10,7 @@ class MotionBridgeBase(rx.Component):
 
 class SmoothScrollProvider(MotionBridgeBase):
     tag = "SmoothScrollProvider"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class PixelPreloader(MotionBridgeBase):
@@ -43,6 +44,7 @@ class HudNavbar(MotionBridgeBase):
     page_index: rx.Var[str] = "01"
     page_title: rx.Var[str] = "HOME"
     social_links: rx.Var[list[dict[str, str]]] = []
+    status_text: rx.Var[str] = ""
 
 
 class PageTransition(MotionBridgeBase):

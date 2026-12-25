@@ -2746,3 +2746,112 @@ a[href^='https://reflex.dev?'] {
     --pc-cut: 14px;
   }
 }
+
+/* ===== Cross-Corner (tl-br) Chamfer System for /admin ===== */
+.admin-login-card {
+  --pc-cut: 20px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+  max-width: 480px;
+}
+
+.admin-section-card {
+  --pc-cut: 16px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+}
+
+.admin-toast-cf {
+  --pc-cut: 10px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-accent, #d94e28);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+}
+
+.admin-tab-cf {
+  --pc-cut: 9px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+}
+
+.admin-tab-cf:hover {
+  --pc-border-color: var(--theme-accent, #d94e28);
+}
+
+.admin-tab-cf.is-active {
+  --pc-border-color: var(--theme-accent, #d94e28);
+  --pc-bg: var(--theme-ink, #121212);
+}
+
+.admin-tab-btn {
+  background-color: var(--theme-bg, #f4f3ef);
+  color: var(--theme-ink, #121212);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-tab-btn.is-active {
+  background-color: var(--theme-ink, #121212);
+  color: var(--theme-bg, #f4f3ef);
+}
+
+.admin-util-cf {
+  --pc-cut: 8px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  display: inline-block;
+}
+
+.admin-util-cf:hover {
+  --pc-border-color: var(--theme-accent, #d94e28);
+}
+
+.admin-util-cf.is-solid {
+  --pc-bg: var(--theme-ink, #121212);
+}
+
+.admin-util-cf.is-accent {
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-accent, #d94e28);
+}
+
+.admin-util-btn {
+  border: none;
+  border-radius: 0px;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  transition: opacity 0.18s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-util-btn:hover {
+  opacity: 0.9;
+}
+
+.admin-sticky-bar {
+  background-color: color-mix(in srgb, var(--theme-bg, #f4f3ef) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (max-width: 639px) {
+  .admin-login-card {
+    --pc-cut: 14px;
+  }
+
+  .admin-section-card {
+    --pc-cut: 12px;
+  }
+
+  .admin-tab-cf,
+  .admin-util-cf {
+    --pc-cut: 7px;
+  }
+}

@@ -1165,8 +1165,11 @@ def _project_editor_panel() -> rx.Component:
                                 ),
                                 id="case_media_upload",
                                 accept={
-                                    "image/*": [".png", ".jpg", ".jpeg", ".webp"],
-                                    "video/*": [".mp4", ".webm", ".mov"],
+                                    "image/png": [".png"],
+                                    "image/jpeg": [".jpg", ".jpeg"],
+                                    "image/webp": [".webp"],
+                                    "video/mp4": [".mp4"],
+                                    "video/webm": [".webm"],
                                 },
                                 max_files=1,
                                 border=f"1px dashed {COLORS['ink']}",

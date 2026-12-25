@@ -1,7 +1,33 @@
 :10000 {
     encode gzip
 
-    @backend path /_event* /ping /_upload* /api*
+    @upload_read {
+        method GET HEAD
+        path /_upload/*
+    }
+    handle @upload_read {
+        uri strip_prefix /_upload
+        root * /app/uploaded_files
+        header X-Content-Type-Options "nosniff"
+        header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+        header Cache-Control "public, max-age=2592000, immutable"
+        file_server {
+            hide .*
+        }
+    }
+
+    @upload_write {
+        not method GET HEAD
+        path /_upload*
+    }
+    handle @upload_write {
+        request_body {
+            max_size 22MB
+        }
+        reverse_proxy localhost:8000
+    }
+
+    @backend path /_event* /ping /api*
     handle @backend {
         reverse_proxy localhost:8000
     }

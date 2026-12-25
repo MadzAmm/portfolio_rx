@@ -16,6 +16,159 @@ from reflex_web.lib.loader import (
 )
 
 CMS_STORAGE_PATH = Path("data/portfolio_cms.json")
+
+# === UPLOAD SECURITY & EFFICIENCY GUARDS ===
+import os
+import secrets
+import time
+
+_UPLOAD_CHUNK_BYTES = 256 * 1024
+_MAX_IMAGE_BYTES = 5 * 1024 * 1024
+_MAX_VIDEO_BYTES = 20 * 1024 * 1024
+_MAX_BP_ROWS_BYTES = 5 * 1024 * 1024
+_MAX_BP_JSON_BYTES = 2 * 1024 * 1024
+
+_MEDIA_ALLOWED_MIME = {
+    "png": frozenset({"image/png"}),
+    "jpg": frozenset({"image/jpeg", "image/pjpeg"}),
+    "jpeg": frozenset({"image/jpeg", "image/pjpeg"}),
+    "webp": frozenset({"image/webp"}),
+    "mp4": frozenset({"video/mp4"}),
+    "webm": frozenset({"video/webm"}),
+}
+_MEDIA_VIDEO_EXTS = frozenset({"mp4", "webm"})
+_BP_ROWS_EXTS = frozenset({".csv", ".json"})
+_BP_CONTENT_DIR = Path("data/content")
+_INVALID_MP4_BRANDS = frozenset({b"qt  ", b"M4A ", b"M4B ", b"M4P "})
+
+
+def _fmt_upload_limit(num_bytes: int) -> str:
+    return f"{num_bytes // (1024 * 1024)} MB"
+
+
+def _verify_media_signature(ext: str, head: bytes) -> bool:
+    if ext == "png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in ("jpg", "jpeg"):
+        return head.startswith(b"\xff\xd8\xff")
+    if ext == "webp":
+        return len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    if ext == "mp4":
+        return (
+            len(head) >= 12
+            and head[4:8] == b"ftyp"
+            and head[8:12] not in _INVALID_MP4_BRANDS
+        )
+    if ext == "webm":
+        return head.startswith(b"\x1a\x45\xdf\xa3") and b"webm" in head[:128].lower()
+    return False
+
+
+async def _read_upload_limited(
+    upload_file,
+    max_bytes: int,
+) -> tuple[bytes | None, str | None]:
+    declared_size = getattr(upload_file, "size", None)
+    if isinstance(declared_size, int) and declared_size > max_bytes:
+        return None, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+
+    buf = bytearray()
+    while True:
+        chunk = await upload_file.read(_UPLOAD_CHUNK_BYTES)
+        if not chunk:
+            break
+        if len(buf) + len(chunk) > max_bytes:
+            return None, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+        buf.extend(chunk)
+
+    if not buf:
+        return None, "File kosong."
+    return bytes(buf), None
+
+
+async def _stream_media_upload(
+    upload_file,
+    upload_dir: Path,
+    target_path: Path,
+    ext: str,
+    max_bytes: int,
+) -> tuple[bool, str]:
+    declared_size = getattr(upload_file, "size", None)
+    if isinstance(declared_size, int) and declared_size > max_bytes:
+        return False, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+
+    tmp_path = upload_dir / f".tmp_{secrets.token_hex(8)}"
+    total = 0
+    head = bytearray()
+    sig_checked = False
+
+    try:
+        with tmp_path.open("wb") as fp:
+            while True:
+                chunk = await upload_file.read(_UPLOAD_CHUNK_BYTES)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    return False, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+                if len(head) < 128:
+                    head.extend(chunk[: 128 - len(head)])
+                if not sig_checked and len(head) >= 128:
+                    if not _verify_media_signature(ext, bytes(head)):
+                        return False, f"Isi file tidak cocok dengan format .{ext.upper()}."
+                    sig_checked = True
+                fp.write(chunk)
+
+        if total == 0:
+            return False, "File kosong."
+        if not sig_checked and not _verify_media_signature(ext, bytes(head)):
+            return False, f"Isi file tidak cocok dengan format .{ext.upper()}."
+
+        if target_path.resolve().parent != upload_dir.resolve():
+            return False, "Nama target file tidak valid."
+
+        os.replace(tmp_path, target_path)
+        if os.name == "posix":
+            os.chmod(target_path, 0o644)
+        return True, ""
+    except OSError as exc:
+        return False, f"Gagal menyimpan file media: {exc}"
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def _write_bytes_atomic(target_path: Path, data: bytes) -> None:
+    tmp_path = target_path.parent / f".tmp_{secrets.token_hex(8)}"
+    try:
+        tmp_path.write_bytes(data)
+        os.replace(tmp_path, target_path)
+        if os.name == "posix":
+            os.chmod(target_path, 0o644)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+
+def _cleanup_unreferenced_upload(upload_dir: Path, old_url: str, new_url: str) -> None:
+    if not old_url or old_url == new_url or not old_url.startswith("/_upload/case_"):
+        return
+    old_name = old_url.removeprefix("/_upload/")
+    if not old_name or "/" in old_name or "\\" in old_name or ".." in old_name:
+        return
+    old_path = upload_dir / old_name
+    try:
+        if not old_path.is_file() or old_path.resolve().parent != upload_dir.resolve():
+            return
+        ref_files: list[Path] = []
+        if CMS_STORAGE_PATH.is_file():
+            ref_files.append(CMS_STORAGE_PATH)
+        if _BP_CONTENT_DIR.is_dir():
+            ref_files.extend(_BP_CONTENT_DIR.glob("*.json"))
+        for ref in ref_files:
+            if old_name in ref.read_text(encoding="utf-8", errors="ignore"):
+                return
+        old_path.unlink(missing_ok=True)
+    except OSError:
+        pass
 DEFAULT_ADMIN_PASSCODE = os.getenv("ADMIN_PASSCODE", "sapere2026")
 
 CHART_PRESET_OPTIONS: list[dict[str, str]] = [
@@ -1708,10 +1861,21 @@ class PortfolioState(rx.State):
             self.bp_modal_toast = "Pilih file .csv atau .json terlebih dahulu."
             return
         f = files[0]
-        raw_bytes = await f.read()
-        rows, err = parse_rows_upload(f.filename or "rows.csv", raw_bytes)
-        if err:
-            self.bp_modal_toast = err
+        raw_name = Path(f.filename or "").name
+        ext = Path(raw_name).suffix.lower()
+        if ext not in _BP_ROWS_EXTS:
+            self.bp_modal_toast = "Format tidak didukung. Hanya file .csv atau .json."
+            return
+        raw_bytes, err = await _read_upload_limited(f, _MAX_BP_ROWS_BYTES)
+        if err or raw_bytes is None:
+            self.bp_modal_toast = err or "Gagal membaca file."
+            return
+        if b"\x00" in raw_bytes:
+            self.bp_modal_toast = "File terdeteksi biner dan tidak valid sebagai teks CSV/JSON."
+            return
+        rows, parse_err = parse_rows_upload(raw_name or f"rows{ext}", raw_bytes)
+        if parse_err:
+            self.bp_modal_toast = parse_err
             return
         self._bp_pending_rows = rows
         self.bp_rows_dirty = True
@@ -1719,7 +1883,7 @@ class PortfolioState(rx.State):
         self.bp_rows_count = cnt
         self.bp_rows_columns_csv = cols_csv
         self.bp_rows_preview = preview
-        self.bp_modal_toast = f"{cnt} baris dimuat dari '{f.filename}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
+        self.bp_modal_toast = f"{cnt} baris dimuat dari '{raw_name}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
 
     @rx.event
     def clear_bp_rows(self):
@@ -1737,7 +1901,18 @@ class PortfolioState(rx.State):
         if not files:
             self.bp_modal_toast = "Pilih file blueprint .json terlebih dahulu."
             return
-        raw_bytes = await files[0].read()
+        f = files[0]
+        raw_name = Path(f.filename or "").name
+        if Path(raw_name).suffix.lower() != ".json":
+            self.bp_modal_toast = "Format tidak didukung. Hanya file .json."
+            return
+        raw_bytes, err = await _read_upload_limited(f, _MAX_BP_JSON_BYTES)
+        if err or raw_bytes is None:
+            self.bp_modal_toast = err or "Gagal membaca file."
+            return
+        if b"\x00" in raw_bytes:
+            self.bp_modal_toast = "File JSON tidak valid (terdeteksi byte biner)."
+            return
         try:
             parsed = json.loads(raw_bytes.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -1750,18 +1925,37 @@ class PortfolioState(rx.State):
         target_slug = self.bp_modal_slug or normalize_slug(
             str(parsed.get("slug") or "")
         )
+        safe_slug = normalize_slug(target_slug)
+        prev_bp_bytes = None
+        bak_path = None
+        if safe_slug:
+            existing_bp = _BP_CONTENT_DIR / f"{safe_slug}.json"
+            if (
+                existing_bp.is_file()
+                and existing_bp.resolve().parent == _BP_CONTENT_DIR.resolve()
+            ):
+                prev_bp_bytes = existing_bp.read_bytes()
+                bak_path = existing_bp.with_suffix(".json.bak")
+
         ok, msg = save_runtime_blueprint(target_slug, parsed)
         if not ok:
             self.bp_modal_toast = msg
             return
-        self.bp_modal_slug = normalize_slug(target_slug)
+        if prev_bp_bytes is not None and bak_path is not None:
+            try:
+                _write_bytes_atomic(bak_path, prev_bp_bytes)
+            except OSError:
+                pass
+
+        self.bp_modal_slug = safe_slug
         self.proj_form_slug = self.bp_modal_slug
         synced = self._sync_cms_from_blueprint(self.bp_modal_slug, parsed)
         self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
         self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
         suffix = " (Metadata CMS disinkronkan.)" if synced else ""
-        self.bp_modal_toast = msg + suffix
-        self.admin_toast = msg + suffix
+        bak_note = " (Cadangan .bak diperbarui.)" if prev_bp_bytes is not None else ""
+        self.bp_modal_toast = msg + suffix + bak_note
+        self.admin_toast = msg + suffix + bak_note
 
     @rx.event
     def save_blueprint_raw_json(self):
@@ -1841,32 +2035,67 @@ class PortfolioState(rx.State):
 
     @rx.event
     async def handle_case_media_upload(self, files: list[rx.UploadFile]):
-        """Simpan file gambar/video dari Admin Page dan tautkan ke item proyek aktif."""
+        """Validasi ketat, streaming hemat RAM, simpan atomik, dan tautkan ke item proyek aktif."""
         if not files:
             return
 
         file = files[0]
-        upload_data = await file.read()
+        raw_name = Path(file.filename or "").name
+        ext = Path(raw_name).suffix.lower().lstrip(".")
+        if ext not in _MEDIA_ALLOWED_MIME:
+            allowed = ", ".join(sorted(_MEDIA_ALLOWED_MIME))
+            self.admin_toast = f"Format .{ext or '?'} ditolak. Izinkan hanya: {allowed}."
+            return
+
+        content_type = (
+            (getattr(file, "content_type", "") or "")
+            .split(";", 1)[0]
+            .strip()
+            .lower()
+        )
+        if (
+            content_type
+            and content_type != "application/octet-stream"
+            and content_type not in _MEDIA_ALLOWED_MIME[ext]
+        ):
+            self.admin_toast = f"Tipe MIME '{content_type}' tidak sesuai dengan ekstensi .{ext}."
+            return
+
+        is_video = ext in _MEDIA_VIDEO_EXTS
+        max_bytes = _MAX_VIDEO_BYTES if is_video else _MAX_IMAGE_BYTES
+
         upload_dir = rx.get_upload_dir()
         upload_dir.mkdir(parents=True, exist_ok=True)
 
-        target_id = re.sub(
-            r"[^a-zA-Z0-9_-]",
-            "_",
-            self.proj_form_id.strip() or self.editing_project_id or "case",
+        target_id = (
+            re.sub(
+                r"[^a-zA-Z0-9_-]",
+                "_",
+                self.proj_form_id.strip() or self.editing_project_id or "case",
+            )[:32].strip("_-")
+            or "case"
         )
-        raw_name = Path(file.filename or "media.bin").name
-        clean_filename = re.sub(r"[^a-zA-Z0-9._-]", "_", raw_name)
-        safe_name = f"case_{target_id}_{clean_filename}"
-
+        stem = (
+            re.sub(r"[^a-zA-Z0-9_-]", "_", Path(raw_name).stem)[:32].strip("_-")
+            or "media"
+        )
+        safe_name = f"case_{target_id}_{stem}_{int(time.time())}_{secrets.token_hex(4)}.{ext}"
         target_path = upload_dir / safe_name
-        target_path.write_bytes(upload_data)
 
-        ext = safe_name.lower().rsplit(".", 1)[-1] if "." in safe_name else ""
-        detected_type = "video" if ext in ("mp4", "webm", "mov", "ogg") else "image"
+        ok, err = await _stream_media_upload(
+            file, upload_dir, target_path, ext, max_bytes
+        )
+        if not ok:
+            self.admin_toast = f"Upload dibatalkan: {err}"
+            return
+
+        old_url = str(self.proj_form_media_url or "")
+        new_url = f"/_upload/{safe_name}"
+        detected_type = "video" if is_video else "image"
 
         self.proj_form_media_type = detected_type
-        self.proj_form_media_url = f"/_upload/{safe_name}"
+        self.proj_form_media_url = new_url
+        _cleanup_unreferenced_upload(upload_dir, old_url, new_url)
         self.admin_toast = f"Media '{raw_name}' berhasil diunggah ({detected_type})."
 
     @rx.event

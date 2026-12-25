@@ -6,9 +6,9 @@ from reflex_web.components.motion import (
     smooth_scroll,
     page_transition,
     interactive_button,
-    magnetic_element,
     wave_text_reveal,
     rolling_link,
+    chamfer_magnetic_button,
 )
 
 cfg = PortfolioState.site_config
@@ -89,32 +89,30 @@ def contact_page() -> rx.Component:
                                             "color": cfg.accent_color,
                                         },
                                     ),
-                                    magnetic_element(
-                                        interactive_button(
-                                            rx.cond(
+                                    interactive_button(
+                                        rx.cond(
+                                            PortfolioState.email_copied,
+                                            "COPIED",
+                                            "COPY",
+                                        ),
+                                        on_click=PortfolioState.copy_email,
+                                        style={
+                                            **MONO_LABEL,
+                                            "padding": "7px 14px",
+                                            "border": f"1px solid {COLORS['ink']}",
+                                            "border_radius": "0px",
+                                            "background_color": rx.cond(
                                                 PortfolioState.email_copied,
-                                                "COPIED",
-                                                "COPY",
+                                                COLORS["ink"],
+                                                "transparent",
                                             ),
-                                            on_click=PortfolioState.copy_email,
-                                            style={
-                                                **MONO_LABEL,
-                                                "padding": "7px 14px",
-                                                "border": f"1px solid {COLORS['ink']}",
-                                                "border_radius": "0px",
-                                                "background_color": rx.cond(
-                                                    PortfolioState.email_copied,
-                                                    COLORS["ink"],
-                                                    "transparent",
-                                                ),
-                                                "color": rx.cond(
-                                                    PortfolioState.email_copied,
-                                                    COLORS["bg"],
-                                                    COLORS["ink"],
-                                                ),
-                                                "cursor": "pointer",
-                                            },
-                                        )
+                                            "color": rx.cond(
+                                                PortfolioState.email_copied,
+                                                COLORS["bg"],
+                                                COLORS["ink"],
+                                            ),
+                                            "cursor": "pointer",
+                                        },
                                     ),
                                     justify="between",
                                     align="center",
@@ -248,25 +246,21 @@ def contact_page() -> rx.Component:
                                         },
                                     ),
                                 ),
-                                interactive_button(
-                                    rx.cond(
+                                chamfer_magnetic_button(
+                                    label=rx.cond(
                                         PortfolioState.form_status == "sending",
                                         "MENGIRIM BRIEF...",
                                         "KIRIM BRIEF",
                                     ),
                                     on_click=PortfolioState.submit_contact,
-                                    style={
-                                        "width": "100%",
-                                        "padding": "16px",
-                                        "margin_top": "8px",
-                                        "background_color": COLORS["ink"],
-                                        "color": COLORS["bg"],
-                                        "border": f"1px solid {COLORS['ink']}",
-                                        "border_radius": "0px",
-                                        "font_weight": "700",
-                                        "letter_spacing": "0.08em",
-                                        "cursor": "pointer",
-                                    },
+                                    variant="solid",
+                                    corners="tl-br",
+                                    chamfer=14,
+                                    strength=0.06,
+                                    full_width=True,
+                                    show_arrow=False,
+                                    accent_color=cfg.accent_color,
+                                    style={"margin_top": "8px"},
                                 ),
                                 rx.cond(
                                     PortfolioState.form_feedback != "",

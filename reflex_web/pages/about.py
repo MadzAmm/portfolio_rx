@@ -8,8 +8,7 @@ from reflex_web.components.motion import (
     editorial_section,
     wave_text_reveal,
     line_blur_wave_text,
-    rolling_link,
-    magnetic_element,
+    chamfer_magnetic_button,
 )
 
 
@@ -123,21 +122,15 @@ def about_page() -> rx.Component:
                             ),
                             rx.cond(
                                 PortfolioState.has_nav_cta,
-                                magnetic_element(
-                                    rolling_link(
-                                        PortfolioState.nav_cta_display_label,
-                                        href=cfg.nav_cta_href,
-                                        hover_color=cfg.accent_color,
-                                        cursor_label="VIEW CV",
-                                        style={
-                                            **MONO_LABEL,
-                                            "padding": "9px 18px",
-                                            "background_color": COLORS["ink"],
-                                            "color": COLORS["bg"],
-                                            "border": f"1px solid {COLORS['ink']}",
-                                            "font_weight": "600",
-                                        },
-                                    )
+                                chamfer_magnetic_button(
+                                    label=PortfolioState.nav_cta_display_label,
+                                    href=cfg.nav_cta_href,
+                                    variant="solid",
+                                    size="sm",
+                                    corners="tl-br",
+                                    chamfer=10,
+                                    accent_color=cfg.accent_color,
+                                    cursor_label="VIEW CV",
                                 ),
                             ),
                             justify="between",

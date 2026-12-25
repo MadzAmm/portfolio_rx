@@ -7,9 +7,8 @@ from reflex_web.components.motion import (
     page_transition,
     editorial_section,
     wave_text_reveal,
-    interactive_button,
     rolling_link,
-    magnetic_element,
+    chamfer_magnetic_button,
 )
 
 cfg = PortfolioState.site_config
@@ -105,32 +104,25 @@ def cv_page() -> rx.Component:
                                 style=MONO_LABEL,
                             ),
                             rx.flex(
-                                magnetic_element(
-                                    interactive_button(
-                                        "PRINT / SAVE PDF",
-                                        on_click=rx.call_script("window.print()"),
-                                        style={
-                                            **MONO_LABEL,
-                                            "padding": "9px 16px",
-                                            "background_color": COLORS["ink"],
-                                            "color": COLORS["bg"],
-                                            "border": f"1px solid {COLORS['ink']}",
-                                            "border_radius": "0px",
-                                            "cursor": "pointer",
-                                            "font_weight": "600",
-                                        },
-                                    )
+                                chamfer_magnetic_button(
+                                    label="PRINT / SAVE PDF",
+                                    on_click=rx.call_script("window.print()"),
+                                    variant="solid",
+                                    size="sm",
+                                    corners="tl-br",
+                                    chamfer=10,
+                                    accent_color=cfg.accent_color,
+                                    cursor_label="PRINT",
+                                    show_arrow=False,
                                 ),
-                                rolling_link(
-                                    "CONTACT",
+                                chamfer_magnetic_button(
+                                    label="CONTACT",
                                     href="/contact",
-                                    hover_color=cfg.accent_color,
-                                    style={
-                                        **MONO_LABEL,
-                                        "padding": "9px 16px",
-                                        "border": f"1px solid {COLORS['ink']}",
-                                        "color": COLORS["ink"],
-                                    },
+                                    variant="outline",
+                                    size="sm",
+                                    corners="tl-br",
+                                    chamfer=10,
+                                    accent_color=cfg.accent_color,
                                 ),
                                 gap="10px",
                                 wrap="wrap",

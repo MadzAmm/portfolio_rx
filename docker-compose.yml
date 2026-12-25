@@ -7,7 +7,7 @@ services:
     container_name: reflex-app
     restart: unless-stopped
     ports:
-      - '10000:10000'
+      - '127.0.0.1:10000:10000'
     env_file:
       - .env
     volumes:

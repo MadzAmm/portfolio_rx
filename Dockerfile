@@ -18,9 +18,7 @@ COPY . .
 ARG API_URL=http://localhost:8000
 ENV API_URL=${API_URL}
 
-RUN reflex init && \
-    python -c 'import pathlib, re; v = pathlib.Path(".web/node_modules/@react-router/dev/dist/vite.js"); txt, n = re.subn(r"AbortSignal\.timeout\([^)]+\)", "AbortSignal.timeout(120000)", v.read_text()) if v.exists() else ("", 0); v.write_text(txt) if n > 0 else None; rc = pathlib.Path(".web/react-router.config.ts"); rc.write_text(re.sub(r"prerender:\s*true", "prerender: false", rc.read_text())) if n == 0 and rc.exists() else None' && \
-    reflex export --frontend-only --no-zip
+RUN reflex init && reflex export --frontend-only --no-zip --no-ssr
 
 COPY Caddyfile /etc/caddy/Caddyfile
 

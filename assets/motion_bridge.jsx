@@ -2353,6 +2353,69 @@ const PIXEL_GLYPHS = {
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0],
   ],
+  ',': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+  ],
+  '!': [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  '?': [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 1, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  "'": [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  ':': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  '/': [
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  '+': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
 };
 
 /**
@@ -2366,6 +2429,7 @@ export function JumboPixelHero({
   enableScroll = true,
   sub = 10,
   maxHeightPx = 0,
+  autoWrap = false,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -2411,6 +2475,9 @@ export function JumboPixelHero({
   // Precompute 10x subdivided micro-pixel coordinates (stroke thickness = 10 micro-pixels)
   const effSub = Math.max(3, Math.min(12, Math.round(Number(sub) || 10)));
   const effMaxH = Math.max(0, Number(maxHeightPx) || 0);
+  const linesKey = Array.isArray(lines)
+    ? lines.map((l) => String(l ?? '')).join('\u0000')
+    : String(lines ?? '');
 
   const matrixData = useMemo(() => {
     const SUB = effSub; // subdivided micro-pixels per base glyph cell
@@ -2419,10 +2486,99 @@ export function JumboPixelHero({
     const CHAR_GAP_UNITS = SUB;
     const LINE_GAP_UNITS = Math.round(SUB * 1.6);
 
+    const rawLines = linesKey
+      ? linesKey
+          .split('\u0000')
+          .map((s) => s.trim().replace(/\s+/g, ' ').toUpperCase())
+          .filter(Boolean)
+      : [];
+
+    let renderLines = rawLines;
+    if (autoWrap && rawLines.length === 1) {
+      const full = rawLines[0];
+      const words = full.split(' ');
+      if (words.length >= 2 && full.length > 10) {
+        if (full.length <= 24 || words.length === 2) {
+          let best = [full];
+          let bestScore = Infinity;
+          for (let k = 1; k < words.length; k++) {
+            const l1 = words.slice(0, k).join(' ');
+            const l2 = words.slice(k).join(' ');
+            const score =
+              Math.max(l1.length, l2.length) * 100 +
+              Math.abs(l1.length - l2.length);
+            if (score < bestScore) {
+              bestScore = score;
+              best = [l1, l2];
+            }
+          }
+          renderLines = best;
+        } else {
+          const targetRows = Math.min(3, Math.ceil(full.length / 13));
+          const targetLen = Math.ceil(full.length / targetRows);
+          const wrapped = [];
+          let cur = '';
+          words.forEach((w) => {
+            if (!cur) {
+              cur = w;
+            } else if (
+              cur.length + 1 + w.length <= targetLen + 2 ||
+              wrapped.length >= targetRows - 1
+            ) {
+              cur += ` ${w}`;
+            } else {
+              wrapped.push(cur);
+              cur = w;
+            }
+          });
+          if (cur) wrapped.push(cur);
+          renderLines = wrapped;
+        }
+      }
+    }
+
+    // Word-level accent mask when autoWrap is active (Home & /projects stay line-exact)
+    let accentMask = null;
+    if (autoWrap && renderLines.length > 0) {
+      const joined = renderLines.join(' ');
+      const target = String(accentWord || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toUpperCase();
+      accentMask = new Array(joined.length).fill(false);
+      if (target) {
+        const isWordChar = (c) => /[A-Z0-9]/.test(c);
+        let searchFrom = 0;
+        let matched = false;
+        while (searchFrom <= joined.length - target.length) {
+          const idx = joined.indexOf(target, searchFrom);
+          if (idx === -1) break;
+          const endIdx = idx + target.length;
+          const beforeOk =
+            idx === 0 || !isWordChar(target[0]) || !isWordChar(joined[idx - 1]);
+          const afterOk =
+            endIdx === joined.length ||
+            !isWordChar(target[target.length - 1]) ||
+            !isWordChar(joined[endIdx]);
+          if (beforeOk && afterOk) {
+            for (let k = idx; k < endIdx; k++) accentMask[k] = true;
+            matched = true;
+          }
+          searchFrom = idx + 1;
+        }
+        if (!matched) {
+          const idx = joined.indexOf(target);
+          if (idx !== -1) {
+            for (let k = idx; k < idx + target.length; k++) accentMask[k] = true;
+          }
+        }
+      }
+    }
+
     const activePixels = [];
     let maxCols = 0;
 
-    lines.forEach((word) => {
+    renderLines.forEach((word) => {
       const chars = word.split('');
       const lineWidthUnits =
         chars.length * CHAR_COLS +
@@ -2431,20 +2587,26 @@ export function JumboPixelHero({
     });
 
     const totalRows =
-      lines.length * CHAR_ROWS + Math.max(0, lines.length - 1) * LINE_GAP_UNITS;
+      renderLines.length * CHAR_ROWS +
+      Math.max(0, renderLines.length - 1) * LINE_GAP_UNITS;
 
     let idCounter = 0;
-    lines.forEach((word, lineIdx) => {
-      const chars = String(word).toUpperCase().split('');
+    let charCursor = 0;
+    renderLines.forEach((word, lineIdx) => {
+      const chars = word.split('');
       const isAccentLine =
-        String(word).trim().toUpperCase() ===
+        word.trim().toUpperCase() ===
         String(accentWord || '')
           .trim()
           .toUpperCase();
       const yOffsetUnits = lineIdx * (CHAR_ROWS + LINE_GAP_UNITS);
 
       chars.forEach((ch, charIdx) => {
-        const glyph = PIXEL_GLYPHS[ch] || PIXEL_GLYPHS['A'];
+        const isAccentChar = accentMask
+          ? Boolean(accentMask[charCursor + charIdx])
+          : isAccentLine;
+        const glyph = PIXEL_GLYPHS[ch] || PIXEL_GLYPHS[' '];
+        if (!glyph) return;
         const xOffsetUnits = charIdx * (CHAR_COLS + CHAR_GAP_UNITS);
 
         for (let r = 0; r < 7; r++) {
@@ -2486,14 +2648,14 @@ export function JumboPixelHero({
                 activePixels.push({
                   gx,
                   gy,
-                  isAccent: isAccentLine,
+                  isAccent: isAccentChar,
                   scatterX: Math.cos(angle) * scatterDist,
                   scatterY: Math.sin(angle) * scatterDist,
                   delayFactor: centerDist * 0.42 + h1 * 0.14,
                   exitX: Math.cos(radialAngle) * exitDist,
                   exitY: Math.sin(radialAngle) * exitDist - (28 + h2 * 64),
                   breakStart,
-                  isEmber: isAccentLine || h2 > 0.36,
+                  isEmber: isAccentChar || h2 > 0.36,
                   isGlow: h1 > 0.74, // ~26% piksel jadi halo berpendar (tetap ringan 60fps)
                   flickerPhase: h2 * Math.PI * 2,
                   flickerSpeed: 2.2 + h1 * 2.6,
@@ -2504,10 +2666,11 @@ export function JumboPixelHero({
           }
         }
       });
+      charCursor += chars.length + 1;
     });
 
     return { activePixels, maxCols, totalRows };
-  }, [lines, accentWord, effSub]);
+  }, [linesKey, accentWord, effSub, autoWrap]);
 
   // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
   useEffect(() => {

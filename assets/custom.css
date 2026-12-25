@@ -2489,3 +2489,164 @@ a[href^='https://reflex.dev?'] {
     stroke-opacity: 0.35;
   }
 }
+
+/* ===== Cross-Corner (tl-br) Chamfer System for /contact ===== */
+.contact-badge {
+  --pc-cut: 7px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-border, #d6d3c9);
+  --pc-bg: var(--theme-surface, #eae7df);
+  display: inline-block;
+  max-width: 100%;
+}
+
+.contact-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  display: inline-block;
+  background-color: #16a34a;
+}
+
+.contact-card {
+  --pc-cut: 16px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  width: 100%;
+}
+
+.contact-social-chip {
+  --pc-cut: 7px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-border, #d6d3c9);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.contact-social-chip:hover,
+.contact-social-chip:focus-within {
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+}
+
+.contact-social-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  text-decoration: none;
+}
+
+.contact-form-card {
+  --pc-cut: 20px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  width: 100%;
+}
+
+.contact-field-box {
+  --pc-cut: 10px;
+  --pc-b: 1px;
+  --pc-border-color: color-mix(in srgb, var(--theme-ink, #121212) 34%, transparent);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+}
+
+.contact-field-box:hover:not(:focus-within) {
+  --pc-border-color: color-mix(in srgb, var(--theme-ink, #121212) 68%, transparent);
+}
+
+.contact-field-box:focus-within {
+  --pc-border-color: var(--theme-accent, #d94e28);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+}
+
+.contact-input,
+.contact-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  color: var(--theme-ink, #121212);
+  caret-color: var(--theme-accent, #d94e28);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.02rem;
+  padding: 12px 16px;
+}
+
+.contact-textarea {
+  min-height: 140px;
+  line-height: 1.6;
+  resize: none;
+}
+
+.contact-input::placeholder,
+.contact-textarea::placeholder {
+  color: color-mix(in srgb, var(--theme-ink, #121212) 44%, transparent);
+}
+
+.contact-input:-webkit-autofill,
+.contact-input:-webkit-autofill:hover,
+.contact-input:-webkit-autofill:focus,
+.contact-textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--theme-ink, #121212);
+  -webkit-box-shadow: 0 0 0 1000px var(--theme-surface, #eae7df) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.contact-feedback {
+  --pc-cut: 10px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+}
+
+.contact-feedback.is-error {
+  --pc-border-color: var(--theme-accent, #d94e28);
+  --pc-bg: color-mix(in srgb, var(--theme-accent, #d94e28) 10%, var(--theme-bg, #f4f3ef));
+}
+
+.contact-feedback.is-success {
+  --pc-border-color: #16a34a;
+  --pc-bg: color-mix(in srgb, #16a34a 10%, var(--theme-bg, #f4f3ef));
+}
+
+@media (max-width: 639px) {
+  .contact-card {
+    --pc-cut: 12px;
+  }
+
+  .contact-form-card {
+    --pc-cut: 16px;
+  }
+
+  .contact-field-box {
+    --pc-cut: 8px;
+  }
+
+  .contact-input,
+  .contact-textarea {
+    padding: 11px 13px;
+    font-size: 0.98rem;
+  }
+
+  .contact-textarea {
+    min-height: 124px;
+  }
+}
+
+@media (max-height: 539px) and (orientation: landscape) {
+  .contact-form-card {
+    --pc-cut: 14px;
+  }
+
+  .contact-textarea {
+    min-height: 108px;
+  }
+}

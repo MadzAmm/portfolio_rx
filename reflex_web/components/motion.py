@@ -79,6 +79,7 @@ class JumboPixelHero(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     sub: rx.Var[int] = 10
     max_height_px: rx.Var[int] = 0
+    auto_wrap: rx.Var[bool] = False
 
 
 class WaveTextReveal(MotionBridgeBase):

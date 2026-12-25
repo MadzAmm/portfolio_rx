@@ -68,7 +68,6 @@ class ProjectDetailState(rx.State):
     current_slug: str = ""
     show_embed: bool = False
 
-    # Generic schema-driven interactive lab state
     lab_filter_value: str = "All"
     lab_s1_val: float = 0.0
     lab_s2_val: float = 0.0
@@ -76,7 +75,6 @@ class ProjectDetailState(rx.State):
     lab_chart_mode: str = "composed"
 
     def _extract_slug(self) -> str:
-        # 1) Path utama dari ReflexURL.path ("/projects/<slug>")
         url_obj = getattr(self.router, "url", None)
         url_path = str(getattr(url_obj, "path", "") or "").strip("/")
         if url_path.startswith("projects/"):
@@ -84,7 +82,6 @@ class ProjectDetailState(rx.State):
             if segment and segment != "[slug]":
                 return unquote(segment).strip()
 
-        # 2) Fallback: router_data["query"]["slug"]
         query = (self.router_data or {}).get("query", {}) or {}
         q_slug = query.get("slug", "")
         if isinstance(q_slug, list):
@@ -92,7 +89,6 @@ class ProjectDetailState(rx.State):
         if q_slug and q_slug != "[slug]":
             return unquote(str(q_slug)).strip()
 
-        # 3) Fallback: DynamicRouteVar "slug" yang dipasang add_page
         dyn_slug = getattr(self, "slug", "")
         if isinstance(dyn_slug, str) and dyn_slug and dyn_slug != "[slug]":
             return unquote(dyn_slug).strip()
@@ -242,7 +238,6 @@ class ProjectDetailState(rx.State):
     def has_lab(self) -> bool:
         return bool(self._lab_cfg()) and bool(self._lab_rows())
 
-    # --- Header & Metadata (Sections 1-2) ---
     @rx.var
     def eyebrow(self) -> str:
         item = self._item()
@@ -305,7 +300,6 @@ class ProjectDetailState(rx.State):
         raw = self._item().get("tags") or []
         return [str(t) for t in raw if str(t).strip()]
 
-    # --- Section 3: KPIs (reaktif jika lab.kpis ada, statis jika dari JSON) ---
     @rx.var
     def kpis(self) -> list[KpiItem]:
         lab_kpis = self._lab_cfg().get("kpis") or []
@@ -348,7 +342,6 @@ class ProjectDetailState(rx.State):
             )
         return out
 
-    # --- Sections 4-6: Schema-driven Interactive Lab Vars ---
     @rx.var
     def lab_has_filter(self) -> bool:
         filt = self._lab_cfg().get("filter") or {}
@@ -655,7 +648,6 @@ class ProjectDetailState(rx.State):
             rows_out.append(LabTableRow(cells=cells))
         return rows_out
 
-    # --- Section 7: Context & Methodology Brief ---
     @rx.var
     def brief_items(self) -> list[BriefCardItem]:
         item = self._item()
@@ -675,7 +667,6 @@ class ProjectDetailState(rx.State):
                 counter += 1
         return items
 
-    # --- Section 8: Live App & Resource Bar ---
     @rx.var
     def resources(self) -> list[ResourceLink]:
         links = self._item().get("links") or {}
@@ -740,7 +731,6 @@ class ProjectDetailState(rx.State):
             return url
         return ""
 
-    # --- Section 9: Statistical Test Summary Ledger ---
     @rx.var
     def stat_tests(self) -> list[StatTestRow]:
         raw = self._item().get("stat_tests") or []
@@ -761,7 +751,6 @@ class ProjectDetailState(rx.State):
             )
         return out
 
-    # --- Section 10: Model Leaderboard & Diagnostics ---
     @rx.var
     def model_leaderboard(self) -> list[ModelLeaderboardRow]:
         raw = self._item().get("model_leaderboard") or []
@@ -808,7 +797,6 @@ class ProjectDetailState(rx.State):
     def diagnostics_caption(self) -> str:
         return str(self._item().get("diagnostics_caption", "") or "").strip()
 
-    # --- Section 11: Key Insights & Recommendations ---
     @rx.var
     def insights(self) -> list[InsightItem]:
         raw = self._item().get("insights") or []
@@ -846,7 +834,6 @@ class ProjectDetailState(rx.State):
             )
         return out
 
-    # --- Section 12: Prev / Next Navigation dari SUMMARIES ---
     @rx.var
     def prev_slug(self) -> str:
         summaries = get_summaries()

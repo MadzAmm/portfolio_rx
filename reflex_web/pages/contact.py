@@ -49,11 +49,8 @@ def contact_page() -> rx.Component:
             navbar("/contact"),
             page_transition(
                 rx.box(
-                    # Continuous unbroken PCB circuit with glowing accent nodes
                     page_circuit_overlay(accent_color=cfg.accent_color),
-                    # Content layer omits z-index so fixed pixel hero canvas (z=15) stays visible
                     rx.box(
-                        # Top Header: Pixel Hero aligned with Home & /projects
                         rx.box(
                             rx.flex(
                                 rx.text(
@@ -94,7 +91,6 @@ def contact_page() -> rx.Component:
                             custom_attrs={"data-hero-circuit-host": "true"},
                         ),
                         rx.grid(
-                            # Left Column: CMS Headline + Accent Word, Direct Email Card & Socials
                             rx.box(
                                 rx.box(
                                     rx.box(
@@ -122,7 +118,6 @@ def contact_page() -> rx.Component:
                                         max_width="440px",
                                     ),
                                 ),
-                                # Chamfered Direct Correspondence Box
                                 rx.box(
                                     rx.box(
                                         rx.text(
@@ -213,7 +208,6 @@ def contact_page() -> rx.Component:
                                 ),
                                 min_width="0",
                             ),
-                            # Right Column: Chamfered Brief Form Panel
                             rx.box(
                                 rx.box(
                                     rx.flex(
@@ -255,10 +249,10 @@ def contact_page() -> rx.Component:
                                         ),
                                         ledger_field(
                                             "01",
-                                            "NAMA LENGKAP",
+                                            "FULL NAME",
                                             rx.el.input(
                                                 type="text",
-                                                placeholder="Tuliskan nama Anda...",
+                                                placeholder="Your full name...",
                                                 value=PortfolioState.sender_name,
                                                 on_change=PortfolioState.set_sender_name,
                                                 class_name="contact-input",
@@ -269,7 +263,7 @@ def contact_page() -> rx.Component:
                                             "ALAMAT EMAIL",
                                             rx.el.input(
                                                 type="email",
-                                                placeholder="nama@perusahaan.com",
+                                                placeholder="name@company.com",
                                                 value=PortfolioState.sender_email,
                                                 on_change=PortfolioState.set_sender_email,
                                                 class_name="contact-input",
@@ -277,9 +271,9 @@ def contact_page() -> rx.Component:
                                         ),
                                         ledger_field(
                                             "03",
-                                            "RINGKASAN PESAN",
+                                            "PROJECT BRIEF",
                                             rx.el.textarea(
-                                                placeholder="Jelaskan kebutuhan proyek, analisis data, atau peran yang Anda tawarkan...",
+                                                placeholder="Outline your project scope, data objectives, or the role you have in mind...",
                                                 value=PortfolioState.message_body,
                                                 on_change=PortfolioState.set_message_body,
                                                 rows=5,
@@ -289,8 +283,8 @@ def contact_page() -> rx.Component:
                                         chamfer_magnetic_button(
                                             label=rx.cond(
                                                 PortfolioState.form_status == "sending",
-                                                "MENGIRIM BRIEF...",
-                                                "KIRIM BRIEF",
+                                                "SENDING BRIEF...",
+                                                "SEND BRIEF",
                                             ),
                                             on_click=PortfolioState.submit_contact,
                                             variant="solid",

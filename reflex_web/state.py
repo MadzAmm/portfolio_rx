@@ -17,7 +17,6 @@ from reflex_web.lib.loader import (
 
 CMS_STORAGE_PATH = Path("data/portfolio_cms.json")
 
-# === UPLOAD SECURITY & EFFICIENCY GUARDS ===
 import os
 import secrets
 import time
@@ -70,7 +69,7 @@ async def _read_upload_limited(
 ) -> tuple[bytes | None, str | None]:
     declared_size = getattr(upload_file, "size", None)
     if isinstance(declared_size, int) and declared_size > max_bytes:
-        return None, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+        return None, f"File exceeds maximum size limit ({_fmt_upload_limit(max_bytes)})."
 
     buf = bytearray()
     while True:
@@ -78,11 +77,11 @@ async def _read_upload_limited(
         if not chunk:
             break
         if len(buf) + len(chunk) > max_bytes:
-            return None, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+            return None, f"File exceeds maximum size limit ({_fmt_upload_limit(max_bytes)})."
         buf.extend(chunk)
 
     if not buf:
-        return None, "File kosong."
+        return None, "Uploaded file is empty."
     return bytes(buf), None
 
 
@@ -95,7 +94,7 @@ async def _stream_media_upload(
 ) -> tuple[bool, str]:
     declared_size = getattr(upload_file, "size", None)
     if isinstance(declared_size, int) and declared_size > max_bytes:
-        return False, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+        return False, f"File exceeds maximum size limit ({_fmt_upload_limit(max_bytes)})."
 
     tmp_path = upload_dir / f".tmp_{secrets.token_hex(8)}"
     total = 0
@@ -110,29 +109,29 @@ async def _stream_media_upload(
                     break
                 total += len(chunk)
                 if total > max_bytes:
-                    return False, f"Ukuran file melebihi batas maksimal ({_fmt_upload_limit(max_bytes)})."
+                    return False, f"File exceeds maximum size limit ({_fmt_upload_limit(max_bytes)})."
                 if len(head) < 128:
                     head.extend(chunk[: 128 - len(head)])
                 if not sig_checked and len(head) >= 128:
                     if not _verify_media_signature(ext, bytes(head)):
-                        return False, f"Isi file tidak cocok dengan format .{ext.upper()}."
+                        return False, f"File signature does not match .{ext.upper()} format."
                     sig_checked = True
                 fp.write(chunk)
 
         if total == 0:
-            return False, "File kosong."
+            return False, "Uploaded file is empty."
         if not sig_checked and not _verify_media_signature(ext, bytes(head)):
-            return False, f"Isi file tidak cocok dengan format .{ext.upper()}."
+            return False, f"File signature does not match .{ext.upper()} format."
 
         if target_path.resolve().parent != upload_dir.resolve():
-            return False, "Nama target file tidak valid."
+            return False, "Invalid target filename."
 
         os.replace(tmp_path, target_path)
         if os.name == "posix":
             os.chmod(target_path, 0o644)
         return True, ""
     except OSError as exc:
-        return False, f"Gagal menyimpan file media: {exc}"
+        return False, f"Failed to save media file: {exc}"
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -292,19 +291,18 @@ class SiteConfig:
     enable_cursor_trail: bool = True
     nav_cta_label: str = "CURRICULUM VITAE"
     nav_cta_href: str = "/cv"
-    # Home Hero & Editorial Sections
     hero_kicker: str = "DATA ANALYST & FULL-STACK PYTHON ENGINEER"
     hero_status: str = "● DARE TO KNOW | OPEN FOR ROLES"
     hero_line_1: str = "SAPERE"
     hero_line_2: str = "AUDE"
     hero_accent_word: str = "AUDE"
     hero_desc_1: str = (
-        "Menggabungkan ketajaman analisis statistik, rekayasa backend Python,"
+        "Combining rigorous statistical analysis, Python backend engineering,"
     )
     hero_desc_2: str = (
-        "serta koreografi antarmuka web modern untuk mengubah data kompleks"
+        "with modern interface choreography to transform complex data"
     )
-    hero_desc_3: str = "menjadi keputusan yang terukur."
+    hero_desc_3: str = "into measurable decisions."
     marquee_text: str = (
         "SELECTED AUDITS * TELEMETRY SYSTEMS * PYTHON & DATA ENGINEERING *"
     )
@@ -315,29 +313,21 @@ class SiteConfig:
     footer_heading: str = "Ready to predict "
     footer_accent: str = "together?"
     footer_cta_label: str = "Start Collaborating"
-    # About Page
     about_headline_1: str = "Ketajaman analisis konseptual"
     about_headline_2: str = "bertemu rekayasa sistem."
     about_accent_word: str = "rekayasa"
     about_p1: str = (
-        "Saya percaya perangkat lunak dan analisis data terbaik dibangun di atas struktur logis "
-        "yang jernih—bukan hiasan visual yang menutupi kerapuhan sistem."
+        "Great software and analytics rest on clear logical structure—not visual ornament masking fragile systems."
     )
     about_p2: str = (
-        "Berbekal latar belakang Sarjana Filsafat dari UIN Syarif Hidayatullah Jakarta (IPK 3.86) "
-        "serta pengalaman teknis mengolah 13.000+ baris telemetri distribusi nasional dan membangun "
-        "aplikasi web full-stack Python, setiap fitur dirancang agar terukur, cepat, dan mudah diaudit."
+        "Trained in Philosophy at UIN Syarif Hidayatullah Jakarta (GPA 3.86) with hands-on engineering across 13,000+ national distribution telemetry records and full-stack Python web applications, every system is built to be measurable, fast, and auditable."
     )
-    # CV Page
     cv_edition: str = "CURRICULUM VITAE | 2026 EDITION"
     cv_full_name: str = "Muhammad"
     cv_subtitle: str = "Data Analyst · Statistical Modeler · Full-Stack Python Engineer"
     cv_location: str = "Jakarta Metropolitan Area, Indonesia"
     cv_summary: str = (
-        "Lulusan terbaik Sarjana Filsafat (IPK 3.86) dengan spesialisasi analitik data kuantitatif, "
-        "pengujian hipotesis statistik, dan pengembangan aplikasi web full-stack berbasis Python. "
-        "Terbukti mampu mengaudit dataset operasional berskala puluhan ribu baris serta mengemas "
-        "model machine learning menjadi produk web interaktif yang siap produksi."
+        "Top-ranked Philosophy graduate (GPA 3.86) specializing in quantitative data analytics, statistical hypothesis testing, and full-stack Python web engineering. Proven track record auditing large operational datasets and shipping machine learning models as production-ready interactive web applications."
     )
     cv_stack_data: str = (
         "Python, Pandas, NumPy, SciPy, Pingouin, Statsmodels, Scikit-learn, "
@@ -347,13 +337,11 @@ class SiteConfig:
         "Reflex, FastAPI, React/Next.js, PostgreSQL, Supabase, Selenium, "
         "Git/GitHub Actions, Vercel, Linux Ubuntu & Bash/CLI"
     )
-    # Contact & Global Links
     availability_badge: str = "AVAILABLE FOR OPPORTUNITIES"
     contact_headline: str = "Drop me a line."
     contact_accent_word: str = "line."
     contact_intro: str = (
-        "Isi ringkasan kebutuhan proyek atau posisi yang ditawarkan, atau salin alamat email "
-        "langsung untuk korespondensi cepat."
+        "Share a brief outline of your project scope or open role, or copy the email address below for direct correspondence."
     )
     email_address: str = "yahdien04@gmail.com"
     github_handle: str = "GITHUB // MADZAMM"
@@ -418,7 +406,7 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
         "num": "01",
         "label": "HOME",
         "sub": "INDEX & TELEMETRY",
-        "desc": "Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.",
+        "desc": "System architecture, interactive case studies, and execution flow.",
         "href": "/",
         "visible": True,
     },
@@ -426,7 +414,7 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
         "num": "02",
         "label": "PROJECTS",
         "sub": "CASE ARCHIVE",
-        "desc": "Arsip lengkap audit data nasional dan aplikasi web full-stack.",
+        "desc": "Complete archive of national data audits and full-stack web systems.",
         "href": "/projects",
         "visible": True,
     },
@@ -434,7 +422,7 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
         "num": "03",
         "label": "ABOUT",
         "sub": "PROFILE & METHOD",
-        "desc": "Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.",
+        "desc": "Analytical methodology, academic foundation, and technical stack.",
         "href": "/about",
         "visible": True,
     },
@@ -442,7 +430,7 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
         "num": "04",
         "label": "CV",
         "sub": "CURRICULUM VITAE",
-        "desc": "Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.",
+        "desc": "Curriculum vitae, research record, certifications, and core competencies.",
         "href": "/cv",
         "visible": True,
     },
@@ -450,7 +438,7 @@ DEFAULT_NAV_ITEMS: list[dict[str, Any]] = [
         "num": "05",
         "label": "CONTACT",
         "sub": "START A BRIEF",
-        "desc": "Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.",
+        "desc": "Direct channel for data products, analytics, and web engineering inquiries.",
         "href": "/contact",
         "visible": True,
     },
@@ -461,19 +449,19 @@ DEFAULT_PEDIGREE: list[dict[str, Any]] = [
         "id": "ped-1",
         "year": "2026  | TELEMETRY",
         "title": "National Distribution & Waste Audit",
-        "detail": "Analisis 13.000+ baris operasional lintas 38 provinsi menggunakan Python, SciPy, dan korelasi non-parametrik.",
+        "detail": "Analyzed 13,000+ operational records across 38 provinces using Python, SciPy, and non-parametric correlation.",
     },
     {
         "id": "ped-2",
         "year": "2026  | FULL-STACK",
         "title": "Interactive ML & Web Applications",
-        "detail": "Deployment aplikasi prediktif & portal PostgreSQL/Supabase dengan arsitektur Reflex dan Next.js.",
+        "detail": "Shipped predictive web apps and PostgreSQL/Supabase portals built with Reflex and Next.js.",
     },
     {
         "id": "ped-3",
         "year": "EDUCATION | GPA 3.86",
         "title": "Sarjana Filsafat — UIN Syarif Hidayatullah Jakarta",
-        "detail": "Lulusan terbaik program studi pada wisuda ke-132 dengan fokus logika formal dan epistemologi.",
+        "detail": "Top program graduate at the 132nd commencement, focused on formal logic and epistemology.",
     },
 ]
 
@@ -486,7 +474,7 @@ DEFAULT_HONORS: list[dict[str, Any]] = [
         "issuer": "UIN Syarif Hidayatullah Jakarta",
         "year": "2024",
         "metric": "WISUDA KE-132 | CUM LAUDE",
-        "summary": "Predikat lulusan terbaik tingkat program studi pada upacara wisuda ke-132 dengan indeks prestasi kumulatif 3.86.",
+        "summary": "Named top graduate of the study program at the 132nd commencement with a 3.86 cumulative GPA.",
         "image_url": "",
         "verify_url": "/projects#credentials",
     },
@@ -498,7 +486,7 @@ DEFAULT_HONORS: list[dict[str, Any]] = [
         "issuer": "IBM / Coursera",
         "year": "2026",
         "metric": "9-COURSE DATA ANALYTICS TRACK",
-        "summary": "Rangkaian spesialisasi analisis data mencakup Python, SQL, eksplorasi statistik, pemodelan prediktif, dan visualisasi dashboard.",
+        "summary": "Data analytics specialization covering Python, SQL, statistical exploration, predictive modeling, and dashboard design.",
         "image_url": "",
         "verify_url": "/projects#credentials",
     },
@@ -510,7 +498,7 @@ DEFAULT_HONORS: list[dict[str, Any]] = [
         "issuer": "HarvardX / edX",
         "year": "2026",
         "metric": "FULL-STACK ARCHITECTURE",
-        "summary": "Pengembangan aplikasi web berbasis Python, SQL, JavaScript modern, arsitektur API, dan pengujian sistem.",
+        "summary": "Full-stack web development spanning Python, SQL, modern JavaScript, API architecture, and system testing.",
         "image_url": "",
         "verify_url": "/projects#credentials",
     },
@@ -526,10 +514,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "13,000+ Operational Rows | 38 Provinces",
         "col_span": "2",
         "row_span": "3",
-        "summary": "Audit analitik skala nasional terhadap 13.000+ baris telemetri distribusi logistik untuk memetakan pendorong sisa makanan dan penalti biaya.",
-        "problem": "Variasi waktu transit dan anomali suhu kedatangan lintas klaster memicu pembusukan serta membengkakkan biaya efektif per porsi.",
-        "architecture": "Uji korelasi non-parametrik (Spearman), indeks risiko pembusukan, serta agregasi grup bertingkat menggunakan Python, Pandas, dan SciPy.",
-        "impact": "Mengisolasi kuadran risiko tersembunyi dan mengukur penalti biaya efektif secara presisi di seluruh jaringan distribusi.",
+        "summary": "Nationwide analytics audit of 13,000+ logistics distribution telemetry records mapping plate waste drivers and cost penalties.",
+        "problem": "Transit-time variance and arrival temperature anomalies across clusters drove spoilage and inflated effective cost per portion.",
+        "architecture": "Non-parametric correlation testing (Spearman), spoilage risk indexing, and multi-tier grouping built with Python, Pandas, and SciPy.",
+        "impact": "Isolated hidden-risk quadrants and quantified effective cost penalties across the national distribution network.",
         "stack": ["Python", "Pandas", "SciPy", "Statsmodels", "Reflex XY"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "/projects/mbg-telemetry",
@@ -547,10 +535,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "Sub-30ms Inference Latency",
         "col_span": "1",
         "row_span": "2",
-        "summary": "Dua aplikasi web interaktif berbasis regresi terkalibrasi untuk simulasi estimasi gaji karyawan dan prediksi skor akademik secara real-time.",
-        "problem": "Pengguna membutuhkan evaluasi skenario multi-variabel secara instan di peramban tanpa harus mengeksekusi notebook Python manual.",
-        "architecture": "Pipeline pra-pemrosesan fitur Scikit-learn yang dikemas dalam antarmuka web reaktif dengan validasi input otomatis.",
-        "impact": "Menyediakan simulasi keputusan instan di bawah 30ms dengan antarmuka bersih yang siap digunakan langsung.",
+        "summary": "Two interactive web applications powered by calibrated regression models for real-time salary estimation and exam score prediction.",
+        "problem": "Users needed instant multi-variable scenario testing in the browser without running Python notebooks manually.",
+        "architecture": "Scikit-learn feature preprocessing pipelines wrapped in a reactive web interface with automated input validation.",
+        "impact": "Delivered sub-30ms scenario inference through a clean, zero-setup browser interface.",
         "stack": ["Python", "Scikit-learn", "Streamlit", "NumPy"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "https://employee-salary-predictor-muumoo.streamlit.app",
@@ -568,10 +556,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "300+ Postings Parsed & Deduplicated",
         "col_span": "1",
         "row_span": "2",
-        "summary": "Sistem ekstraksi otomatis 300+ lowongan kerja LinkedIn beserta portal web full-stack terintegrasi PostgreSQL dan CI/CD.",
-        "problem": "Teks kualifikasi mentah di portal lowongan sangat tidak terstruktur dan mengandung banyak duplikasi antar perusahaan.",
-        "architecture": "Otomasi ekstraksi Selenium, pemisahan kolom kualifikasi (pendidikan, tools, hard/soft skills), serta deployment Vercel & Supabase.",
-        "impact": "Mengubah ratusan halaman iklan mentah menjadi dataset terstruktur yang siap dianalisis dalam hitungan menit.",
+        "summary": "Automated extraction pipeline for 300+ LinkedIn job listings paired with a full-stack PostgreSQL web portal and CI/CD.",
+        "problem": "Raw qualification descriptions across job boards were heavily unstructured and riddled with duplicate listings.",
+        "architecture": "Selenium scraping automation, structured parsing (education, tools, hard/soft skills), deployed via Vercel and Supabase.",
+        "impact": "Turned hundreds of raw job postings into a clean, analysis-ready dataset in minutes.",
         "stack": ["Python", "Selenium", "PostgreSQL", "Supabase", "Vercel"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "https://mni-app.vercel.app",
@@ -589,10 +577,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "Parametric & Non-Parametric Decision Matrix",
         "col_span": "2",
         "row_span": "2",
-        "summary": "Kerangka kerja terstandarisasi untuk eksplorasi data univariat/bivariat, uji normalitas, homoskedastisitas, dan pemilihan uji hipotesis otomatis.",
-        "problem": "Pemilihan uji statistik yang keliru pada data miring atau varians heterogen sering menghasilkan kesimpulan yang bias.",
-        "architecture": "Alur evaluasi terstruktur menggabungkan Jarque-Bera/Shapiro-Wilk, uji Levene, transformasi Yeo-Johnson, serta Pingouin & SciPy.",
-        "impact": "Memastikan setiap klaim analitik didukung ukuran efek (effect size) dan interval kepercayaan 95% yang valid.",
+        "summary": "Standardized framework for univariate/bivariate EDA, normality and homoscedasticity checks, and automated hypothesis-test selection.",
+        "problem": "Applying improper statistical tests to skewed distributions or heterogeneous variance frequently produces biased conclusions.",
+        "architecture": "Structured diagnostic workflow combining Jarque-Bera/Shapiro-Wilk, Levene's test, Yeo-Johnson transforms, Pingouin, and SciPy.",
+        "impact": "Ensures analytical findings are backed by validated effect sizes and 95% confidence intervals.",
         "stack": ["Python", "Pingouin", "SciPy", "Matplotlib OO"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
@@ -610,10 +598,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "Zero-Latency Terminal Workflow",
         "col_span": "1",
         "row_span": "1",
-        "summary": "Klien baris perintah (CLI) kustom untuk integrasi API AI dan utilitas otomasi lingkungan kerja Ubuntu & Windows.",
-        "problem": "Alur riset dan administrasi sistem berulang memerlukan eksekusi terminal cepat tanpa membuka peramban.",
-        "architecture": "Skrip shell POSIX, lingkungan virtual Python terisolasi, dan manajemen proses otomatis.",
-        "impact": "Memangkas waktu eksekusi tugas berulang harian menjadi satu perintah terminal tunggal.",
+        "summary": "Custom command-line client integrating AI APIs with cross-platform workflow automation for Ubuntu and Windows.",
+        "problem": "Repetitive research and system administration workflows demanded fast terminal execution without switching to a browser.",
+        "architecture": "POSIX shell wrappers, isolated Python virtual environments, and automated process handling.",
+        "impact": "Compressed repetitive daily tasks into a single terminal command.",
         "stack": ["Python", "Bash", "Linux Ubuntu", "REST API"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
@@ -631,10 +619,10 @@ DEFAULT_PROJECTS: list[dict[str, Any]] = [
         "metric_badge": "100% Jupyter & Looker Studio Reconciliation",
         "col_span": "3",
         "row_span": "2",
-        "summary": "Rekonsiliasi analitik survei pilihan ganda teknologi pemrograman dan basis data lintas Jupyter Notebook dan Looker Studio.",
-        "problem": "Agregasi kolom multi-jawaban kerap menimbulkan perbedaan persentase antara skrip Python dan visualisasi BI.",
-        "architecture": "Normalisasi token multi-select menggunakan Pandas explode dan validasi silang metrik pada dasbor Looker Studio.",
-        "impact": "Menghasilkan akurasi 100% identik antara laporan notebook dan dasbor eksekutif interaktif.",
+        "summary": "Cross-tool analytics reconciliation for multi-select programming language and database surveys across Jupyter and Looker Studio.",
+        "problem": "Multi-response column aggregations routinely caused percentage discrepancies between Python scripts and BI dashboards.",
+        "architecture": "Normalized multi-select tokens with Pandas explode and cross-validated every KPI against Looker Studio.",
+        "impact": "Achieved 100% metric parity between analytical notebooks and executive dashboards.",
         "stack": ["Python", "Pandas", "Looker Studio", "Jupyter"],
         "repo_url": "https://github.com/MadzAmm",
         "demo_url": "",
@@ -652,8 +640,8 @@ DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
         "role": "National Distribution & Waste Telemetry Audit (MBG 2026)",
         "organization": "Python · Pandas · SciPy · Statsmodels · Plotly",
         "bullets": [
-            "Mengaudit 13.000+ baris data telemetri distribusi lintas 38 provinsi untuk mengidentifikasi pendorong sisa makanan dan penalti biaya efektif.",
-            "Merancang indeks risiko pembusukan serta analisis korelasi non-parametrik (Spearman) untuk mengisolasi klaster anomali.",
+            "Audited 13,000+ distribution telemetry rows across 38 provinces to isolate plate waste drivers and effective cost penalties.",
+            "Designed a spoilage risk index and non-parametric Spearman correlation pipeline to flag anomalous clusters.",
         ],
     },
     {
@@ -662,7 +650,7 @@ DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
         "role": "Predictive Compensation & Academic Score Simulators",
         "organization": "Python · Scikit-learn · Streamlit · NumPy",
         "bullets": [
-            "Membangun dan men-deploy dua aplikasi simulasi prediktif interaktif (Employee Salary Predictor & Exam Score Predictor) dengan latensi inferensi di bawah 30ms.",
+            "Built and deployed two interactive predictive simulators (Employee Salary Predictor & Exam Score Predictor) with sub-30ms inference latency.",
         ],
     },
     {
@@ -671,8 +659,8 @@ DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
         "role": "Automated Job Market Scraper & Full-Stack Web Portal",
         "organization": "Python · Selenium · PostgreSQL · Supabase · Vercel",
         "bullets": [
-            "Mengekstrak dan melakukan deduplikasi 300+ lowongan kerja LinkedIn menjadi skema kualifikasi terstruktur.",
-            "Mengembangkan aplikasi web terintegrasi database PostgreSQL di Supabase dengan alur CI/CD otomatis via GitHub Actions dan Vercel.",
+            "Extracted and deduplicated 300+ LinkedIn job postings into a structured qualification schema.",
+            "Engineered a PostgreSQL-backed web application on Supabase with automated CI/CD via GitHub Actions and Vercel.",
         ],
     },
     {
@@ -681,7 +669,7 @@ DEFAULT_CV_PROJECTS: list[dict[str, Any]] = [
         "role": "End-to-End Statistical Hypothesis & EDA Framework",
         "organization": "Python · Pingouin · SciPy · Matplotlib OO",
         "bullets": [
-            "Menyusun alur standar eksplorasi data univariat/bivariat, uji normalitas, homoskedastisitas, dan evaluasi ukuran efek (effect size) serta interval kepercayaan 95%.",
+            "Standardized univariate/bivariate EDA, normality and homoscedasticity testing, effect-size reporting, and 95% confidence interval estimation.",
         ],
     },
 ]
@@ -693,7 +681,7 @@ DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
         "role": "Sarjana Filsafat (S.Ag.) — IPK 3.86 / 4.00",
         "organization": "Fakultas Ushuluddin, UIN Syarif Hidayatullah Jakarta",
         "bullets": [
-            "Lulusan Terbaik Program Studi pada Wisuda ke-132 dengan fondasi kuat pada logika formal, epistemologi, dan analisis argumentasi terstruktur.",
+            "Top Program Graduate at the 132nd commencement with strong grounding in formal logic, epistemology, and structured reasoning.",
         ],
     },
     {
@@ -702,7 +690,7 @@ DEFAULT_CV_EDUCATION: list[dict[str, Any]] = [
         "role": "Verified Data Science, Analytics & Web Engineering Credentials",
         "organization": "9 Verified Certificates · CS50 Web Programming (Python & JavaScript)",
         "bullets": [
-            "Menyelesaikan 9 pelatihan bersertifikat di bidang Data Analysis, Data Science, dan Machine Learning serta pengembangan web full-stack.",
+            "Completed 9 certified programs spanning Data Analysis, Data Science, Machine Learning, and full-stack web engineering.",
         ],
     },
 ]
@@ -993,7 +981,6 @@ _BP_SCALAR_FIELDS: tuple[str, ...] = (
 
 
 class PortfolioState(rx.State):
-    # --- Persistent CMS Data ---
     admin_passcode: str = _INITIAL_CMS["admin_passcode"]
     site_config: SiteConfig = SiteConfig(**_INITIAL_CMS["site_config"])
     nav_items: list[NavMenuItem] = [
@@ -1022,13 +1009,11 @@ class PortfolioState(rx.State):
         ContactMessageItem(**item) for item in _INITIAL_CMS["contact_messages"]
     ]
 
-    # --- Public Projects & Case Study State ---
     selected_category: str = "All"
     projects_view_mode: str = "descriptive"
     credentials_view_mode: str = "list"
     selected_project_id: str = ""
 
-    # --- Contact Form State ---
     email_copied: bool = False
     sender_name: str = ""
     sender_email: str = ""
@@ -1037,7 +1022,6 @@ class PortfolioState(rx.State):
     form_status: str = "idle"
     form_feedback: str = ""
 
-    # --- Admin Console State ---
     admin_authenticated: bool = False
     admin_passcode_input: str = ""
     admin_auth_error: str = ""
@@ -1045,7 +1029,6 @@ class PortfolioState(rx.State):
     admin_toast: str = ""
     admin_new_passcode: str = ""
 
-    # Project Editor Form State
     editing_project_id: str = ""
     proj_form_id: str = ""
     proj_form_index: str = ""
@@ -1069,7 +1052,6 @@ class PortfolioState(rx.State):
     proj_form_slug: str = ""
     proj_form_enable_detail_page: bool = False
 
-    # --- Blueprint Editor Modal State ---
     bp_modal_open: bool = False
     bp_modal_tab: str = "meta"
     bp_modal_slug: str = ""
@@ -1124,7 +1106,6 @@ class PortfolioState(rx.State):
 
     bp_raw_json: str = ""
 
-    # Honor / Credential Quick-Add Form State
     honor_title: str = ""
     honor_category: str = "CERTIFICATION"
     honor_issuer: str = ""
@@ -1134,13 +1115,11 @@ class PortfolioState(rx.State):
     honor_image_url: str = ""
     honor_verify_url: str = "/projects#credentials"
 
-    # ML / DA Skill Stack (Pixel Neural Stage) Quick-Add Form State
     skill_name: str = ""
     skill_category: str = "MACHINE LEARNING"
     skill_detail: str = ""
     skill_accent: bool = False
 
-    # Pedigree & CV Quick-Add Form State
     ped_year: str = ""
     ped_title: str = ""
     ped_detail: str = ""
@@ -1151,7 +1130,6 @@ class PortfolioState(rx.State):
     cv_org: str = ""
     cv_bullets_raw: str = ""
 
-    # --- Admin Color Studio State ---
     accent_hue: int = 13
     accent_sat: int = 81
     accent_val: int = 85
@@ -1190,7 +1168,6 @@ class PortfolioState(rx.State):
             ContactMessageItem(**i) for i in data["contact_messages"]
         ]
 
-    # --- Computed Vars for Public Views ---
     @rx.var
     def email_address(self) -> str:
         return self.site_config.email_address
@@ -1379,7 +1356,6 @@ class PortfolioState(rx.State):
     def unread_messages_count(self) -> int:
         return sum(1 for m in self.contact_messages if not m.read)
 
-    # --- Public Interaction Events ---
     @rx.event
     def set_category(self, category: str):
         self.selected_category = category
@@ -1436,7 +1412,7 @@ class PortfolioState(rx.State):
         ):
             self.form_status = "error"
             self.form_feedback = (
-                "Lengkapi nama, email valid, dan pesan minimal 10 karakter."
+                "Enter your name, a valid email address, and a message of at least 10 characters."
             )
             return
 
@@ -1460,9 +1436,8 @@ class PortfolioState(rx.State):
         self.sender_email = ""
         self.message_body = ""
         self.form_status = "sent"
-        self.form_feedback = "Brief terkirim & tersimpan di Inbox Admin. Saya akan membalas dalam 1x24 jam."
+        self.form_feedback = "Brief sent and logged. Expect a response within 24 hours."
 
-    # --- Admin Authentication & Navigation Events ---
     @rx.event
     def set_admin_passcode_input(self, value: str):
         self.admin_passcode_input = value
@@ -1476,7 +1451,7 @@ class PortfolioState(rx.State):
             self.admin_auth_error = ""
             self.admin_toast = "Akses Admin terverifikasi."
         else:
-            self.admin_auth_error = "Passcode tidak valid. Coba kembali."
+            self.admin_auth_error = "Invalid passcode. Please try again."
 
     @rx.event
     def admin_logout(self):
@@ -1501,9 +1476,8 @@ class PortfolioState(rx.State):
         self.admin_passcode = cleaned
         self.admin_new_passcode = ""
         self._persist_all()
-        self.admin_toast = "Passcode Admin berhasil diperbarui."
+        self.admin_toast = "Admin passcode updated."
 
-    # --- Admin Site Config Events ---
     @rx.event
     def update_site_field(self, field: str, value: Any):
         data = asdict(self.site_config)
@@ -1518,14 +1492,13 @@ class PortfolioState(rx.State):
             data[field] = not data[field]
             self.site_config = SiteConfig(**data)
             self._persist_all()
-            self.admin_toast = f"Pengaturan '{field}' diperbarui."
+            self.admin_toast = f"Setting '{field}' updated."
 
     @rx.event
     def save_site_config(self):
         self._persist_all()
-        self.admin_toast = "Konfigurasi halaman & profil berhasil disimpan."
+        self.admin_toast = "Page and profile configuration saved."
 
-    # --- Admin Menu Navigation CRUD ---
     @rx.event
     def toggle_nav_visible(self, index: int):
         items = list(self.nav_items)
@@ -1541,7 +1514,7 @@ class PortfolioState(rx.State):
             )
             self.nav_items = items
             self._persist_all()
-            self.admin_toast = f"Visibilitas menu '{target.label}' diubah."
+            self.admin_toast = f"Visibility for '{target.label}' updated."
 
     @rx.event
     def update_nav_field(self, index: int, field: str, value: str):
@@ -1565,9 +1538,8 @@ class PortfolioState(rx.State):
                 items[i] = NavMenuItem(**d)
             self.nav_items = items
             self._persist_all()
-            self.admin_toast = "Urutan menu navigasi diperbarui."
+            self.admin_toast = "Navigation order updated."
 
-    # --- Admin Projects CRUD ---
     @rx.event
     def start_new_project(self):
         next_num = len(self.projects) + 1
@@ -1761,7 +1733,7 @@ class PortfolioState(rx.State):
     def open_blueprint_modal(self):
         slug = self.proj_form_effective_slug
         if not slug:
-            self.admin_toast = "Isi ID atau DETAIL SLUG terlebih dahulu sebelum membuka editor blueprint."
+            self.admin_toast = "Set an ID or Detail Slug before opening the blueprint editor."
             return
 
         self.bp_modal_slug = slug
@@ -1792,7 +1764,7 @@ class PortfolioState(rx.State):
                 )
                 return
             if not isinstance(parsed, dict):
-                self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+                self.bp_modal_toast = "Root JSON must be an object {...}."
                 return
             self._apply_blueprint_fields(parsed)
         elif tab == "raw":
@@ -1858,20 +1830,20 @@ class PortfolioState(rx.State):
     @rx.event
     async def handle_bp_rows_upload(self, files: list[rx.UploadFile]):
         if not files:
-            self.bp_modal_toast = "Pilih file .csv atau .json terlebih dahulu."
+            self.bp_modal_toast = "Select a .csv or .json file first."
             return
         f = files[0]
         raw_name = Path(f.filename or "").name
         ext = Path(raw_name).suffix.lower()
         if ext not in _BP_ROWS_EXTS:
-            self.bp_modal_toast = "Format tidak didukung. Hanya file .csv atau .json."
+            self.bp_modal_toast = "Unsupported format. Upload a .csv or .json file only."
             return
         raw_bytes, err = await _read_upload_limited(f, _MAX_BP_ROWS_BYTES)
         if err or raw_bytes is None:
-            self.bp_modal_toast = err or "Gagal membaca file."
+            self.bp_modal_toast = err or "Failed to read uploaded file."
             return
         if b"\x00" in raw_bytes:
-            self.bp_modal_toast = "File terdeteksi biner dan tidak valid sebagai teks CSV/JSON."
+            self.bp_modal_toast = "Binary content detected. Expected plain-text CSV or JSON."
             return
         rows, parse_err = parse_rows_upload(raw_name or f"rows{ext}", raw_bytes)
         if parse_err:
@@ -1883,7 +1855,7 @@ class PortfolioState(rx.State):
         self.bp_rows_count = cnt
         self.bp_rows_columns_csv = cols_csv
         self.bp_rows_preview = preview
-        self.bp_modal_toast = f"{cnt} baris dimuat dari '{raw_name}'. Klik SIMPAN BLUEPRINT untuk menerapkan."
+        self.bp_modal_toast = f"{cnt} rows staged from '{raw_name}'. Click Save Blueprint to apply."
 
     @rx.event
     def clear_bp_rows(self):
@@ -1893,33 +1865,33 @@ class PortfolioState(rx.State):
         self.bp_rows_columns_csv = ""
         self.bp_rows_preview = ""
         self.bp_modal_toast = (
-            "Dataset rows ditandai kosong. Klik SIMPAN BLUEPRINT untuk menyimpan."
+            "Dataset rows cleared. Click Save Blueprint to save changes."
         )
 
     @rx.event
     async def handle_bp_json_upload(self, files: list[rx.UploadFile]):
         if not files:
-            self.bp_modal_toast = "Pilih file blueprint .json terlebih dahulu."
+            self.bp_modal_toast = "Select a blueprint .json file first."
             return
         f = files[0]
         raw_name = Path(f.filename or "").name
         if Path(raw_name).suffix.lower() != ".json":
-            self.bp_modal_toast = "Format tidak didukung. Hanya file .json."
+            self.bp_modal_toast = "Unsupported format. Upload a .json file only."
             return
         raw_bytes, err = await _read_upload_limited(f, _MAX_BP_JSON_BYTES)
         if err or raw_bytes is None:
-            self.bp_modal_toast = err or "Gagal membaca file."
+            self.bp_modal_toast = err or "Failed to read uploaded file."
             return
         if b"\x00" in raw_bytes:
-            self.bp_modal_toast = "File JSON tidak valid (terdeteksi byte biner)."
+            self.bp_modal_toast = "Invalid JSON file (binary bytes detected)."
             return
         try:
             parsed = json.loads(raw_bytes.decode("utf-8-sig"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            self.bp_modal_toast = f"File JSON tidak valid: {exc}"
+            self.bp_modal_toast = f"Invalid JSON file: {exc}"
             return
         if not isinstance(parsed, dict):
-            self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+            self.bp_modal_toast = "Root JSON must be an object {...}."
             return
 
         target_slug = self.bp_modal_slug or normalize_slug(
@@ -1952,8 +1924,8 @@ class PortfolioState(rx.State):
         synced = self._sync_cms_from_blueprint(self.bp_modal_slug, parsed)
         self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
         self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
-        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
-        bak_note = " (Cadangan .bak diperbarui.)" if prev_bp_bytes is not None else ""
+        suffix = " (CMS metadata synchronized.)" if synced else ""
+        bak_note = " (Backup .bak updated.)" if prev_bp_bytes is not None else ""
         self.bp_modal_toast = msg + suffix + bak_note
         self.admin_toast = msg + suffix + bak_note
 
@@ -1962,10 +1934,10 @@ class PortfolioState(rx.State):
         try:
             parsed = json.loads(self.bp_raw_json)
         except json.JSONDecodeError as exc:
-            self.bp_modal_toast = f"JSON tidak valid (baris {exc.lineno}): {exc.msg}"
+            self.bp_modal_toast = f"Invalid JSON (line {exc.lineno}): {exc.msg}"
             return
         if not isinstance(parsed, dict):
-            self.bp_modal_toast = "Root JSON harus berupa objek {...}."
+            self.bp_modal_toast = "Root JSON must be an object {...}."
             return
 
         prev_eff = self._effective_blueprint(self.bp_modal_slug)
@@ -1983,7 +1955,7 @@ class PortfolioState(rx.State):
         synced = self._sync_cms_from_blueprint(self.bp_modal_slug, parsed)
         self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
         self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
-        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
+        suffix = " (CMS metadata synchronized.)" if synced else ""
         self.bp_modal_toast = msg + suffix
         self.admin_toast = msg + suffix
 
@@ -2000,7 +1972,7 @@ class PortfolioState(rx.State):
         synced = self._sync_cms_from_blueprint(self.bp_modal_slug, doc)
         self.bp_modal_source = get_blueprint_source(self.bp_modal_slug)
         self._apply_blueprint_fields(self._effective_blueprint(self.bp_modal_slug))
-        suffix = " (Metadata CMS disinkronkan.)" if synced else ""
+        suffix = " (CMS metadata synchronized.)" if synced else ""
         self.bp_modal_toast = msg + suffix
         self.admin_toast = msg + suffix
 
@@ -2035,7 +2007,6 @@ class PortfolioState(rx.State):
 
     @rx.event
     async def handle_case_media_upload(self, files: list[rx.UploadFile]):
-        """Validasi ketat, streaming hemat RAM, simpan atomik, dan tautkan ke item proyek aktif."""
         if not files:
             return
 
@@ -2044,7 +2015,7 @@ class PortfolioState(rx.State):
         ext = Path(raw_name).suffix.lower().lstrip(".")
         if ext not in _MEDIA_ALLOWED_MIME:
             allowed = ", ".join(sorted(_MEDIA_ALLOWED_MIME))
-            self.admin_toast = f"Format .{ext or '?'} ditolak. Izinkan hanya: {allowed}."
+            self.admin_toast = f"Unsupported .{ext or '?'} format. Allowed types: {allowed}."
             return
 
         content_type = (
@@ -2058,7 +2029,7 @@ class PortfolioState(rx.State):
             and content_type != "application/octet-stream"
             and content_type not in _MEDIA_ALLOWED_MIME[ext]
         ):
-            self.admin_toast = f"Tipe MIME '{content_type}' tidak sesuai dengan ekstensi .{ext}."
+            self.admin_toast = f"MIME type '{content_type}' does not match .{ext} extension."
             return
 
         is_video = ext in _MEDIA_VIDEO_EXTS
@@ -2086,7 +2057,7 @@ class PortfolioState(rx.State):
             file, upload_dir, target_path, ext, max_bytes
         )
         if not ok:
-            self.admin_toast = f"Upload dibatalkan: {err}"
+            self.admin_toast = f"Upload rejected: {err}"
             return
 
         old_url = str(self.proj_form_media_url or "")
@@ -2096,12 +2067,12 @@ class PortfolioState(rx.State):
         self.proj_form_media_type = detected_type
         self.proj_form_media_url = new_url
         _cleanup_unreferenced_upload(upload_dir, old_url, new_url)
-        self.admin_toast = f"Media '{raw_name}' berhasil diunggah ({detected_type})."
+        self.admin_toast = f"Media '{raw_name}' uploaded successfully ({detected_type})."
 
     @rx.event
     def save_project_form(self):
         if not self.proj_form_title.strip():
-            self.admin_toast = "Judul projek tidak boleh kosong."
+            self.admin_toast = "Project title is required."
             return
 
         clean_id = (
@@ -2140,7 +2111,7 @@ class PortfolioState(rx.State):
                     continue
                 existing_slug = existing.slug or derive_project_slug(asdict(existing))
                 if existing_slug == clean_slug:
-                    self.admin_toast = f"Detail slug '{clean_slug}' sudah dipakai projek '{existing.title}'."
+                    self.admin_toast = f"Detail slug '{clean_slug}' is already assigned to project '{existing.title}'."
                     return
 
         item = ProjectItem(
@@ -2219,7 +2190,7 @@ class PortfolioState(rx.State):
                 rt_links["demo_label"] = item.demo_label
                 rt_raw["links"] = rt_links
                 save_runtime_blueprint(clean_slug, rt_raw)
-        self.admin_toast = f"Projek '{item.title}' berhasil disimpan."
+        self.admin_toast = f"Project '{item.title}' saved."
 
     @rx.event
     def delete_project(self, project_id: str):
@@ -2228,7 +2199,7 @@ class PortfolioState(rx.State):
             self.editing_project_id = ""
         self._persist_all()
         reload_catalog()
-        self.admin_toast = "Projek dihapus."
+        self.admin_toast = "Project deleted."
 
     @rx.event
     def move_project(self, index: int, direction: int):
@@ -2243,9 +2214,8 @@ class PortfolioState(rx.State):
             self.projects = items
             self._persist_all()
             reload_catalog()
-            self.admin_toast = "Urutan projek diperbarui."
+            self.admin_toast = "Project order updated."
 
-    # --- Admin Honors & Credentials CRUD ---
     @rx.event
     def set_honor_field(self, field: str, value: str):
         setattr(self, f"honor_{field}", value)
@@ -2253,7 +2223,7 @@ class PortfolioState(rx.State):
     @rx.event
     def add_honor_item(self):
         if not self.honor_title.strip():
-            self.admin_toast = "Judul sertifikat/penghargaan wajib diisi."
+            self.admin_toast = "Credential title is required."
             return
         next_num = len(self.honors) + 1
         new_honor = HonorItem(
@@ -2275,7 +2245,7 @@ class PortfolioState(rx.State):
         self.honor_summary = ""
         self.honor_image_url = ""
         self._persist_all()
-        self.admin_toast = "Sertifikat/penghargaan berhasil ditambahkan."
+        self.admin_toast = "Credential added."
 
     @rx.event
     def delete_honor_item(self, honor_id: str):
@@ -2287,7 +2257,7 @@ class PortfolioState(rx.State):
             reindexed.append(HonorItem(**d))
         self.honors = reindexed
         self._persist_all()
-        self.admin_toast = "Sertifikat/penghargaan dihapus."
+        self.admin_toast = "Credential deleted."
 
     @rx.event
     def move_honor_item(self, index: int, direction: int):
@@ -2301,9 +2271,8 @@ class PortfolioState(rx.State):
                 items[i] = HonorItem(**d)
             self.honors = items
             self._persist_all()
-            self.admin_toast = "Urutan sertifikat/penghargaan diperbarui."
+            self.admin_toast = "Credential order updated."
 
-    # --- Admin ML / DA Skill Stack CRUD (Pixel Neural Stage) ---
     @rx.event
     def set_skill_field(self, field: str, value: str):
         setattr(self, f"skill_{field}", value)
@@ -2316,7 +2285,7 @@ class PortfolioState(rx.State):
     def add_skill_item(self):
         name_clean = self.skill_name.strip().upper()
         if not name_clean:
-            self.admin_toast = "Nama skill (mis. PYTORCH, DUCKDB) wajib diisi."
+            self.admin_toast = "Skill name (e.g., PYTORCH, DUCKDB) is required."
             return
         next_num = len(self.skill_stack) + 1
         new_item = SkillStackItem(
@@ -2364,7 +2333,7 @@ class PortfolioState(rx.State):
             cleaned.append(SkillStackItem(**d))
         self.skill_stack = cleaned
         self._persist_all()
-        self.admin_toast = f"Neural Stack tersimpan ({len(cleaned)} skill)."
+        self.admin_toast = f"Neural Stack saved ({len(cleaned)} skills)."
 
     @rx.event
     def toggle_skill_accent(self, skill_id: str):
@@ -2398,7 +2367,7 @@ class PortfolioState(rx.State):
             reindexed.append(SkillStackItem(**d))
         self.skill_stack = reindexed
         self._persist_all()
-        self.admin_toast = "Skill dihapus dari Neural Stack."
+        self.admin_toast = "Skill removed from Neural Stack."
 
     @rx.event
     def move_skill_item(self, index: int, direction: int):
@@ -2412,15 +2381,14 @@ class PortfolioState(rx.State):
                 items[i] = SkillStackItem(**d)
             self.skill_stack = items
             self._persist_all()
-            self.admin_toast = "Urutan Neural Stack diperbarui."
+            self.admin_toast = "Neural Stack order updated."
 
     @rx.event
     def reset_skill_stack_defaults(self):
         self.skill_stack = [SkillStackItem(**d) for d in DEFAULT_SKILL_STACK]
         self._persist_all()
-        self.admin_toast = "Neural Stack dikembalikan ke daftar default."
+        self.admin_toast = "Neural Stack reset to defaults."
 
-    # --- Admin Pedigree & CV CRUD ---
     @rx.event
     def set_ped_field(self, field: str, value: str):
         setattr(self, f"ped_{field}", value)
@@ -2428,7 +2396,7 @@ class PortfolioState(rx.State):
     @rx.event
     def add_pedigree_item(self):
         if not self.ped_title.strip():
-            self.admin_toast = "Judul rekam jejak tidak boleh kosong."
+            self.admin_toast = "Milestone title is required."
             return
         new_item = PedigreeItem(
             id=f"ped-{int(datetime.now().timestamp())}",
@@ -2441,13 +2409,13 @@ class PortfolioState(rx.State):
         self.ped_title = ""
         self.ped_detail = ""
         self._persist_all()
-        self.admin_toast = "Rekam jejak About ditambahkan."
+        self.admin_toast = "About milestone added."
 
     @rx.event
     def delete_pedigree_item(self, item_id: str):
         self.pedigree_items = [p for p in self.pedigree_items if p.id != item_id]
         self._persist_all()
-        self.admin_toast = "Rekam jejak About dihapus."
+        self.admin_toast = "About milestone deleted."
 
     @rx.event
     def add_capability_item(self):
@@ -2462,13 +2430,13 @@ class PortfolioState(rx.State):
         )
         self.capabilities = list(self.capabilities) + [new_cap]
         self._persist_all()
-        self.admin_toast = "Kartu capability baru ditambahkan."
+        self.admin_toast = "Capability card added."
 
     @rx.event
     def delete_capability_item(self, cap_id: str):
         self.capabilities = [c for c in self.capabilities if c.id != cap_id]
         self._persist_all()
-        self.admin_toast = "Kartu capability dihapus."
+        self.admin_toast = "Capability card deleted."
 
     @rx.event
     def move_capability_item(self, idx: int, direction: int):
@@ -2480,7 +2448,7 @@ class PortfolioState(rx.State):
                 c.num = f"{i + 1:02d}"
             self.capabilities = items
             self._persist_all()
-            self.admin_toast = "Urutan kartu capability diperbarui."
+            self.admin_toast = "Capability card order updated."
 
     @rx.event
     def update_capability_field(self, idx: int, field: str, value: str):
@@ -2505,7 +2473,7 @@ class PortfolioState(rx.State):
     @rx.event
     def add_cv_entry(self):
         if not self.cv_role.strip():
-            self.admin_toast = "Judul peran/projek CV wajib diisi."
+            self.admin_toast = "CV role or project title is required."
             return
         bullets = [b.strip() for b in self.cv_bullets_raw.split("\n") if b.strip()]
         entry = CvEntryItem(
@@ -2513,7 +2481,7 @@ class PortfolioState(rx.State):
             period=self.cv_period.strip() or "2026",
             role=self.cv_role.strip(),
             organization=self.cv_org.strip(),
-            bullets=bullets or ["Kontribusi terukur pada sistem produksi."],
+            bullets=bullets or ["Measurable contribution to production systems."],
         )
         if self.cv_entry_type == "education":
             self.cv_education = [entry] + list(self.cv_education)
@@ -2523,21 +2491,20 @@ class PortfolioState(rx.State):
         self.cv_org = ""
         self.cv_bullets_raw = ""
         self._persist_all()
-        self.admin_toast = "Entri CV baru berhasil ditambahkan."
+        self.admin_toast = "CV entry added."
 
     @rx.event
     def delete_cv_project(self, entry_id: str):
         self.cv_projects = [c for c in self.cv_projects if c.id != entry_id]
         self._persist_all()
-        self.admin_toast = "Entri projek CV dihapus."
+        self.admin_toast = "CV project entry removed."
 
     @rx.event
     def delete_cv_education(self, entry_id: str):
         self.cv_education = [c for c in self.cv_education if c.id != entry_id]
         self._persist_all()
-        self.admin_toast = "Entri pendidikan CV dihapus."
+        self.admin_toast = "CV education entry removed."
 
-    # --- Admin Inbox Events ---
     @rx.event
     def toggle_message_read(self, msg_id: str):
         updated = []
@@ -2555,7 +2522,7 @@ class PortfolioState(rx.State):
     def delete_message(self, msg_id: str):
         self.contact_messages = [m for m in self.contact_messages if m.id != msg_id]
         self._persist_all()
-        self.admin_toast = "Pesan dihapus dari inbox."
+        self.admin_toast = "Message deleted from inbox."
 
     @rx.event
     def reset_all_cms(self):
@@ -2565,9 +2532,8 @@ class PortfolioState(rx.State):
         _write_cms_to_disk(default_data)
         self.sync_cms_from_disk()
         self.editing_project_id = ""
-        self.admin_toast = "Seluruh konten dikembalikan ke konfigurasi bawaan."
+        self.admin_toast = "All content reset to factory defaults."
 
-    # --- Admin Color Studio Events & Computed Vars ---
     @rx.var
     def accent_hex_solid(self) -> str:
         r, g, b = colorsys.hsv_to_rgb(

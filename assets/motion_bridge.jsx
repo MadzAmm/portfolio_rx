@@ -151,10 +151,40 @@ export function SmoothScrollProvider({ children, accentColor = '' }) {
       accentColor || currentCmsAccent,
     );
 
+    const shouldPreventLenis = (node) => {
+      if (!node || node.nodeType !== 1) return false;
+      if (window.location.pathname.startsWith('/admin')) return true;
+      if (
+        node.hasAttribute('data-lenis-prevent') ||
+        node.hasAttribute('data-lenis-prevent-wheel') ||
+        node.hasAttribute('data-lenis-prevent-touch')
+      ) {
+        return true;
+      }
+      const tag = node.tagName;
+      if (tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable) {
+        return true;
+      }
+      const role = node.getAttribute('role');
+      if (role === 'listbox' || role === 'menu' || role === 'dialog') {
+        return true;
+      }
+      if (
+        typeof node.matches === 'function' &&
+        node.matches(
+          '[data-radix-popper-content-wrapper], [data-radix-select-viewport], [data-radix-scroll-area-viewport], .rt-SelectContent, .rt-SelectViewport, .rt-PopoverContent, .rt-DropdownMenuContent, .rt-DialogContent, [data-bp-modal], [data-bp-modal-body], [data-bp-modal-tabs], [data-admin-scroll]',
+        )
+      ) {
+        return true;
+      }
+      return false;
+    };
+
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      prevent: shouldPreventLenis,
     });
     window.__mhdLenis = lenis;
 
@@ -958,6 +988,32 @@ export function HudNavbar({
     hoveredIdx !== null && navLinks[hoveredIdx]
       ? navLinks[hoveredIdx]
       : navLinks[Math.max(0, currentMatchIdx)] || navLinks[0];
+  const inspectorSizerItems =
+    navLinks && navLinks.length > 0 ? navLinks : [activeNavMeta];
+  const activeInspectorKey = `${activeNavMeta?.num || ''}-${activeNavMeta?.href || activeNavMeta?.label || ''}`;
+  const inspectorEyebrowStyle = {
+    fontFamily: "'JetBrains Mono', monospace",
+    fontSize: '11px',
+    color: accentColor,
+    letterSpacing: '0.1em',
+    lineHeight: 1.4,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.35em',
+  };
+  const inspectorTitleStyle = {
+    fontFamily: "'Instrument Serif', Georgia, serif",
+    fontStyle: 'italic',
+    fontSize: 'clamp(1.45rem, 3vw, 2.2rem)',
+    color: '#F4F3EF',
+    lineHeight: 1.1,
+  };
+  const inspectorDescStyle = {
+    fontSize: '0.9rem',
+    color: '#A8A8A2',
+    lineHeight: 1.6,
+    margin: 0,
+  };
 
   return (
     <>
@@ -1309,35 +1365,171 @@ export function HudNavbar({
                   }}>
                   <div
                     style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '11px',
-                      color: accentColor,
-                      letterSpacing: '0.1em',
+                      display: 'grid',
+                      minWidth: 0,
+                      width: '100%',
                     }}>
-                    DIRECTORY INSPECTOR | {activeNavMeta.num}
+                    {/* Ghost sizers: mengunci tinggi kotak berdasarkan item nav terpanjang */}
+                    {inspectorSizerItems.map((item, sIdx) => (
+                      <div
+                        key={`inspector-sizer-${item.href || sIdx}-${item.num || sIdx}`}
+                        aria-hidden='true'
+                        style={{
+                          gridArea: '1 / 1',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          visibility: 'hidden',
+                          pointerEvents: 'none',
+                          userSelect: 'none',
+                          minWidth: 0,
+                          width: '100%',
+                        }}>
+                        <div style={inspectorEyebrowStyle}>
+                          <span style={{ flexShrink: 0 }}>
+                            DIRECTORY INSPECTOR |
+                          </span>
+                          <span>{item.num}</span>
+                        </div>
+                        <div
+                          style={{
+                            marginTop: '10px',
+                            paddingBottom: '0.12em',
+                            paddingRight: '0.08em',
+                          }}>
+                          <div style={inspectorTitleStyle}>
+                            {item.label} — {item.sub}
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            marginTop: '10px',
+                            marginBottom: '16px',
+                            paddingBottom: '0.08em',
+                          }}>
+                          <p style={inspectorDescStyle}>
+                            {item.desc ||
+                              'Navigasi langsung ke bagian terkait.'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* Active wave-masked content (selaras dengan Case Inspector di Home) */}
+                    <div
+                      style={{
+                        gridArea: '1 / 1',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minWidth: 0,
+                        width: '100%',
+                      }}>
+                      <div
+                        style={{
+                          ...inspectorEyebrowStyle,
+                          overflow: 'hidden',
+                        }}>
+                        <span style={{ flexShrink: 0 }}>
+                          DIRECTORY INSPECTOR |
+                        </span>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            overflow: 'hidden',
+                            verticalAlign: 'bottom',
+                          }}>
+                          <AnimatePresence mode='wait' initial={false}>
+                            <motion.span
+                              key={`nav-num-${activeInspectorKey}`}
+                              initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+                              animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                              exit={{
+                                y: '-110%',
+                                opacity: 0,
+                                transition: {
+                                  duration: 0.18,
+                                  ease: EDITORIAL_EASE,
+                                },
+                              }}
+                              transition={{
+                                duration: 0.42,
+                                ease: EDITORIAL_EASE,
+                              }}
+                              style={{ display: 'inline-block' }}>
+                              {activeNavMeta.num}
+                            </motion.span>
+                          </AnimatePresence>
+                        </span>
+                      </div>
+
+                      <AnimatePresence mode='wait' initial={false}>
+                        <motion.div
+                          key={`nav-inspector-${activeInspectorKey}`}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minWidth: 0,
+                            width: '100%',
+                          }}>
+                          <div
+                            style={{
+                              overflow: 'hidden',
+                              marginTop: '10px',
+                              paddingBottom: '0.12em',
+                              paddingRight: '0.08em',
+                            }}>
+                            <motion.div
+                              initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+                              animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                              exit={{
+                                y: '-110%',
+                                opacity: 0,
+                                transition: {
+                                  duration: 0.18,
+                                  ease: EDITORIAL_EASE,
+                                },
+                              }}
+                              transition={{
+                                duration: 0.48,
+                                delay: 0.06,
+                                ease: EDITORIAL_EASE,
+                              }}
+                              style={inspectorTitleStyle}>
+                              {activeNavMeta.label} — {activeNavMeta.sub}
+                            </motion.div>
+                          </div>
+
+                          <div
+                            style={{
+                              overflow: 'hidden',
+                              marginTop: '10px',
+                              marginBottom: '16px',
+                              paddingBottom: '0.08em',
+                            }}>
+                            <motion.p
+                              initial={{ y: '115%', skewY: 2, opacity: 0 }}
+                              animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                              exit={{
+                                y: '-110%',
+                                opacity: 0,
+                                transition: {
+                                  duration: 0.18,
+                                  ease: EDITORIAL_EASE,
+                                },
+                              }}
+                              transition={{
+                                duration: 0.52,
+                                delay: 0.12,
+                                ease: EDITORIAL_EASE,
+                              }}
+                              style={inspectorDescStyle}>
+                              {activeNavMeta.desc ||
+                                'Navigasi langsung ke bagian terkait.'}
+                            </motion.p>
+                          </div>
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      fontFamily: "'Instrument Serif', Georgia, serif",
-                      fontStyle: 'italic',
-                      fontSize: 'clamp(1.45rem, 3vw, 2.2rem)',
-                      color: '#F4F3EF',
-                      marginTop: '10px',
-                      lineHeight: 1.1,
-                    }}>
-                    {activeNavMeta.label} — {activeNavMeta.sub}
-                  </div>
-                  <p
-                    style={{
-                      fontSize: '0.9rem',
-                      color: '#A8A8A2',
-                      lineHeight: 1.6,
-                      marginTop: '10px',
-                      marginBottom: '16px',
-                    }}>
-                    {activeNavMeta.desc ||
-                      'Navigasi langsung ke bagian terkait.'}
-                  </p>
                   <div
                     style={{
                       marginTop: 'auto',

@@ -13,8 +13,6 @@ from reflex_web.components.motion import (
     editorial_section,
     jumbo_pixel_hero,
     line_blur_wave_text,
-    magnetic_element,
-    rolling_link,
     neural_prediction_showcase,
     chamfer_magnetic_button,
     pixel_hangeul_portal_enter,
@@ -22,7 +20,6 @@ from reflex_web.components.motion import (
     split_screen_deck,
     coverflow_stage,
     pinned_pipeline_sequence,
-    line_blur_wave_text,
     hero_circuit_overlay,
     deferred_mount,
 )

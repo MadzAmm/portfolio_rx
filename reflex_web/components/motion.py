@@ -10,6 +10,7 @@ class MotionBridgeBase(rx.Component):
 
 class SmoothScrollProvider(MotionBridgeBase):
     tag = "SmoothScrollProvider"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
 class PixelPreloader(MotionBridgeBase):
@@ -43,6 +44,7 @@ class HudNavbar(MotionBridgeBase):
     page_index: rx.Var[str] = "01"
     page_title: rx.Var[str] = "HOME"
     social_links: rx.Var[list[dict[str, str]]] = []
+    status_text: rx.Var[str] = ""
 
 
 class PageTransition(MotionBridgeBase):
@@ -77,6 +79,9 @@ class JumboPixelHero(MotionBridgeBase):
     lines: rx.Var[list[str]]
     accent_word: rx.Var[str] = "AUDE"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    sub: rx.Var[int] = 10
+    max_height_px: rx.Var[int] = 0
+    auto_wrap: rx.Var[bool] = False
 
 
 class WaveTextReveal(MotionBridgeBase):
@@ -185,10 +190,19 @@ class ChamferMagneticButton(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     cursor_label: rx.Var[str] = ""
     full_width: rx.Var[bool] = False
+    size: rx.Var[str] = "md"
+    show_arrow: rx.Var[bool] = True
+    type: rx.Var[str] = "button"
+    on_click: rx.EventHandler[rx.event.no_args_event_spec]
 
 
 class HeroCircuitOverlay(MotionBridgeBase):
     tag = "HeroCircuitOverlay"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
+class PageCircuitOverlay(MotionBridgeBase):
+    tag = "PageCircuitOverlay"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
@@ -222,6 +236,7 @@ pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
 pixel_hangeul_portal_exit = PixelHangeulPortalExit.create
 credential_list_showcase = CredentialListShowcase.create
 hero_circuit_overlay = HeroCircuitOverlay.create
+page_circuit_overlay = PageCircuitOverlay.create
 neural_prediction_showcase = NeuralPredictionShowcase.create
 chamfer_magnetic_button = ChamferMagneticButton.create
 deferred_mount = DeferredMount.create

@@ -8,7 +8,8 @@ from reflex_web.components.motion import (
     motion_card,
     interactive_button,
     rolling_link,
-    wave_text_reveal,
+    jumbo_pixel_hero,
+    page_circuit_overlay,
     clip_reveal_frame,
     project_visual_artwork,
     credential_list_showcase,
@@ -20,18 +21,17 @@ cfg = PortfolioState.site_config
 
 def filter_chip(category: str) -> rx.Component:
     is_selected = PortfolioState.selected_category == category
-    return interactive_button(
-        category,
-        on_click=PortfolioState.set_category(category),
-        style={
-            **MONO_LABEL,
-            "padding": "9px 16px",
-            "cursor": "pointer",
-            "background_color": rx.cond(is_selected, COLORS["ink"], "transparent"),
-            "color": rx.cond(is_selected, COLORS["bg"], COLORS["ink"]),
-            "border": f"1px solid {COLORS['ink']}",
-            "border_radius": "0px",
-        },
+    return rx.box(
+        rx.box(
+            interactive_button(
+                category,
+                on_click=PortfolioState.set_category(category),
+                class_name="proj-chip-btn",
+                style={"font_weight": rx.cond(is_selected, "700", "500")},
+            ),
+            class_name="proj-cf-in",
+        ),
+        class_name=rx.cond(is_selected, "proj-cf proj-chip is-selected", "proj-cf proj-chip"),
     )
 
 
@@ -39,39 +39,35 @@ def view_mode_toggle() -> rx.Component:
     is_desc = PortfolioState.projects_view_mode == "descriptive"
     return rx.cond(
         PortfolioState.selected_category != "Credentials",
-        rx.flex(
-            interactive_button(
-                "01 | DESCRIPTIVE",
-                on_click=PortfolioState.set_projects_view_mode("descriptive"),
-                style={
-                    **MONO_LABEL,
-                    "padding": "9px 14px",
-                    "cursor": "pointer",
-                    "background_color": rx.cond(
-                        is_desc, cfg.accent_color, "transparent"
-                    ),
-                    "color": rx.cond(is_desc, "#F4F3EF", COLORS["ink"]),
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_radius": "0px",
-                },
+        rx.box(
+            rx.box(
+                interactive_button(
+                    "01 | DESCRIPTIVE",
+                    on_click=PortfolioState.set_projects_view_mode("descriptive"),
+                    class_name="proj-seg-btn",
+                    style={
+                        "background_color": rx.cond(
+                            is_desc, cfg.accent_color, "transparent"
+                        ),
+                        "color": rx.cond(is_desc, "#F4F3EF", COLORS["ink"]),
+                        "font_weight": rx.cond(is_desc, "700", "500"),
+                    },
+                ),
+                interactive_button(
+                    "02 | VISUAL MASONRY",
+                    on_click=PortfolioState.set_projects_view_mode("visual"),
+                    class_name="proj-seg-btn",
+                    style={
+                        "background_color": rx.cond(
+                            ~is_desc, cfg.accent_color, "transparent"
+                        ),
+                        "color": rx.cond(~is_desc, "#F4F3EF", COLORS["ink"]),
+                        "font_weight": rx.cond(~is_desc, "700", "500"),
+                    },
+                ),
+                class_name="proj-cf-in",
             ),
-            interactive_button(
-                "02 | VISUAL MASONRY",
-                on_click=PortfolioState.set_projects_view_mode("visual"),
-                style={
-                    **MONO_LABEL,
-                    "padding": "9px 14px",
-                    "cursor": "pointer",
-                    "background_color": rx.cond(
-                        ~is_desc, cfg.accent_color, "transparent"
-                    ),
-                    "color": rx.cond(~is_desc, "#F4F3EF", COLORS["ink"]),
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_left": "none",
-                    "border_radius": "0px",
-                },
-            ),
-            align="center",
+            class_name="proj-cf proj-seg",
         ),
     )
 
@@ -119,97 +115,117 @@ def _project_launch_action(project: ProjectItem) -> rx.Component:
 def descriptive_project_card(project: ProjectItem) -> rx.Component:
     return motion_card(
         rx.box(
-            clip_reveal_frame(
-                rx.box(
-                    project_visual_artwork(
-                        project_id=project.id,
-                        index=project.index,
-                        accent_color=cfg.accent_color,
-                        media_type=project.media_type,
-                        media_url=project.media_url,
-                        chart_preset=project.chart_preset,
-                    ),
-                    height="220px",
-                    border_bottom=f"1px solid {COLORS['ink']}",
-                ),
-                enable_scroll=True,
-            ),
             rx.box(
-                rx.flex(
-                    rx.text(
-                        f"{project.index} — {project.category}",
-                        style=MONO_LABEL,
-                    ),
-                    rx.text(project.year, style=MONO_LABEL),
-                    justify="between",
-                ),
-                rx.heading(
-                    project.title,
-                    size="6",
-                    letter_spacing="-0.025em",
-                    margin_top="14px",
-                ),
-                rx.text(
-                    project.summary,
-                    color=COLORS["muted"],
-                    margin_top="10px",
-                    line_height="1.65",
-                ),
                 rx.box(
-                    rx.text(
-                        "MEASURED IMPACT:",
-                        style={**MONO_LABEL, "color": COLORS["ink"]},
-                    ),
-                    rx.text(project.impact, font_size="0.9rem", margin_top="4px"),
-                    background_color=COLORS["surface"],
-                    border=f"1px solid {COLORS['border']}",
-                    padding="14px 16px",
-                    margin_top="18px",
-                ),
-                rx.flex(
-                    rx.foreach(
-                        project.stack,
-                        lambda tag: rx.box(
-                            rx.text(tag, style=MONO_LABEL),
-                            border=f"1px solid {COLORS['border']}",
-                            padding="4px 10px",
+                    rx.box(
+                        rx.box(
+                            clip_reveal_frame(
+                                rx.box(
+                                    project_visual_artwork(
+                                        project_id=project.id,
+                                        index=project.index,
+                                        accent_color=cfg.accent_color,
+                                        media_type=project.media_type,
+                                        media_url=project.media_url,
+                                        chart_preset=project.chart_preset,
+                                    ),
+                                    height="clamp(185px, 24vw, 224px)",
+                                    width="100%",
+                                ),
+                                enable_scroll=True,
+                            ),
+                            class_name="proj-cf-in",
                         ),
+                        class_name="proj-cf proj-cf-sm",
                     ),
-                    wrap="wrap",
-                    gap="8px",
-                    margin_top="20px",
+                    padding="14px 14px 0 14px",
                 ),
                 rx.flex(
-                    interactive_button(
-                        "Buka Studi Kasus",
-                        on_click=PortfolioState.open_project(project.id),
-                        style={
-                            **MONO_LABEL,
-                            "color": cfg.accent_color,
-                            "font_weight": "700",
-                            "background_color": "transparent",
-                            "border": "none",
-                            "padding": "0",
-                            "cursor": "pointer",
-                        },
+                    rx.flex(
+                        rx.text(
+                            f"{project.index} — {project.category}",
+                            style=MONO_LABEL,
+                        ),
+                        rx.text(project.year, style=MONO_LABEL),
+                        justify="between",
+                        gap="8px",
                     ),
-                    _project_launch_action(project),
-                    justify="between",
-                    align="center",
-                    margin_top="28px",
-                    padding_top="16px",
-                    border_top=f"1px solid {COLORS['border']}",
+                    rx.heading(
+                        project.title,
+                        size="6",
+                        letter_spacing="-0.025em",
+                        margin_top="14px",
+                    ),
+                    rx.text(
+                        project.summary,
+                        color=COLORS["muted"],
+                        margin_top="10px",
+                        line_height="1.65",
+                    ),
+                    rx.box(
+                        rx.box(
+                            rx.text(
+                                "MEASURED IMPACT:",
+                                style={**MONO_LABEL, "color": COLORS["ink"]},
+                            ),
+                            rx.text(project.impact, font_size="0.9rem", margin_top="4px"),
+                            class_name="proj-cf-in",
+                            padding="14px 16px",
+                        ),
+                        class_name="proj-cf proj-cf-xs",
+                        margin_top="18px",
+                    ),
+                    rx.flex(
+                        rx.foreach(
+                            project.stack,
+                            lambda tag: rx.box(
+                                rx.box(
+                                    rx.text(tag, style=MONO_LABEL),
+                                    class_name="proj-cf-in",
+                                    padding="4px 10px",
+                                ),
+                                class_name="proj-cf proj-tag",
+                            ),
+                        ),
+                        wrap="wrap",
+                        gap="8px",
+                        margin_top="20px",
+                    ),
+                    rx.flex(
+                        interactive_button(
+                            "Buka Studi Kasus",
+                            on_click=PortfolioState.open_project(project.id),
+                            style={
+                                **MONO_LABEL,
+                                "color": cfg.accent_color,
+                                "font_weight": "700",
+                                "background_color": "transparent",
+                                "border": "none",
+                                "padding": "0",
+                                "cursor": "pointer",
+                            },
+                        ),
+                        _project_launch_action(project),
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        gap="10px",
+                        margin_top="auto",
+                        padding_top="20px",
+                        border_top=f"1px solid {COLORS['border']}",
+                    ),
+                    direction="column",
+                    padding="clamp(20px, 2.5vw, 28px)",
+                    flex="1",
+                    width="100%",
                 ),
-                padding="28px",
+                class_name="proj-cf-in",
             ),
-            border=f"1px solid {COLORS['ink']}",
-            box_shadow="none",
-            border_radius="0px",
-            background_color=COLORS["bg"],
-            height="100%",
+            class_name="proj-cf proj-card",
             custom_attrs={"data-cursor": "INSPECT"},
         ),
         layout_id=f"desc-{project.id}",
+        style={"height": "100%"},
     )
 
 
@@ -220,109 +236,96 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
         'stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>'
         "</svg>"
     )
-    tile_link_style = {
-        "width": "32px",
-        "height": "32px",
-        "border_radius": "0px",
-        "border": f"1px solid {COLORS['ink']}",
-        "background_color": COLORS["ink"],
-        "color": COLORS["bg"],
-        "display": "flex",
-        "align_items": "center",
-        "justify_content": "center",
-    }
 
     return rx.box(
-        clip_reveal_frame(
+        rx.box(
             rx.box(
-                rx.box(
-                    project_visual_artwork(
-                        project_id=project.id,
-                        index=project.index,
-                        accent_color=cfg.accent_color,
-                        media_type=project.media_type,
-                        media_url=project.media_url,
-                        chart_preset=project.chart_preset,
+                clip_reveal_frame(
+                    rx.box(
+                        project_visual_artwork(
+                            project_id=project.id,
+                            index=project.index,
+                            accent_color=cfg.accent_color,
+                            media_type=project.media_type,
+                            media_url=project.media_url,
+                            chart_preset=project.chart_preset,
+                        ),
+                        height="100%",
+                        width="100%",
                     ),
-                    height="100%",
-                    width="100%",
+                    enable_scroll=True,
+                    style={"height": "100%", "width": "100%"},
                 ),
                 rx.flex(
-                    rx.button(
-                        rx.html(
-                            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none">'
-                            '<path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14" '
-                            'stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>'
-                            "</svg>"
+                    rx.box(
+                        rx.box(
+                            rx.button(
+                                rx.html(
+                                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none">'
+                                    '<path d="M15 3H21V9M9 21H3V15M21 3L14 10M3 21L10 14" '
+                                    'stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>'
+                                    "</svg>"
+                                ),
+                                on_click=PortfolioState.open_project(project.id),
+                                aria_label="Inspect Case Study",
+                                class_name="proj-icon-hit",
+                                custom_attrs={"data-cursor": "DETAIL"},
+                            ),
+                            class_name="proj-cf-in",
                         ),
-                        on_click=PortfolioState.open_project(project.id),
-                        aria_label="Inspect Case Study",
-                        style={
-                            "width": "32px",
-                            "height": "32px",
-                            "border_radius": "0px",
-                            "border": f"1px solid {COLORS['ink']}",
-                            "background_color": COLORS["bg"],
-                            "color": COLORS["ink"],
-                            "cursor": "pointer",
-                            "display": "flex",
-                            "align_items": "center",
-                            "justify_content": "center",
-                            "padding": "0",
-                        },
-                        _hover={
-                            "background_color": cfg.accent_color,
-                            "color": "#F4F3EF",
-                        },
-                        custom_attrs={"data-cursor": "DETAIL"},
+                        class_name="proj-cf proj-icon-btn",
                     ),
                     rx.cond(
                         project.demo_url != "",
                         rx.cond(
                             project.demo_url.startswith("http"),
-                            rx.link(
-                                arrow_svg,
-                                href=project.demo_url,
-                                is_external=True,
-                                aria_label=rx.cond(
-                                    project.demo_label != "",
-                                    project.demo_label,
-                                    "Launch External Application",
+                            rx.box(
+                                rx.box(
+                                    rx.link(
+                                        arrow_svg,
+                                        href=project.demo_url,
+                                        is_external=True,
+                                        aria_label=rx.cond(
+                                            project.demo_label != "",
+                                            project.demo_label,
+                                            "Launch External Application",
+                                        ),
+                                        class_name="proj-icon-hit",
+                                        custom_attrs={"data-cursor": "LAUNCH"},
+                                    ),
+                                    class_name="proj-cf-in",
                                 ),
-                                style=tile_link_style,
-                                _hover={"background_color": cfg.accent_color},
-                                custom_attrs={"data-cursor": "LAUNCH"},
+                                class_name="proj-cf proj-icon-btn is-solid",
                             ),
-                            rx.link(
-                                arrow_svg,
-                                href=project.demo_url,
-                                is_external=False,
-                                aria_label=rx.cond(
-                                    project.demo_label != "",
-                                    project.demo_label,
-                                    "Open Dashboard",
+                            rx.box(
+                                rx.box(
+                                    rx.link(
+                                        arrow_svg,
+                                        href=project.demo_url,
+                                        is_external=False,
+                                        aria_label=rx.cond(
+                                            project.demo_label != "",
+                                            project.demo_label,
+                                            "Open Dashboard",
+                                        ),
+                                        class_name="proj-icon-hit",
+                                        custom_attrs={"data-cursor": "LAUNCH"},
+                                    ),
+                                    class_name="proj-cf-in",
                                 ),
-                                style=tile_link_style,
-                                _hover={"background_color": cfg.accent_color},
-                                custom_attrs={"data-cursor": "LAUNCH"},
+                                class_name="proj-cf proj-icon-btn is-solid",
                             ),
                         ),
                     ),
                     gap="6px",
                     position="absolute",
-                    bottom="12px",
-                    right="12px",
+                    bottom="14px",
+                    right="18px",
                     z_index="5",
                 ),
-                position="relative",
-                height="100%",
-                width="100%",
-                border=f"1px solid {COLORS['ink']}",
-                border_radius="0px",
-                box_shadow="none",
+                class_name="proj-cf-in",
             ),
-            enable_scroll=True,
-            style={"flex": "1", "min_height": "0", "width": "100%"},
+            class_name="proj-cf proj-tile",
         ),
         rx.flex(
             rx.text(
@@ -336,6 +339,7 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
             rx.text(project.year, style=MONO_LABEL),
             justify="between",
             align="center",
+            gap="8px",
             padding_top="8px",
             flex_shrink="0",
         ),
@@ -350,104 +354,124 @@ def visual_masonry_tile(project: ProjectItem) -> rx.Component:
 def honor_credential_card(honor: HonorItem) -> rx.Component:
     return motion_card(
         rx.box(
-            rx.cond(
-                honor.image_url != "",
-                rx.image(
-                    src=honor.image_url,
-                    alt=honor.title,
-                    width="100%",
-                    height="168px",
-                    object_fit="cover",
-                    border_bottom=f"1px solid {COLORS['ink']}",
-                ),
-            ),
             rx.box(
-                rx.flex(
-                    rx.text(
-                        f"CRED | {honor.index}",
-                        style={
-                            **MONO_LABEL,
-                            "color": cfg.accent_color,
-                            "font_weight": "700",
-                        },
-                    ),
-                    rx.text(
-                        f"{honor.category} · {honor.year}",
-                        style=MONO_LABEL,
-                    ),
-                    justify="between",
-                    align="center",
-                    wrap="wrap",
-                    gap="6px",
-                ),
-                rx.heading(
-                    honor.title,
-                    size="5",
-                    letter_spacing="-0.02em",
-                    margin_top="12px",
-                    line_height="1.25",
-                ),
-                rx.text(
-                    honor.issuer,
-                    style={
-                        **MONO_LABEL,
-                        "color": COLORS["ink"],
-                        "font_weight": "700",
-                        "margin_top": "8px",
-                    },
-                ),
-                rx.text(
-                    honor.summary,
-                    color=COLORS["muted"],
-                    font_size="0.9rem",
-                    line_height="1.6",
-                    margin_top="10px",
-                ),
-                rx.flex(
-                    rx.text(
-                        honor.metric,
-                        style={
-                            **MONO_LABEL,
-                            "color": cfg.accent_color,
-                            "font_weight": "700",
-                        },
-                    ),
-                    rx.cond(
-                        honor.verify_url != "",
-                        rx.cond(
-                            honor.verify_url.startswith("http"),
-                            rolling_link(
-                                "VERIFY ↗",
-                                href=honor.verify_url,
-                                is_external=True,
-                                hover_color=cfg.accent_color,
-                                style={**MONO_LABEL, "font_weight": "700"},
+                rx.cond(
+                    honor.image_url != "",
+                    rx.box(
+                        rx.box(
+                            rx.box(
+                                rx.image(
+                                    src=honor.image_url,
+                                    alt=honor.title,
+                                    width="100%",
+                                    height="168px",
+                                    object_fit="cover",
+                                    display="block",
+                                ),
+                                class_name="proj-cf-in",
                             ),
-                            rolling_link(
-                                "PROFILE →",
-                                href=honor.verify_url,
-                                is_external=False,
-                                hover_color=cfg.accent_color,
-                                style={**MONO_LABEL, "font_weight": "700"},
+                            class_name="proj-cf proj-cf-sm",
+                        ),
+                        padding="12px 12px 0 12px",
+                    ),
+                ),
+                rx.flex(
+                    rx.flex(
+                        rx.text(
+                            f"CRED | {honor.index}",
+                            style={
+                                **MONO_LABEL,
+                                "color": cfg.accent_color,
+                                "font_weight": "700",
+                            },
+                        ),
+                        rx.text(
+                            f"{honor.category} · {honor.year}",
+                            style=MONO_LABEL,
+                        ),
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        gap="6px",
+                    ),
+                    rx.heading(
+                        honor.title,
+                        size="5",
+                        letter_spacing="-0.02em",
+                        margin_top="12px",
+                        line_height="1.25",
+                    ),
+                    rx.text(
+                        honor.issuer,
+                        style={
+                            **MONO_LABEL,
+                            "color": COLORS["ink"],
+                            "font_weight": "700",
+                            "margin_top": "8px",
+                        },
+                    ),
+                    rx.text(
+                        honor.summary,
+                        color=COLORS["muted"],
+                        font_size="0.9rem",
+                        line_height="1.6",
+                        margin_top="10px",
+                    ),
+                    rx.flex(
+                        rx.box(
+                            rx.box(
+                                rx.text(
+                                    honor.metric,
+                                    style={
+                                        **MONO_LABEL,
+                                        "color": cfg.accent_color,
+                                        "font_weight": "700",
+                                    },
+                                ),
+                                class_name="proj-cf-in",
+                                padding="4px 10px",
+                            ),
+                            class_name="proj-cf proj-tag is-surface",
+                        ),
+                        rx.cond(
+                            honor.verify_url != "",
+                            rx.cond(
+                                honor.verify_url.startswith("http"),
+                                rolling_link(
+                                    "VERIFY ↗",
+                                    href=honor.verify_url,
+                                    is_external=True,
+                                    hover_color=cfg.accent_color,
+                                    style={**MONO_LABEL, "font_weight": "700"},
+                                ),
+                                rolling_link(
+                                    "PROFILE →",
+                                    href=honor.verify_url,
+                                    is_external=False,
+                                    hover_color=cfg.accent_color,
+                                    style={**MONO_LABEL, "font_weight": "700"},
+                                ),
                             ),
                         ),
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        gap="8px",
+                        margin_top="auto",
+                        padding_top="18px",
+                        border_top=f"1px solid {COLORS['border']}",
                     ),
-                    justify="between",
-                    align="center",
-                    wrap="wrap",
-                    gap="8px",
-                    margin_top="18px",
-                    padding_top="14px",
-                    border_top=f"1px solid {COLORS['border']}",
+                    direction="column",
+                    padding="22px",
+                    flex="1",
+                    width="100%",
                 ),
-                padding="22px",
+                class_name="proj-cf-in",
             ),
-            border=f"1px solid {COLORS['ink']}",
-            border_radius="0px",
-            background_color=COLORS["bg"],
-            height="100%",
+            class_name="proj-cf proj-card",
         ),
         layout_id=f"honor-{honor.id}",
+        style={"height": "100%"},
     )
 
 
@@ -456,167 +480,151 @@ def case_study_modal() -> rx.Component:
     return rx.cond(
         PortfolioState.has_active_project,
         rx.box(
-            # Kotak Konten Pop-Up (klik di dalam tidak menutup; wheel/touch scroll di-isolasi dari Lenis)
+            # Kotak Konten Pop-Up (tl-br chamfer frame, hidden scrollbar, scroll terisolasi dari Lenis)
             rx.box(
-                # Modal Top Strip
-                rx.flex(
+                rx.box(
+                    # Modal Top Strip
+                    rx.flex(
+                        rx.text(
+                            f"CASE DOSSIER | {p.index} — {p.category}",
+                            style={
+                                **MONO_LABEL,
+                                "color": cfg.accent_color,
+                                "font_weight": "700",
+                            },
+                        ),
+                        rx.box(
+                            rx.box(
+                                interactive_button(
+                                    "TUTUP",
+                                    on_click=PortfolioState.close_project,
+                                    class_name="proj-chip-btn",
+                                    style={"padding": "6px 14px", "min_height": "32px"},
+                                ),
+                                class_name="proj-cf-in",
+                            ),
+                            class_name="proj-cf proj-chip",
+                        ),
+                        justify="between",
+                        align="center",
+                        gap="12px",
+                        wrap="wrap",
+                        padding_bottom="16px",
+                        border_bottom=f"1px solid {COLORS['ink']}",
+                    ),
+                    # Visual / Media Preview Banner (sinkron dengan Admin)
+                    rx.box(
+                        rx.box(
+                            project_visual_artwork(
+                                project_id=p.id,
+                                index=p.index,
+                                accent_color=cfg.accent_color,
+                                media_type=p.media_type,
+                                media_url=p.media_url,
+                                chart_preset=p.chart_preset,
+                            ),
+                            class_name="proj-cf-in",
+                            height="clamp(145px, 28dvh, 220px)",
+                            width="100%",
+                        ),
+                        class_name="proj-cf proj-cf-sm",
+                        width="100%",
+                        margin_top="18px",
+                    ),
+                    # Title & Metric
+                    rx.heading(
+                        p.title,
+                        size="7",
+                        letter_spacing="-0.03em",
+                        margin_top="20px",
+                    ),
                     rx.text(
-                        f"CASE DOSSIER | {p.index} — {p.category}",
+                        p.metric_badge,
                         style={
                             **MONO_LABEL,
                             "color": cfg.accent_color,
-                            "font_weight": "700",
+                            "margin_top": "6px",
                         },
                     ),
-                    interactive_button(
-                        "TUTUP",
-                        on_click=PortfolioState.close_project,
-                        style={
-                            **MONO_LABEL,
-                            "padding": "6px 14px",
-                            "border": f"1px solid {COLORS['ink']}",
-                            "background_color": COLORS["bg"],
-                            "color": COLORS["ink"],
-                            "cursor": "pointer",
-                            "border_radius": "0px",
-                        },
-                    ),
-                    justify="between",
-                    align="center",
-                    padding_bottom="16px",
-                    border_bottom=f"1px solid {COLORS['ink']}",
-                ),
-                # Visual / Media Preview Banner (sinkron dengan Admin)
-                rx.box(
-                    project_visual_artwork(
-                        project_id=p.id,
-                        index=p.index,
-                        accent_color=cfg.accent_color,
-                        media_type=p.media_type,
-                        media_url=p.media_url,
-                        chart_preset=p.chart_preset,
-                    ),
-                    height="220px",
-                    width="100%",
-                    margin_top="18px",
-                    border=f"1px solid {COLORS['ink']}",
-                    overflow="hidden",
-                ),
-                # Title & Metric
-                rx.heading(
-                    p.title,
-                    size="7",
-                    letter_spacing="-0.03em",
-                    margin_top="20px",
-                ),
-                rx.text(
-                    p.metric_badge,
-                    style={
-                        **MONO_LABEL,
-                        "color": cfg.accent_color,
-                        "margin_top": "6px",
-                    },
-                ),
-                # Structured 3-Part Editorial Breakdown
-                rx.grid(
-                    rx.box(
-                        rx.text("01 | MASALAH", style=MONO_LABEL),
-                        rx.text(
-                            p.problem,
-                            margin_top="8px",
-                            line_height="1.65",
-                            font_size="0.95rem",
-                        ),
-                        padding_top="18px",
-                        border_top=f"1px solid {COLORS['border']}",
-                    ),
-                    rx.box(
-                        rx.text("02 | ARSITEKTUR", style=MONO_LABEL),
-                        rx.text(
-                            p.architecture,
-                            margin_top="8px",
-                            line_height="1.65",
-                            font_size="0.95rem",
-                        ),
-                        padding_top="18px",
-                        border_top=f"1px solid {COLORS['border']}",
-                    ),
-                    columns=rx.breakpoints(initial="1", md="2"),
-                    gap="24px",
-                    margin_top="22px",
-                ),
-                rx.box(
-                    rx.text(
-                        "03 | HASIL TERUKUR",
-                        style={**MONO_LABEL, "color": COLORS["ink"]},
-                    ),
-                    rx.text(
-                        p.impact,
-                        margin_top="6px",
-                        line_height="1.65",
-                        font_weight="500",
-                    ),
-                    margin_top="22px",
-                    padding="18px",
-                    background_color=COLORS["surface"],
-                    border=f"1px solid {COLORS['ink']}",
-                ),
-                # Footer: Tech Stack + Interactive Demo Link + Source Repository (GitHub)
-                rx.flex(
-                    rx.flex(
-                        rx.foreach(
-                            p.stack,
-                            lambda tag: rx.box(
-                                rx.text(tag, style=MONO_LABEL),
-                                border=f"1px solid {COLORS['border']}",
-                                padding="4px 10px",
-                            ),
-                        ),
-                        wrap="wrap",
-                        gap="8px",
-                    ),
-                    rx.flex(
-                        rx.cond(
-                            (PortfolioState.active_project_detail_url != "")
-                            & (p.demo_url != PortfolioState.active_project_detail_url),
-                            rolling_link(
-                                "FULL CASE STUDY →",
-                                href=PortfolioState.active_project_detail_url,
-                                is_external=False,
-                                hover_color=cfg.accent_color,
-                                style={
-                                    **MONO_LABEL,
-                                    "color": cfg.accent_color,
-                                    "font_weight": "700",
-                                },
-                            ),
-                        ),
-                        rx.cond(
-                            p.demo_url != "",
-                            rx.cond(
-                                p.demo_url.startswith("http"),
-                                rolling_link(
-                                    rx.cond(
-                                        p.demo_label != "",
-                                        f"{p.demo_label} ↗",
-                                        "LIVE APP ↗",
-                                    ),
-                                    href=p.demo_url,
-                                    is_external=True,
-                                    hover_color=cfg.accent_color,
-                                    style={
-                                        **MONO_LABEL,
-                                        "color": cfg.accent_color,
-                                        "font_weight": "700",
-                                    },
+                    # Structured 3-Part Editorial Breakdown (cross-cut inner panels)
+                    rx.grid(
+                        rx.box(
+                            rx.box(
+                                rx.text("01 | MASALAH", style=MONO_LABEL),
+                                rx.text(
+                                    p.problem,
+                                    margin_top="8px",
+                                    line_height="1.65",
+                                    font_size="0.95rem",
                                 ),
-                                rolling_link(
-                                    rx.cond(
-                                        p.demo_label != "",
-                                        f"{p.demo_label} →",
-                                        "INTERACTIVE VIEW →",
+                                class_name="proj-cf-in",
+                                padding="16px",
+                            ),
+                            class_name="proj-cf proj-cf-xs",
+                            style={"--pc-bg": COLORS["bg"]},
+                        ),
+                        rx.box(
+                            rx.box(
+                                rx.text("02 | ARSITEKTUR", style=MONO_LABEL),
+                                rx.text(
+                                    p.architecture,
+                                    margin_top="8px",
+                                    line_height="1.65",
+                                    font_size="0.95rem",
+                                ),
+                                class_name="proj-cf-in",
+                                padding="16px",
+                            ),
+                            class_name="proj-cf proj-cf-xs",
+                            style={"--pc-bg": COLORS["bg"]},
+                        ),
+                        columns=rx.breakpoints(initial="1", md="2"),
+                        gap="16px",
+                        margin_top="20px",
+                    ),
+                    rx.box(
+                        rx.box(
+                            rx.text(
+                                "03 | HASIL TERUKUR",
+                                style={**MONO_LABEL, "color": COLORS["ink"]},
+                            ),
+                            rx.text(
+                                p.impact,
+                                margin_top="6px",
+                                line_height="1.65",
+                                font_weight="500",
+                            ),
+                            class_name="proj-cf-in",
+                            padding="18px",
+                        ),
+                        class_name="proj-cf proj-cf-sm",
+                        style={"--pc-bg": COLORS["surface"]},
+                        margin_top="18px",
+                    ),
+                    # Footer: Tech Stack + Interactive Demo Link + Source Repository (GitHub)
+                    rx.flex(
+                        rx.flex(
+                            rx.foreach(
+                                p.stack,
+                                lambda tag: rx.box(
+                                    rx.box(
+                                        rx.text(tag, style=MONO_LABEL),
+                                        class_name="proj-cf-in",
+                                        padding="4px 10px",
                                     ),
-                                    href=p.demo_url,
+                                    class_name="proj-cf proj-tag",
+                                ),
+                            ),
+                            wrap="wrap",
+                            gap="8px",
+                        ),
+                        rx.flex(
+                            rx.cond(
+                                (PortfolioState.active_project_detail_url != "")
+                                & (p.demo_url != PortfolioState.active_project_detail_url),
+                                rolling_link(
+                                    "FULL CASE STUDY →",
+                                    href=PortfolioState.active_project_detail_url,
                                     is_external=False,
                                     hover_color=cfg.accent_color,
                                     style={
@@ -626,58 +634,87 @@ def case_study_modal() -> rx.Component:
                                     },
                                 ),
                             ),
-                        ),
-                        rx.cond(
-                            p.repo_url != "",
-                            rolling_link(
-                                "SOURCE REPOSITORY",
-                                href=p.repo_url,
-                                is_external=True,
-                                hover_color=cfg.accent_color,
-                                style={
-                                    **MONO_LABEL,
-                                    "color": COLORS["ink"],
-                                    "font_weight": "700",
-                                },
+                            rx.cond(
+                                p.demo_url != "",
+                                rx.cond(
+                                    p.demo_url.startswith("http"),
+                                    rolling_link(
+                                        rx.cond(
+                                            p.demo_label != "",
+                                            f"{p.demo_label} ↗",
+                                            "LIVE APP ↗",
+                                        ),
+                                        href=p.demo_url,
+                                        is_external=True,
+                                        hover_color=cfg.accent_color,
+                                        style={
+                                            **MONO_LABEL,
+                                            "color": cfg.accent_color,
+                                            "font_weight": "700",
+                                        },
+                                    ),
+                                    rolling_link(
+                                        rx.cond(
+                                            p.demo_label != "",
+                                            f"{p.demo_label} →",
+                                            "INTERACTIVE VIEW →",
+                                        ),
+                                        href=p.demo_url,
+                                        is_external=False,
+                                        hover_color=cfg.accent_color,
+                                        style={
+                                            **MONO_LABEL,
+                                            "color": cfg.accent_color,
+                                            "font_weight": "700",
+                                        },
+                                    ),
+                                ),
                             ),
+                            rx.cond(
+                                p.repo_url != "",
+                                rolling_link(
+                                    "SOURCE REPOSITORY",
+                                    href=p.repo_url,
+                                    is_external=True,
+                                    hover_color=cfg.accent_color,
+                                    style={
+                                        **MONO_LABEL,
+                                        "color": COLORS["ink"],
+                                        "font_weight": "700",
+                                    },
+                                ),
+                            ),
+                            gap="18px",
+                            align="center",
+                            wrap="wrap",
                         ),
-                        gap="18px",
+                        justify="between",
                         align="center",
                         wrap="wrap",
+                        gap="16px",
+                        margin_top="24px",
+                        padding_top="16px",
+                        border_top=f"1px solid {COLORS['border']}",
                     ),
-                    justify="between",
-                    align="center",
-                    wrap="wrap",
-                    gap="16px",
-                    margin_top="24px",
-                    padding_top="16px",
-                    border_top=f"1px solid {COLORS['border']}",
+                    class_name="proj-cf-in proj-modal-scroll",
+                    custom_attrs={"data-lenis-prevent": ""},
                 ),
                 on_click=rx.stop_propagation,
-                max_width="760px",
-                width="100%",
-                max_height="88vh",
-                overflow_y="auto",
-                overscroll_behavior="contain",
-                background_color=COLORS["bg"],
-                border=f"1px solid {COLORS['ink']}",
-                box_shadow="none",
-                border_radius="0px",
-                padding="36px",
-                cursor="default",
+                class_name="proj-cf proj-modal-shell",
                 custom_attrs={"data-lenis-prevent": ""},
             ),
             # Backdrop Area Luar (klik di sini menutup pop-up)
             on_click=PortfolioState.close_project,
+            class_name="proj-modal-backdrop",
             position="fixed",
             inset="0",
-            background_color="rgba(18, 18, 18, 0.45)",
+            background_color="rgba(18, 18, 18, 0.48)",
             backdrop_filter="blur(6px)",
             z_index="130",
             display="flex",
             align_items="center",
             justify_content="center",
-            padding="24px",
+            padding="clamp(10px, 3vw, 24px)",
             overflow_y="auto",
             overscroll_behavior="contain",
             cursor="pointer",
@@ -689,44 +726,31 @@ def case_study_modal() -> rx.Component:
 def credentials_view_toggle() -> rx.Component:
     is_cards = PortfolioState.credentials_view_mode == "cards"
     is_list = PortfolioState.credentials_view_mode == "list"
-    return rx.flex(
-        interactive_button(
-            "01 | INDEX",
-            on_click=PortfolioState.set_credentials_view_mode("list"),
-            style={
-                **MONO_LABEL,
-                "padding": "9px 14px",
-                "min_height": "40px",
-                "white_space": "nowrap",
-                "cursor": "pointer",
-                "border_radius": "0px",
-                "border": "none",
-                "background_color": rx.cond(is_list, COLORS["ink"], "transparent"),
-                "color": rx.cond(is_list, COLORS["bg"], COLORS["ink"]),
-            },
+    return rx.box(
+        rx.box(
+            interactive_button(
+                "01 | INDEX",
+                on_click=PortfolioState.set_credentials_view_mode("list"),
+                class_name="proj-seg-btn",
+                style={
+                    "background_color": rx.cond(is_list, cfg.accent_color, "transparent"),
+                    "color": rx.cond(is_list, "#F4F3EF", COLORS["ink"]),
+                    "font_weight": rx.cond(is_list, "700", "500"),
+                },
+            ),
+            interactive_button(
+                "02 | CARDS",
+                on_click=PortfolioState.set_credentials_view_mode("cards"),
+                class_name="proj-seg-btn",
+                style={
+                    "background_color": rx.cond(is_cards, cfg.accent_color, "transparent"),
+                    "color": rx.cond(is_cards, "#F4F3EF", COLORS["ink"]),
+                    "font_weight": rx.cond(is_cards, "700", "500"),
+                },
+            ),
+            class_name="proj-cf-in",
         ),
-        interactive_button(
-            "02 | CARDS",
-            on_click=PortfolioState.set_credentials_view_mode("cards"),
-            style={
-                **MONO_LABEL,
-                "padding": "9px 14px",
-                "min_height": "40px",
-                "white_space": "nowrap",
-                "cursor": "pointer",
-                "border_radius": "0px",
-                "border": "none",
-                "border_left": f"1px solid {COLORS['ink']}",
-                "background_color": rx.cond(is_cards, COLORS["ink"], "transparent"),
-                "color": rx.cond(is_cards, COLORS["bg"], COLORS["ink"]),
-            },
-        ),
-        border=f"1px solid {COLORS['ink']}",
-        align="stretch",
-        wrap="nowrap",
-        max_width="100%",
-        width="fit-content",
-        flex_shrink="0",
+        class_name="proj-cf proj-seg",
     )
 
 
@@ -773,16 +797,14 @@ def _credentials_section() -> rx.Component:
                         PortfolioState.honors,
                         honor_credential_card,
                     ),
-                    columns=rx.breakpoints(initial="1", md="3"),
+                    columns=rx.breakpoints(initial="1", sm="2", lg="3"),
                     gap="22px",
                 ),
             ),
             id="credentials",
             margin_top=rx.cond(is_only_credentials, "32px", "72px"),
             padding_top=rx.cond(is_only_credentials, "0px", "44px"),
-            border_top=rx.cond(
-                is_only_credentials, "none", f"1px solid {COLORS['ink']}"
-            ),
+            border_top="none",
         ),
     )
 
@@ -796,67 +818,105 @@ def projects_page() -> rx.Component:
                 navbar("/projects"),
                 page_transition(
                     rx.box(
-                        rx.text("ARCHIVE & CASE STUDIES", style=MONO_LABEL),
+                        # Continuous unbroken PCB circuit synced across Header -> Filters -> Grid -> Credentials
+                        page_circuit_overlay(accent_color=cfg.accent_color),
+                        # Content layer intentionally omits z-index so CredentialListShowcase fixed preview (z=70) stays above pixel canvas (z=15)
                         rx.box(
-                            wave_text_reveal(
-                                lines=["Selected Projects & Audits"],
-                                accent_word="Projects",
-                                accent_color=cfg.accent_color,
-                                delay=0.14,
-                            ),
-                            margin_top="10px",
-                        ),
-                        rx.flex(
-                            rx.flex(
-                                *[filter_chip(cat) for cat in CATEGORIES],
-                                gap="8px",
-                                wrap="wrap",
-                            ),
-                            view_mode_toggle(),
-                            justify="between",
-                            align="center",
-                            wrap="wrap",
-                            gap="16px",
-                            margin_top="28px",
-                            padding_bottom="20px",
-                            border_bottom=f"1px solid {COLORS['border']}",
-                        ),
-                        # Daftar Proyek (tampil saat All, Data, atau Web App)
-                        rx.cond(
-                            PortfolioState.selected_category != "Credentials",
-                            rx.cond(
-                                is_descriptive,
-                                rx.grid(
-                                    rx.foreach(
-                                        PortfolioState.filtered_projects,
-                                        descriptive_project_card,
+                            rx.box(
+                                rx.flex(
+                                    rx.text(
+                                        "ARCHIVE & CASE STUDIES · AUDITS",
+                                        style=MONO_LABEL,
                                     ),
-                                    columns=rx.breakpoints(initial="1", md="2"),
-                                    gap="28px",
-                                    margin_top="32px",
+                                    rx.text(
+                                        "INTERACTIVE PIXEL HEADER",
+                                        style={
+                                            **MONO_LABEL,
+                                            "color": cfg.accent_color,
+                                            "font_weight": "600",
+                                        },
+                                    ),
+                                    justify="between",
+                                    align="center",
+                                    wrap="wrap",
+                                    gap="10px",
+                                ),
+                                rx.heading(
+                                    "Selected Projects & Audits",
+                                    as_="h1",
+                                    class_name="sr-only",
                                 ),
                                 rx.box(
-                                    rx.foreach(
-                                        PortfolioState.filtered_projects,
-                                        visual_masonry_tile,
+                                    jumbo_pixel_hero(
+                                        lines=["SELECTED", "PROJECTS"],
+                                        accent_word="PROJECTS",
+                                        accent_color=cfg.accent_color,
+                                        sub=5,
+                                        max_height_px=240,
                                     ),
-                                    display="grid",
-                                    grid_template_columns=rx.breakpoints(
-                                        initial="1fr",
-                                        sm="repeat(2, minmax(0, 1fr))",
-                                        lg="repeat(3, minmax(0, 1fr))",
+                                    margin_top="14px",
+                                ),
+                                custom_attrs={"data-hero-circuit-host": "true"},
+                            ),
+                            rx.flex(
+                                rx.flex(
+                                    *[filter_chip(cat) for cat in CATEGORIES],
+                                    gap="8px",
+                                    wrap="wrap",
+                                ),
+                                view_mode_toggle(),
+                                justify="between",
+                                align="center",
+                                wrap="wrap",
+                                gap="16px",
+                                margin_top="clamp(18px, 3vh, 28px)",
+                                padding_bottom="20px",
+                                border_bottom=f"1px solid {COLORS['border']}",
+                            ),
+                            # Daftar Proyek (tampil saat All, Data, atau Web App)
+                            rx.cond(
+                                PortfolioState.selected_category != "Credentials",
+                                rx.cond(
+                                    is_descriptive,
+                                    rx.grid(
+                                        rx.foreach(
+                                            PortfolioState.filtered_projects,
+                                            descriptive_project_card,
+                                        ),
+                                        columns=rx.breakpoints(initial="1", md="2"),
+                                        gap="28px",
+                                        margin_top="32px",
                                     ),
-                                    grid_auto_rows="165px",
-                                    grid_auto_flow="dense",
-                                    gap="24px",
-                                    margin_top="32px",
+                                    rx.box(
+                                        rx.foreach(
+                                            PortfolioState.filtered_projects,
+                                            visual_masonry_tile,
+                                        ),
+                                        display="grid",
+                                        grid_template_columns=rx.breakpoints(
+                                            initial="1fr",
+                                            sm="repeat(2, minmax(0, 1fr))",
+                                            lg="repeat(3, minmax(0, 1fr))",
+                                        ),
+                                        grid_auto_rows="165px",
+                                        grid_auto_flow="dense",
+                                        gap="24px",
+                                        margin_top="32px",
+                                    ),
                                 ),
                             ),
+                            # Credentials (default di bawah saat All, dan tampil di atas saat filter Credentials dipilih)
+                            _credentials_section(),
+                            position="relative",
+                            padding_y="clamp(36px, 6vh, 64px)",
+                            style=CONTAINER_STYLE,
                         ),
-                        # Credentials (default di bawah saat All, dan tampil di atas saat filter Credentials dipilih)
-                        _credentials_section(),
-                        padding_y="64px",
-                        style=CONTAINER_STYLE,
+                        position="relative",
+                        overflow="clip",
+                        background_color="var(--theme-bg, #F4F3EF)",
+                        width="100%",
+                        min_height="calc(100dvh - 64px)",
+                        custom_attrs={"data-page-circuit-host": "true"},
                     ),
                     page_key="projects",
                 ),

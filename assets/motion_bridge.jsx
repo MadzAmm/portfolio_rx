@@ -78,14 +78,21 @@ function computePerceptualTheme(intensity, accentColor = currentCmsAccent) {
 }
 
 function applyThemeIntensity(intensity, accentColor = currentCmsAccent) {
-  if (accentColor) {
-    currentCmsAccent = accentColor;
+  const rawAccent = typeof accentColor === 'string' ? accentColor.trim() : '';
+  if (
+    /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
+      rawAccent,
+    ) ||
+    /^(rgb|hsl)a?\(/i.test(rawAccent)
+  ) {
+    currentCmsAccent = rawAccent;
   }
   if (typeof document === 'undefined') {
     return computePerceptualTheme(0, currentCmsAccent);
   }
   const theme = computePerceptualTheme(intensity, currentCmsAccent);
   const root = document.documentElement;
+  root.style.setProperty('--theme-intensity', String(Number(intensity) || 0));
   root.style.setProperty('--theme-bg', theme.bg);
   root.style.setProperty('--theme-surface', theme.surface);
   root.style.setProperty('--theme-ink', theme.ink);
@@ -125,13 +132,24 @@ function navigateSpa(href, onBeforeNavigate) {
 /**
 - LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
  */
-export function SmoothScrollProvider({ children }) {
+export function SmoothScrollProvider({ children, accentColor = '' }) {
+  useEffect(() => {
+    if (typeof window === 'undefined' || !accentColor) return;
+    const saved = localStorage.getItem('mhd_theme_intensity');
+    applyThemeIntensity(saved !== null ? Number(saved) : 0, accentColor);
+  }, [accentColor]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.scrollTo(0, 0);
 
+    window.__applyMhdTheme = (raw) =>
+      applyThemeIntensity(raw, currentCmsAccent);
     const saved = localStorage.getItem('mhd_theme_intensity');
-    applyThemeIntensity(saved !== null ? Number(saved) : 0);
+    applyThemeIntensity(
+      saved !== null ? Number(saved) : 0,
+      accentColor || currentCmsAccent,
+    );
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -809,6 +827,7 @@ export function HudNavbar({
   ctaHref = '',
   accentColor = '#D94E28',
   socialLinks = [],
+  statusText = '',
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -922,6 +941,9 @@ export function HudNavbar({
   ];
 
   const navLinks = items && items.length > 0 ? items : fallbackLinks;
+  const cleanStatusText = String(statusText || '')
+    .replace(/^[●•\s]+/, '')
+    .trim();
   const totalPagesStr = String(navLinks.length).padStart(2, '0');
   const currentMatchIdx = navLinks.findIndex((it) => it.href === activePath);
   const currentNav =
@@ -1179,7 +1201,7 @@ export function HudNavbar({
                 margin: '0 auto',
                 padding: '16px 0',
               }}>
-              <div>
+              <div onMouseLeave={() => setHoveredIdx(null)}>
                 {navLinks.map((item, idx) => {
                   const isHovered = hoveredIdx === idx;
                   return (
@@ -1193,7 +1215,6 @@ export function HudNavbar({
                         href={item.href}
                         className='hud-curtain-row'
                         onMouseEnter={() => setHoveredIdx(idx)}
-                        onMouseLeave={() => setHoveredIdx(null)}
                         onClick={(e) => {
                           if (isInternalPath(item.href)) {
                             e.preventDefault();
@@ -1282,6 +1303,9 @@ export function HudNavbar({
                     border: '1px solid #2A2A27',
                     backgroundColor: 'rgba(18, 18, 18, 0.88)',
                     padding: 'clamp(16px, 3vw, 30px)',
+                    minHeight: 'clamp(190px, 26vh, 250px)',
+                    display: 'flex',
+                    flexDirection: 'column',
                   }}>
                   <div
                     style={{
@@ -1309,13 +1333,14 @@ export function HudNavbar({
                       color: '#A8A8A2',
                       lineHeight: 1.6,
                       marginTop: '10px',
+                      marginBottom: '16px',
                     }}>
                     {activeNavMeta.desc ||
                       'Navigasi langsung ke bagian terkait.'}
                   </p>
                   <div
                     style={{
-                      marginTop: '16px',
+                      marginTop: 'auto',
                       paddingTop: '12px',
                       borderTop: '1px solid #2A2A27',
                       display: 'flex',
@@ -1355,7 +1380,11 @@ export function HudNavbar({
                 fontSize: '11px',
                 color: '#8C8C84',
               }}>
-              <span>● OPEN FOR DATA ANALYST & FULL-STACK ROLES</span>
+              {cleanStatusText ? (
+                <span>● {cleanStatusText}</span>
+              ) : (
+                <span aria-hidden='true' />
+              )}
               {Array.isArray(socialLinks) &&
                 socialLinks.filter(
                   (s) => s && typeof s.url === 'string' && s.url.trim(),
@@ -2353,6 +2382,69 @@ const PIXEL_GLYPHS = {
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0],
   ],
+  ',': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+  ],
+  '!': [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  '?': [
+    [0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1],
+    [0, 0, 0, 0, 1],
+    [0, 0, 1, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+  ],
+  "'": [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  ':': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  '/': [
+    [0, 0, 0, 0, 1],
+    [0, 0, 0, 1, 0],
+    [0, 0, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+  ],
+  '+': [
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
 };
 
 /**
@@ -2364,6 +2456,9 @@ export function JumboPixelHero({
   accentWord = 'AUDE',
   accentColor = '#D94E28',
   enableScroll = true,
+  sub = 10,
+  maxHeightPx = 0,
+  autoWrap = false,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -2391,14 +2486,20 @@ export function JumboPixelHero({
     setPortalTarget(findPortalTarget());
   }, []);
 
-  // Sync canvas colors whenever theme intensity slider changes
+  // Sync canvas colors whenever theme intensity slider OR CMS accent changes
   useEffect(() => {
-    const syncColors = () => {
+    const syncColors = (e) => {
       if (typeof window === 'undefined') return;
+      const detailTheme = e && e.detail && e.detail.theme;
       const styles = getComputedStyle(document.documentElement);
-      const inkVal = styles.getPropertyValue('--theme-ink').trim() || '#121212';
+      const inkVal =
+        (detailTheme && detailTheme.ink) ||
+        styles.getPropertyValue('--theme-ink').trim() ||
+        '#121212';
       const accVal =
-        styles.getPropertyValue('--theme-accent').trim() || accentColor;
+        (detailTheme && detailTheme.accent) ||
+        styles.getPropertyValue('--theme-accent').trim() ||
+        accentColor;
       colorsRef.current = { ink: inkVal, accent: accVal };
     };
     syncColors();
@@ -2407,17 +2508,112 @@ export function JumboPixelHero({
   }, [accentColor]);
 
   // Precompute 10x subdivided micro-pixel coordinates (stroke thickness = 10 micro-pixels)
+  const effSub = Math.max(3, Math.min(12, Math.round(Number(sub) || 10)));
+  const effMaxH = Math.max(0, Number(maxHeightPx) || 0);
+  const linesKey = Array.isArray(lines)
+    ? lines.map((l) => String(l ?? '')).join('\u0000')
+    : String(lines ?? '');
+
   const matrixData = useMemo(() => {
-    const SUB = 10; // 10x10 micro-pixels per base glyph cell -> 10-pixel stroke thickness
-    const CHAR_COLS = 5 * SUB; // 50 cols per char
-    const CHAR_ROWS = 7 * SUB; // 70 rows per char
-    const CHAR_GAP_UNITS = 10; // 10 micro-pixel gap between letters
-    const LINE_GAP_UNITS = 16; // 16 micro-pixel gap between lines
+    const SUB = effSub; // subdivided micro-pixels per base glyph cell
+    const CHAR_COLS = 5 * SUB;
+    const CHAR_ROWS = 7 * SUB;
+    const CHAR_GAP_UNITS = SUB;
+    const LINE_GAP_UNITS = Math.round(SUB * 1.6);
+
+    const rawLines = linesKey
+      ? linesKey
+          .split('\u0000')
+          .map((s) => s.trim().replace(/\s+/g, ' ').toUpperCase())
+          .filter(Boolean)
+      : [];
+
+    let renderLines = rawLines;
+    if (autoWrap && rawLines.length === 1) {
+      const full = rawLines[0];
+      const words = full.split(' ');
+      if (words.length >= 2 && full.length > 10) {
+        if (full.length <= 24 || words.length === 2) {
+          let best = [full];
+          let bestScore = Infinity;
+          for (let k = 1; k < words.length; k++) {
+            const l1 = words.slice(0, k).join(' ');
+            const l2 = words.slice(k).join(' ');
+            const score =
+              Math.max(l1.length, l2.length) * 100 +
+              Math.abs(l1.length - l2.length);
+            if (score < bestScore) {
+              bestScore = score;
+              best = [l1, l2];
+            }
+          }
+          renderLines = best;
+        } else {
+          const targetRows = Math.min(3, Math.ceil(full.length / 13));
+          const targetLen = Math.ceil(full.length / targetRows);
+          const wrapped = [];
+          let cur = '';
+          words.forEach((w) => {
+            if (!cur) {
+              cur = w;
+            } else if (
+              cur.length + 1 + w.length <= targetLen + 2 ||
+              wrapped.length >= targetRows - 1
+            ) {
+              cur += ` ${w}`;
+            } else {
+              wrapped.push(cur);
+              cur = w;
+            }
+          });
+          if (cur) wrapped.push(cur);
+          renderLines = wrapped;
+        }
+      }
+    }
+
+    // Word-level accent mask when autoWrap is active (Home & /projects stay line-exact)
+    let accentMask = null;
+    if (autoWrap && renderLines.length > 0) {
+      const joined = renderLines.join(' ');
+      const target = String(accentWord || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toUpperCase();
+      accentMask = new Array(joined.length).fill(false);
+      if (target) {
+        const isWordChar = (c) => /[A-Z0-9]/.test(c);
+        let searchFrom = 0;
+        let matched = false;
+        while (searchFrom <= joined.length - target.length) {
+          const idx = joined.indexOf(target, searchFrom);
+          if (idx === -1) break;
+          const endIdx = idx + target.length;
+          const beforeOk =
+            idx === 0 || !isWordChar(target[0]) || !isWordChar(joined[idx - 1]);
+          const afterOk =
+            endIdx === joined.length ||
+            !isWordChar(target[target.length - 1]) ||
+            !isWordChar(joined[endIdx]);
+          if (beforeOk && afterOk) {
+            for (let k = idx; k < endIdx; k++) accentMask[k] = true;
+            matched = true;
+          }
+          searchFrom = idx + 1;
+        }
+        if (!matched) {
+          const idx = joined.indexOf(target);
+          if (idx !== -1) {
+            for (let k = idx; k < idx + target.length; k++) accentMask[k] = true;
+          }
+        }
+      }
+    }
 
     const activePixels = [];
     let maxCols = 0;
 
-    lines.forEach((word) => {
+    renderLines.forEach((word) => {
       const chars = word.split('');
       const lineWidthUnits =
         chars.length * CHAR_COLS +
@@ -2426,20 +2622,26 @@ export function JumboPixelHero({
     });
 
     const totalRows =
-      lines.length * CHAR_ROWS + Math.max(0, lines.length - 1) * LINE_GAP_UNITS;
+      renderLines.length * CHAR_ROWS +
+      Math.max(0, renderLines.length - 1) * LINE_GAP_UNITS;
 
     let idCounter = 0;
-    lines.forEach((word, lineIdx) => {
-      const chars = String(word).toUpperCase().split('');
+    let charCursor = 0;
+    renderLines.forEach((word, lineIdx) => {
+      const chars = word.split('');
       const isAccentLine =
-        String(word).trim().toUpperCase() ===
+        word.trim().toUpperCase() ===
         String(accentWord || '')
           .trim()
           .toUpperCase();
       const yOffsetUnits = lineIdx * (CHAR_ROWS + LINE_GAP_UNITS);
 
       chars.forEach((ch, charIdx) => {
-        const glyph = PIXEL_GLYPHS[ch] || PIXEL_GLYPHS['A'];
+        const isAccentChar = accentMask
+          ? Boolean(accentMask[charCursor + charIdx])
+          : isAccentLine;
+        const glyph = PIXEL_GLYPHS[ch] || PIXEL_GLYPHS[' '];
+        if (!glyph) return;
         const xOffsetUnits = charIdx * (CHAR_COLS + CHAR_GAP_UNITS);
 
         for (let r = 0; r < 7; r++) {
@@ -2481,14 +2683,14 @@ export function JumboPixelHero({
                 activePixels.push({
                   gx,
                   gy,
-                  isAccent: isAccentLine,
+                  isAccent: isAccentChar,
                   scatterX: Math.cos(angle) * scatterDist,
                   scatterY: Math.sin(angle) * scatterDist,
                   delayFactor: centerDist * 0.42 + h1 * 0.14,
                   exitX: Math.cos(radialAngle) * exitDist,
                   exitY: Math.sin(radialAngle) * exitDist - (28 + h2 * 64),
                   breakStart,
-                  isEmber: isAccentLine || h2 > 0.36,
+                  isEmber: isAccentChar || h2 > 0.36,
                   isGlow: h1 > 0.74, // ~26% piksel jadi halo berpendar (tetap ringan 60fps)
                   flickerPhase: h2 * Math.PI * 2,
                   flickerSpeed: 2.2 + h1 * 2.6,
@@ -2499,10 +2701,11 @@ export function JumboPixelHero({
           }
         }
       });
+      charCursor += chars.length + 1;
     });
 
     return { activePixels, maxCols, totalRows };
-  }, [lines, accentWord]);
+  }, [linesKey, accentWord, effSub, autoWrap]);
 
   // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
   useEffect(() => {
@@ -2593,15 +2796,23 @@ export function JumboPixelHero({
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
-      width = Math.max(240, rect.width);
+      width = Math.max(200, rect.width);
 
       const maxByWidth = (width - 8) / Math.max(1, matrixData.maxCols);
       const isShortLandscape =
         window.innerHeight < 540 && window.innerWidth > window.innerHeight;
-      const maxByHeight = isShortLandscape
-        ? Math.max(130, window.innerHeight * 0.44 - 20) /
-          Math.max(1, matrixData.totalRows)
-        : maxByWidth;
+      const maxByHeight =
+        effMaxH > 0
+          ? Math.max(
+              88,
+              (isShortLandscape
+                ? Math.min(effMaxH, window.innerHeight * 0.36)
+                : effMaxH) - 20,
+            ) / Math.max(1, matrixData.totalRows)
+          : isShortLandscape
+            ? Math.max(130, window.innerHeight * 0.44 - 20) /
+              Math.max(1, matrixData.totalRows)
+            : maxByWidth;
 
       pitch = Math.max(0.72, Math.min(maxByWidth, maxByHeight));
       pxSize = Math.max(0.65, pitch * 0.74);
@@ -2692,14 +2903,29 @@ export function JumboPixelHero({
           drawStatic();
         });
       };
+      const onThemeStatic = (e) => {
+        const detailTheme = e && e.detail && e.detail.theme;
+        const styles = getComputedStyle(document.documentElement);
+        colorsRef.current = {
+          ink:
+            (detailTheme && detailTheme.ink) ||
+            styles.getPropertyValue('--theme-ink').trim() ||
+            '#121212',
+          accent:
+            (detailTheme && detailTheme.accent) ||
+            styles.getPropertyValue('--theme-accent').trim() ||
+            accentColor,
+        };
+        drawStatic();
+      };
       drawStatic();
       window.addEventListener('scroll', onStaticScroll, { passive: true });
-      window.addEventListener('mhd-theme-change', drawStatic);
+      window.addEventListener('mhd-theme-change', onThemeStatic);
       return () => {
         if (staticRaf) cancelAnimationFrame(staticRaf);
         cleanupResize();
         window.removeEventListener('scroll', onStaticScroll);
-        window.removeEventListener('mhd-theme-change', drawStatic);
+        window.removeEventListener('mhd-theme-change', onThemeStatic);
       };
     }
 
@@ -2875,7 +3101,7 @@ export function JumboPixelHero({
       cleanupResize();
       cancelAnimationFrame(rafId);
     };
-  }, [matrixData, enableScroll, portalTarget]);
+  }, [matrixData, enableScroll, portalTarget, effMaxH]);
 
   const updatePointer = (clientX, clientY) => {
     pointerRef.current = {
@@ -10593,14 +10819,18 @@ export function ChamferMagneticButton({
   accentColor = '#D94E28',
   cursorLabel = '',
   fullWidth = false,
+  size = 'md',
+  showArrow = true,
   className = '',
   style = {},
   onClick,
   type = 'button',
 }) {
   const wrapRef = useRef(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const btnRef = useRef(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState(false);
+  const [sweep, setSweep] = useState('idle');
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -10608,15 +10838,23 @@ export function ChamferMagneticButton({
   const springY = useSpring(y, { stiffness: 320, damping: 22 });
 
   useLayoutEffect(() => {
-    const el = wrapRef.current;
+    const el = btnRef.current;
     if (!el || typeof window === 'undefined') return undefined;
     const measure = () => {
       const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      setSize((prev) =>
-        Math.abs(prev.w - r.width) < 0.5 && Math.abs(prev.h - r.height) < 0.5
+      const nextW =
+        el.offsetWidth > 0 && Math.abs(el.offsetWidth - r.width) > 1
+          ? el.offsetWidth
+          : r.width;
+      const nextH =
+        el.offsetHeight > 0 && Math.abs(el.offsetHeight - r.height) > 1
+          ? el.offsetHeight
+          : r.height;
+      if (nextW <= 0 || nextH <= 0) return;
+      setDims((prev) =>
+        Math.abs(prev.w - nextW) < 0.5 && Math.abs(prev.h - nextH) < 0.5
           ? prev
-          : { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 },
+          : { w: Math.round(nextW * 10) / 10, h: Math.round(nextH * 10) / 10 },
       );
     };
     measure();
@@ -10630,7 +10868,7 @@ export function ChamferMagneticButton({
       if (ro) ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [label]);
+  }, [label, size, fullWidth, corners, chamfer]);
 
   const handleMove = (e) => {
     if (
@@ -10639,25 +10877,41 @@ export function ChamferMagneticButton({
     ) {
       return;
     }
-    const el = wrapRef.current;
+    const el = btnRef.current || wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     x.set((e.clientX - (rect.left + rect.width * 0.5)) * strength);
     y.set((e.clientY - (rect.top + rect.height * 0.5)) * strength);
   };
 
+  const handleEnter = () => {
+    setActive(true);
+    setSweep('in');
+  };
+
+  const handleBlur = () => {
+    setActive(false);
+    setSweep((prev) => (prev === 'in' ? 'out' : prev));
+  };
+
   const handleLeave = () => {
     x.set(0);
     y.set(0);
-    setActive(false);
+    handleBlur();
   };
 
   const resolvedLabel =
     label || (typeof children === 'string' ? children : '');
+  const trimmedHref = typeof href === 'string' ? href.trim() : '';
+  const isExternalLink =
+    Boolean(trimmedHref) && /^(https?:\/\/|mailto:|tel:)/i.test(trimmedHref);
+  const isHttpExternal =
+    Boolean(trimmedHref) && /^https?:\/\//i.test(trimmedHref);
+  const isInternalLink = Boolean(trimmedHref) && !isExternalLink;
   const baseT = Math.max(1, Number(borderWidth) || 1.25);
   const drawT = Math.max(2.2, Number(drawWidth) || 3.5);
-  const safeW = size.w;
-  const safeH = size.h;
+  const safeW = dims.w;
+  const safeH = dims.h;
   const effCut = Math.max(
     6,
     Math.min(
@@ -10729,8 +10983,16 @@ export function ChamferMagneticButton({
           clipPath,
           WebkitClipPath: clipPath,
         }}
-        aria-hidden='true'
-      />
+        aria-hidden='true'>
+        <span
+          className={`chamfer-mag-fill-sweep is-sweep-${sweep}`}
+          onTransitionEnd={(e) => {
+            if (e.propertyName === 'transform' && sweep === 'out') {
+              setSweep('idle');
+            }
+          }}
+        />
+      </span>
       {drawPolyPoints && (
         <svg
           className='chamfer-mag-border-svg'
@@ -10763,32 +11025,49 @@ export function ChamferMagneticButton({
         ) : (
           children
         )}
-        <span className='chamfer-mag-arrow' aria-hidden='true'>
-          ↗
-        </span>
+        {showArrow && (
+          <span
+            className={`chamfer-mag-arrow${isInternalLink ? ' is-internal' : ''}`}
+            aria-hidden='true'>
+            {isInternalLink ? '→' : '↗'}
+          </span>
+        )}
       </span>
     </>
   );
 
-  const rootClass = `chamfer-mag-btn is-${variant}${active ? ' is-active' : ''}${
+  const rootClass = `chamfer-mag-btn is-${variant}${
+    size === 'sm' ? ' is-sm' : ''
+  }${active ? ' is-active' : ''}${
     fullWidth ? ' is-full' : ''
   }${className ? ` ${className}` : ''}`;
 
+  const wrapperMargin = {};
+  const buttonStyle = {};
+  Object.entries(style || {}).forEach(([k, v]) => {
+    if (k.startsWith('margin')) {
+      wrapperMargin[k] = v;
+    } else {
+      buttonStyle[k] = v;
+    }
+  });
+
   const commonStyle = {
     '--cm-accent': `var(--theme-accent, ${accentColor})`,
-    ...style,
+    ...buttonStyle,
   };
 
   const motionProps = {
     ref: wrapRef,
     onMouseMove: handleMove,
-    onMouseEnter: () => setActive(true),
+    onMouseEnter: handleEnter,
     onMouseLeave: handleLeave,
     style: {
       x: springX,
       y: springY,
       display: fullWidth ? 'block' : 'inline-block',
       width: fullWidth ? '100%' : 'auto',
+      ...wrapperMargin,
     },
   };
 
@@ -10796,23 +11075,27 @@ export function ChamferMagneticButton({
     <motion.div {...motionProps}>
       {href ? (
         <a
+          ref={btnRef}
           href={href}
+          target={isHttpExternal ? '_blank' : undefined}
+          rel={isHttpExternal ? 'noopener noreferrer' : undefined}
           className={rootClass}
           style={commonStyle}
           data-cursor-label={cursorLabel || undefined}
-          onFocus={() => setActive(true)}
-          onBlur={() => setActive(false)}>
+          onFocus={handleEnter}
+          onBlur={handleBlur}>
           {content}
         </a>
       ) : (
         <button
+          ref={btnRef}
           type={type}
           onClick={onClick}
           className={rootClass}
           style={commonStyle}
           data-cursor-label={cursorLabel || undefined}
-          onFocus={() => setActive(true)}
-          onBlur={() => setActive(false)}>
+          onFocus={handleEnter}
+          onBlur={handleBlur}>
           {content}
         </button>
       )}
@@ -11609,6 +11892,14 @@ export function CredentialListShowcase({
   const activeAccent = `var(--theme-accent, ${accentColor})`;
   const isCompactPreview = previewSize.w < 340;
   const showPreviewSummary = previewSize.h >= 210;
+  const previewCut = isCompactPreview ? 12 : 16;
+  const previewSvgSz = previewCut + 14;
+  const previewBevelTl = `M ${previewCut + 12} 0.9 L ${previewCut + 0.35} 0.9 L 0.9 ${previewCut + 0.35} L 0.9 ${previewCut + 12}`;
+  const previewBevelBr = `M 2 ${previewSvgSz - 0.9} L ${previewSvgSz - previewCut - 0.35} ${previewSvgSz - 0.9} L ${previewSvgSz - 0.9} ${previewSvgSz - previewCut - 0.35} L ${previewSvgSz - 0.9} 2`;
+  const accCut = 12;
+  const accSvgSz = accCut + 14;
+  const accBevelTl = `M ${accCut + 12} 0.9 L ${accCut + 0.35} 0.9 L 0.9 ${accCut + 0.35} L 0.9 ${accCut + 12}`;
+  const accBevelBr = `M 2 ${accSvgSz - 0.9} L ${accSvgSz - accCut - 0.35} ${accSvgSz - 0.9} L ${accSvgSz - 0.9} ${accSvgSz - accCut - 0.35} L ${accSvgSz - 0.9} 2`;
 
   const floatingPreview = (
     <motion.div
@@ -11638,15 +11929,23 @@ export function CredentialListShowcase({
         ease: [0.22, 1, 0.36, 1],
       }}>
       <div
-        className='cred-preview-frame'
+        className='proj-cf cred-preview-chamfer'
+        style={{
+          '--pc-cut': `${previewCut}px`,
+          '--pc-b': '1.25px',
+          '--pc-border-color': 'rgba(255, 255, 255, 0.24)',
+          '--pc-bg': '#111110',
+          width: '100%',
+          height: '100%',
+        }}>
+      <div
+        className='proj-cf-in cred-preview-frame'
         style={{
           position: 'relative',
           width: '100%',
           height: '100%',
           overflow: 'hidden',
           backgroundColor: '#111110',
-          border: '1px solid rgba(255,255,255,0.14)',
-          boxShadow: '0 28px 64px rgba(0, 0, 0, 0.38)',
         }}>
         <motion.div
           animate={{ y: -safeIdx * previewSize.h }}
@@ -11687,43 +11986,62 @@ export function CredentialListShowcase({
           })}
         </motion.div>
 
-        <span
-          className='cred-corner cred-corner-tl'
-          style={{ borderColor: activeAccent }}
-        />
-        <span
-          className='cred-corner cred-corner-br'
-          style={{ borderColor: activeAccent }}
-        />
+        <svg
+          className='cred-bevel-svg is-tl'
+          width={previewSvgSz}
+          height={previewSvgSz}
+          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+          fill='none'
+          aria-hidden='true'>
+          <path d={previewBevelTl} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
+        </svg>
+        <svg
+          className='cred-bevel-svg is-br'
+          width={previewSvgSz}
+          height={previewSvgSz}
+          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+          fill='none'
+          aria-hidden='true'>
+          <path d={previewBevelBr} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
+        </svg>
 
         <div
+          className='proj-cf cred-badge-chamfer'
           style={{
             position: 'absolute',
-            right: isCompactPreview ? '8px' : '12px',
-            bottom: isCompactPreview ? '8px' : '12px',
-            padding: isCompactPreview ? '4px 7px' : '5px 9px',
-            backgroundColor: 'rgba(17,17,16,0.84)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255,255,255,0.16)',
-            fontFamily: '"JetBrains Mono", monospace',
-            fontSize: isCompactPreview ? '9px' : '10px',
-            letterSpacing: '0.1em',
-            color: '#F4F2EC',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
+            right: isCompactPreview ? '14px' : '18px',
+            bottom: isCompactPreview ? '12px' : '14px',
+            '--pc-cut': '6px',
+            '--pc-b': '1px',
+            '--pc-border-color': 'rgba(255,255,255,0.22)',
+            '--pc-bg': 'rgba(17,17,16,0.88)',
           }}>
-          <span
+          <div
+            className='proj-cf-in'
             style={{
-              width: '5px',
-              height: '5px',
-              borderRadius: '999px',
-              backgroundColor: activeAccent,
-              display: 'inline-block',
-            }}
-          />
-          <span>{currentCounter}</span>
+              padding: isCompactPreview ? '4px 8px' : '5px 10px',
+              backdropFilter: 'blur(8px)',
+              fontFamily: '"JetBrains Mono", monospace',
+              fontSize: isCompactPreview ? '9px' : '10px',
+              letterSpacing: '0.1em',
+              color: '#F4F2EC',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}>
+            <span
+              style={{
+                width: '5px',
+                height: '5px',
+                borderRadius: '0px',
+                backgroundColor: activeAccent,
+                display: 'inline-block',
+              }}
+            />
+            <span>{currentCounter}</span>
+          </div>
         </div>
+      </div>
       </div>
     </motion.div>
   );
@@ -11902,25 +12220,37 @@ export function CredentialListShowcase({
                     }}
                     style={{ overflow: 'hidden' }}>
                     <div className='cred-accordion-grid'>
-                      <div className='cred-accordion-visual'>
-                        <CredentialVisual
-                          item={item}
-                          idx={idx}
-                          activeAccent={activeAccent}
-                          isActive={true}
-                          isBroken={Boolean(brokenImgs[key])}
-                          onImgError={() => markBroken(key)}
-                          compact={true}
-                          showSummary={false}
-                        />
-                        <span
-                          className='cred-corner cred-corner-tl'
-                          style={{ borderColor: activeAccent }}
-                        />
-                        <span
-                          className='cred-corner cred-corner-br'
-                          style={{ borderColor: activeAccent }}
-                        />
+                      <div className='proj-cf cred-accordion-chamfer'>
+                        <div className='proj-cf-in cred-accordion-visual'>
+                          <CredentialVisual
+                            item={item}
+                            idx={idx}
+                            activeAccent={activeAccent}
+                            isActive={true}
+                            isBroken={Boolean(brokenImgs[key])}
+                            onImgError={() => markBroken(key)}
+                            compact={true}
+                            showSummary={false}
+                          />
+                          <svg
+                            className='cred-bevel-svg is-tl'
+                            width={accSvgSz}
+                            height={accSvgSz}
+                            viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
+                            fill='none'
+                            aria-hidden='true'>
+                            <path d={accBevelTl} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                          </svg>
+                          <svg
+                            className='cred-bevel-svg is-br'
+                            width={accSvgSz}
+                            height={accSvgSz}
+                            viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
+                            fill='none'
+                            aria-hidden='true'>
+                            <path d={accBevelBr} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                          </svg>
+                        </div>
                       </div>
 
                       <div className='cred-accordion-body'>
@@ -12486,6 +12816,497 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
   );
 }
 
+
+
+/**
+ * CONTINUOUS FULL-PAGE PCB CIRCUIT OVERLAY (for /projects and sub-pages)
+ * Single unbroken SVG spanning Header -> Filters -> Grid -> Credentials.
+ */
+export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
+  const overlayRef = useRef(null);
+  const lastKeyRef = useRef('');
+  const [geom, setGeom] = useState(null);
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useLayoutEffect(() => {
+    const el = overlayRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-page-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let rafId = 0;
+    let mutTimer = 0;
+
+    const measure = () => {
+      const hRect = host.getBoundingClientRect();
+      const W = r1(hRect.width);
+      const H = r1(Math.max(host.scrollHeight || 0, hRect.height));
+      if (W < 10 || H < 10) return;
+
+      const isPort = window.matchMedia('(orientation: portrait)').matches;
+      const credEl = host.querySelector('#credentials');
+      let credY = -1;
+      if (credEl) {
+        const cr = credEl.getBoundingClientRect();
+        if (cr.height > 8) {
+          credY = r1(cr.top - hRect.top);
+        }
+      }
+
+      const key = `${W}|${H}|${credY}|${isPort ? 1 : 0}`;
+      if (key === lastKeyRef.current) return;
+      lastKeyRef.current = key;
+
+      // Align vertical trunks harmoniously outside CONTAINER_STYLE (max 1160px)
+      const innerMax = Math.min(W, 1160);
+      const innerPad = cl(W * 0.03, 16, 36);
+      const cLeft = (W - innerMax) * 0.5 + innerPad;
+      const hasWideGutter = cLeft >= 68;
+
+      const topLX = r1(hasWideGutter ? cLeft * 0.36 : isPort ? 7 : 12);
+      const topRX = r1(W - topLX);
+      const trunkLX = r1(hasWideGutter ? cLeft * 0.62 : isPort ? 12 : 20);
+      const trunkRX = r1(W - trunkLX);
+      const jogDX = r1(Math.max(0, trunkLX - topLX));
+
+      const heroBendTop = r1(cl(Math.min(H * 0.12, 160), 56, 168));
+      const heroBendBot = r1(heroBendTop + jogDX);
+      const endY = r1(H + 2);
+
+      // Build continuous unbroken trunks from y=0 straight through y=H
+      const hasMidJog = H > 960 && hasWideGutter;
+      const midJogTop = r1(credY > 420 && credY < H - 180 ? credY - 96 : H * 0.56);
+      const midJogDX = r1(Math.min(18, Math.max(8, (cLeft - trunkLX) * 0.32)));
+      const midInnerLX = r1(trunkLX + midJogDX);
+      const midInnerRX = r1(W - midInnerLX);
+      const midReturnTop = r1(Math.min(H - 110, midJogTop + Math.min(260, H * 0.2)));
+
+      let dLeft = `M ${topLX} 0`;
+      let dRight = `M ${topRX} 0`;
+      if (jogDX >= 3 && heroBendBot < H - 60) {
+        dLeft += ` V ${heroBendTop} L ${trunkLX} ${heroBendBot}`;
+        dRight += ` V ${heroBendTop} L ${trunkRX} ${heroBendBot}`;
+      } else {
+        dLeft = `M ${trunkLX} 0`;
+        dRight = `M ${trunkRX} 0`;
+      }
+      if (hasMidJog && midJogTop > heroBendBot + 80 && midReturnTop > midJogTop + 80) {
+        dLeft += ` V ${midJogTop} L ${midInnerLX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkLX} ${r1(midReturnTop + midJogDX)}`;
+        dRight += ` V ${midJogTop} L ${midInnerRX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkRX} ${r1(midReturnTop + midJogDX)}`;
+      }
+      dLeft += ` V ${endY}`;
+      dRight += ` V ${endY}`;
+
+      const pulseDash = cl(Math.round(92 * (1000 / Math.max(H, 680))), 26, 105);
+      const pulseGap = 1000 - pulseDash;
+
+      const traces = [
+        {
+          id: 'p-trunk-l',
+          d: dLeft,
+          startDraw: 260,
+          pulseDir: 1,
+          pulseStart: 120,
+          dash: `${pulseDash} ${pulseGap}`,
+        },
+        {
+          id: 'p-trunk-r',
+          d: dRight,
+          startDraw: 260,
+          pulseDir: 1,
+          pulseStart: -80,
+          dash: `${pulseDash} ${pulseGap}`,
+        },
+      ];
+      const nodes = [];
+
+      // Header ambient PCB branches (echo Home's hero circuit)
+      const tlY = r1(cl(Math.min(H * 0.08, 84), 34, 88));
+      const tlStep = r1(isPort ? 16 : 26);
+      const tlKneeX = r1(cl(topLX + (isPort ? 22 : 58), 22, W * 0.24));
+      const tlEndX = r1(Math.min(W * 0.32, tlKneeX + tlStep + (isPort ? 36 : 120)));
+      if (tlEndX > tlKneeX + tlStep + 8) {
+        traces.push({
+          id: 'p-top-l',
+          d: `M 0 ${tlY} H ${tlKneeX} L ${r1(tlKneeX + tlStep)} ${r1(tlY + tlStep)} H ${tlEndX}`,
+          startDraw: 520,
+          pulseDir: 1,
+          pulseStart: 40,
+          dash: '110 890',
+        });
+        nodes.push({ cx: tlEndX, cy: r1(tlY + tlStep), r: isPort ? 3.0 : 3.6, at: 0.14 });
+      }
+
+      const trY = r1(cl(Math.min(H * 0.1, 106), 44, 110));
+      const trStep = r1(isPort ? 16 : 26);
+      const trKneeX = r1(cl(topRX - (isPort ? 22 : 58), W * 0.76, W - 22));
+      const trEndX = r1(Math.max(W * 0.66, trKneeX - trStep - (isPort ? 36 : 140)));
+      if (trKneeX - trStep - 8 > trEndX) {
+        traces.push({
+          id: 'p-top-r',
+          d: `M ${W} ${trY} H ${trKneeX} L ${r1(trKneeX - trStep)} ${r1(trY + trStep)} H ${trEndX}`,
+          startDraw: 520,
+          pulseDir: -1,
+          pulseStart: -60,
+          dash: '110 890',
+        });
+        nodes.push({ cx: trEndX, cy: r1(trY + trStep), r: isPort ? 3.0 : 3.6, at: 0.18 });
+      }
+
+      // Header mid side taps connecting viewport edges directly into trunks
+      const sideTapLY = r1(cl(heroBendBot + 24, 96, H - 140));
+      const sideTapRY = r1(cl(heroBendBot + 64, 128, H - 120));
+      if (trunkLX >= 18) {
+        traces.push({
+          id: 'p-side-l',
+          d: `M 0 ${sideTapLY} H ${trunkLX}`,
+          startDraw: 580,
+          pulseDir: 1,
+          pulseStart: -20,
+          dash: '140 860',
+        });
+        nodes.push({ cx: trunkLX, cy: sideTapLY, r: isPort ? 2.5 : 3.1, at: 0.24 });
+      }
+      if (W - trunkRX >= 18) {
+        traces.push({
+          id: 'p-side-r',
+          d: `M ${W} ${sideTapRY} H ${trunkRX}`,
+          startDraw: 580,
+          pulseDir: -1,
+          pulseStart: 20,
+          dash: '140 860',
+        });
+        nodes.push({ cx: trunkRX, cy: sideTapRY, r: isPort ? 2.5 : 3.1, at: 0.28 });
+      }
+
+      // Subtle periodic junction nodes along the continuous trunks
+      [0.34, 0.56, 0.78].forEach((ratio, idx) => {
+        const ny = r1(H * ratio);
+        if (ny <= heroBendBot + 80 || ny >= H - 90) return;
+        const onMidL =
+          hasMidJog && ny >= midJogTop + midJogDX && ny <= midReturnTop;
+        const onMidR =
+          hasMidJog && ny >= midJogTop + midJogDX && ny <= midReturnTop;
+        const lx = onMidL ? midInnerLX : trunkLX;
+        const rx = onMidR ? midInnerRX : trunkRX;
+        if (credY > 0 && Math.abs(ny - credY) < 90) return;
+        nodes.push({
+          cx: idx % 2 === 0 ? lx : rx,
+          cy: ny,
+          r: isPort ? 2.6 : 3.3,
+          at: ratio,
+        });
+        if (hasWideGutter) {
+          const edgeX = idx % 2 === 0 ? 0 : W;
+          const tX = idx % 2 === 0 ? lx : rx;
+          traces.push({
+            id: `p-rib-${idx}`,
+            d: `M ${edgeX} ${ny} H ${tX}`,
+            startDraw: 640,
+            pulseDir: idx % 2 === 0 ? 1 : -1,
+            pulseStart: idx * 30 - 30,
+            dash: '140 860',
+          });
+        }
+      });
+
+      // Synchronized junction taps locked to #credentials divider position
+      if (credY > 180 && credY < H - 80) {
+        const cStep = r1(isPort ? 12 : 22);
+        const reach = r1(hasWideGutter ? Math.min(82, cLeft - trunkLX + 34) : isPort ? 18 : 34);
+        const credFrac = cl(credY / Math.max(1, H), 0.12, 0.88);
+        traces.push({
+          id: 'p-cred-l',
+          d: `M ${trunkLX} ${r1(credY + cStep)} L ${r1(trunkLX + cStep)} ${credY} H ${r1(trunkLX + reach)}`,
+          startDraw: 620,
+          pulseDir: 1,
+          pulseStart: -40,
+          dash: '130 870',
+        });
+        traces.push({
+          id: 'p-cred-r',
+          d: `M ${trunkRX} ${r1(credY + cStep)} L ${r1(trunkRX - cStep)} ${credY} H ${r1(trunkRX - reach)}`,
+          startDraw: 620,
+          pulseDir: -1,
+          pulseStart: 40,
+          dash: '130 870',
+        });
+        nodes.push({ cx: trunkLX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
+        nodes.push({ cx: r1(trunkLX + reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
+        nodes.push({ cx: trunkRX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
+        nodes.push({ cx: r1(trunkRX - reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
+      }
+
+      // Bottom termination taps
+      const fStep = r1(isPort ? 16 : 28);
+      const fBaseY = r1(H - cl(Math.min(H * 0.05, 58), 28, 60));
+      const fEndL = r1(Math.min(W * 0.34, trunkLX + fStep + (isPort ? 44 : 130)));
+      const fEndR = r1(Math.max(W * 0.66, trunkRX - fStep - (isPort ? 44 : 130)));
+      if (fBaseY > heroBendBot + 60 && fEndL > trunkLX + fStep + 10) {
+        traces.push({
+          id: 'p-foot-l',
+          d: `M ${trunkLX} ${fBaseY} L ${r1(trunkLX + fStep)} ${r1(fBaseY - fStep)} H ${fEndL}`,
+          startDraw: 660,
+          pulseDir: 1,
+          pulseStart: -30,
+          dash: '120 880',
+        });
+        nodes.push({ cx: trunkLX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
+        nodes.push({ cx: fEndL, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+      }
+      if (fBaseY > heroBendBot + 60 && trunkRX - fStep - 10 > fEndR) {
+        traces.push({
+          id: 'p-foot-r',
+          d: `M ${trunkRX} ${fBaseY} L ${r1(trunkRX - fStep)} ${r1(fBaseY - fStep)} H ${fEndR}`,
+          startDraw: 660,
+          pulseDir: -1,
+          pulseStart: 50,
+          dash: '120 880',
+        });
+        nodes.push({ cx: trunkRX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
+        nodes.push({ cx: fEndR, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+      }
+
+      setGeom({ w: W, h: H, traces, nodes });
+    };
+
+    const sched = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
+    const schedMut = () => {
+      if (mutTimer) window.clearTimeout(mutTimer);
+      mutTimer = window.setTimeout(sched, 110);
+    };
+
+    measure();
+    const t1 = window.setTimeout(sched, 180);
+    const t2 = window.setTimeout(sched, 540);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(sched);
+      ro.observe(host);
+    }
+
+    let mo = null;
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(schedMut);
+      mo.observe(host, { childList: true, subtree: true });
+    }
+
+    const mqPort = window.matchMedia('(orientation: portrait)');
+    mqPort.addEventListener?.('change', sched);
+    window.addEventListener('resize', sched, { passive: true });
+    window.addEventListener('orientationchange', sched, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (mutTimer) window.clearTimeout(mutTimer);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
+      mqPort.removeEventListener?.('change', sched);
+      window.removeEventListener('resize', sched);
+      window.removeEventListener('orientationchange', sched);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el || !geom || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-page-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      const draws = el.querySelectorAll('.hero-circuit-draw');
+      const pulses = el.querySelectorAll('.hero-circuit-pulse');
+      const nodes = el.querySelectorAll('.page-circuit-node-core');
+
+      if (prefersReduced) {
+        gsap.set(draws, { strokeDashoffset: 160, opacity: 0.28 });
+        gsap.set(pulses, { strokeDashoffset: -180, opacity: 0.45 });
+        gsap.set(nodes, { opacity: 0.92 });
+        return;
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: host,
+          start: 'top top',
+          end: () =>
+            host.scrollHeight > window.innerHeight + 40
+              ? 'bottom bottom'
+              : 'bottom top',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      draws.forEach((path, i) => {
+        const startOffset = Number(path.getAttribute('data-start-draw')) || 520;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: 0, duration: 1, ease: 'none' },
+          (i % 4) * 0.03,
+        );
+      });
+
+      pulses.forEach((path, i) => {
+        const dir = Number(path.getAttribute('data-pulse-dir')) || 1;
+        const startOffset = Number(path.getAttribute('data-pulse-start')) || 0;
+        const endOffset = startOffset - dir * 920;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: endOffset, duration: 1.05, ease: 'none' },
+          (i % 3) * 0.025,
+        );
+      });
+
+      nodes.forEach((node) => {
+        const at = Number(node.getAttribute('data-at')) || 0.3;
+        const baseR = Number(node.getAttribute('data-r')) || 3.2;
+        tl.fromTo(
+          node,
+          { attr: { r: Math.max(2.4, baseR * 0.92) }, opacity: 0.85 },
+          {
+            attr: { r: baseR * 1.24 },
+            opacity: 1,
+            duration: 0.18,
+            ease: 'power2.out',
+          },
+          Math.min(0.84, Math.max(0.02, at - 0.1)),
+        );
+      });
+    }, el);
+
+    scheduleScrollTriggerRefresh(160);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [geom]);
+
+  const strokeBase = 1.1;
+
+  return (
+    <div
+      ref={overlayRef}
+      className='hero-circuit-overlay page-circuit-overlay'
+      aria-hidden='true'>
+      {geom && (
+        <svg
+          className='hero-circuit-svg'
+          viewBox={`0 0 ${geom.w} ${geom.h}`}
+          width={geom.w}
+          height={geom.h}
+          fill='none'
+          aria-hidden='true'>
+          {geom.traces.map((t) => (
+            <g key={t.id}>
+              <path
+                className='hero-circuit-rail'
+                d={t.d}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-draw'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray='1000'
+                strokeDashoffset={t.startDraw}
+                data-start-draw={t.startDraw}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase + 0.35}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-pulse'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray={t.dash || '105 895'}
+                strokeDashoffset={t.pulseStart}
+                data-pulse-dir={t.pulseDir}
+                data-pulse-start={t.pulseStart}
+                stroke={resolvedAccent}
+                strokeWidth={strokeBase + 1.05}
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+            </g>
+          ))}
+          {geom.nodes.map((n, idx) => (
+            <g key={`pc-node-${idx}`} className='page-circuit-node-group'>
+              <circle
+                className='page-circuit-pad'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 3.8}
+                stroke={resolvedAccent}
+                strokeWidth={1.05}
+                strokeOpacity='0.52'
+                fill='var(--theme-bg, #F4F3EF)'
+                style={{ stroke: resolvedAccent }}
+              />
+              <circle
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 2.8}
+                fill={resolvedAccent}
+                fillOpacity='0.24'
+                style={{ fill: resolvedAccent }}
+              />
+              <circle
+                className='page-circuit-node-halo'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 1.4}
+                fill='none'
+                stroke={resolvedAccent}
+                strokeWidth={1.2}
+                style={{
+                  stroke: resolvedAccent,
+                  animationDelay: `${((idx * 0.43) % 2.8).toFixed(2)}s`,
+                }}
+              />
+              <circle
+                className='page-circuit-node-core'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r}
+                data-r={n.r}
+                data-at={n.at}
+                fill={resolvedAccent}
+                style={{
+                  fill: resolvedAccent,
+                  opacity: 0.92,
+                }}
+              />
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
 
 let __mhdScrollRefreshTimer = null;
 function scheduleScrollTriggerRefresh(delay = 180) {

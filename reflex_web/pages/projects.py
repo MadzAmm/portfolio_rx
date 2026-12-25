@@ -46,12 +46,14 @@ def view_mode_toggle() -> rx.Component:
                 style={
                     **MONO_LABEL,
                     "padding": "9px 14px",
+                    "min_height": "40px",
+                    "white_space": "nowrap",
                     "cursor": "pointer",
                     "background_color": rx.cond(
                         is_desc, cfg.accent_color, "transparent"
                     ),
                     "color": rx.cond(is_desc, "#F4F3EF", COLORS["ink"]),
-                    "border": f"1px solid {COLORS['ink']}",
+                    "border": "none",
                     "border_radius": "0px",
                 },
             ),
@@ -61,17 +63,24 @@ def view_mode_toggle() -> rx.Component:
                 style={
                     **MONO_LABEL,
                     "padding": "9px 14px",
+                    "min_height": "40px",
+                    "white_space": "nowrap",
                     "cursor": "pointer",
                     "background_color": rx.cond(
                         ~is_desc, cfg.accent_color, "transparent"
                     ),
                     "color": rx.cond(~is_desc, "#F4F3EF", COLORS["ink"]),
-                    "border": f"1px solid {COLORS['ink']}",
-                    "border_left": "none",
+                    "border": "none",
+                    "border_left": f"1px solid {COLORS['ink']}",
                     "border_radius": "0px",
                 },
             ),
-            align="center",
+            border=f"1px solid {COLORS['ink']}",
+            align="stretch",
+            wrap="nowrap",
+            max_width="100%",
+            width="fit-content",
+            flex_shrink="0",
         ),
     )
 
@@ -701,8 +710,8 @@ def credentials_view_toggle() -> rx.Component:
                 "cursor": "pointer",
                 "border_radius": "0px",
                 "border": "none",
-                "background_color": rx.cond(is_list, COLORS["ink"], "transparent"),
-                "color": rx.cond(is_list, COLORS["bg"], COLORS["ink"]),
+                "background_color": rx.cond(is_list, cfg.accent_color, "transparent"),
+                "color": rx.cond(is_list, "#F4F3EF", COLORS["ink"]),
             },
         ),
         interactive_button(
@@ -717,8 +726,8 @@ def credentials_view_toggle() -> rx.Component:
                 "border_radius": "0px",
                 "border": "none",
                 "border_left": f"1px solid {COLORS['ink']}",
-                "background_color": rx.cond(is_cards, COLORS["ink"], "transparent"),
-                "color": rx.cond(is_cards, COLORS["bg"], COLORS["ink"]),
+                "background_color": rx.cond(is_cards, cfg.accent_color, "transparent"),
+                "color": rx.cond(is_cards, "#F4F3EF", COLORS["ink"]),
             },
         ),
         border=f"1px solid {COLORS['ink']}",

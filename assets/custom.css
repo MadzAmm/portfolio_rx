@@ -2650,3 +2650,99 @@ a[href^='https://reflex.dev?'] {
     min-height: 108px;
   }
 }
+
+/* ===== Cross-Corner (tl-br) Chamfer System for /about ===== */
+.about-manifesto {
+  --pc-cut: 20px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+}
+
+.about-pedigree-card {
+  --pc-cut: 12px;
+  --pc-b: 1px;
+  --pc-border-color: color-mix(in srgb, var(--theme-ink, #121212) 26%, transparent);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  width: 100%;
+}
+
+.about-pedigree-card:hover {
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+}
+
+.about-year-tag {
+  --pc-cut: 6px;
+  --pc-b: 1px;
+  --pc-border-color: color-mix(in srgb, var(--theme-accent, #d94e28) 52%, var(--theme-border, #d6d3c9));
+  --pc-bg: var(--theme-surface, #eae7df);
+  display: inline-block;
+  max-width: 100%;
+}
+
+.about-pedigree-card:hover .about-year-tag {
+  --pc-bg: var(--theme-bg, #f4f3ef);
+}
+
+.about-cap-card {
+  --pc-cut: 18px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-surface, #eae7df);
+  width: 100%;
+  height: 100%;
+}
+
+.about-cap-card:hover {
+  --pc-bg: var(--theme-bg, #f4f3ef);
+}
+
+.about-cap-card > .proj-cf-in {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-cap-num {
+  --pc-cut: 5px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-accent, #d94e28);
+  --pc-bg: color-mix(in srgb, var(--theme-accent, #d94e28) 10%, var(--theme-bg, #f4f3ef));
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.about-cap-bullet {
+  border-bottom: 1px solid var(--theme-border, #d6d3c9);
+  padding: 10px 0;
+}
+
+.about-cap-bullet:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+@media (max-width: 639px) {
+  .about-manifesto {
+    --pc-cut: 14px;
+  }
+
+  .about-pedigree-card {
+    --pc-cut: 10px;
+  }
+
+  .about-cap-card {
+    --pc-cut: 14px;
+  }
+}
+
+@media (max-height: 539px) and (orientation: landscape) {
+  .about-manifesto {
+    --pc-cut: 14px;
+  }
+
+  .about-cap-card {
+    --pc-cut: 14px;
+  }
+}

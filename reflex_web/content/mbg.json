@@ -6,11 +6,17 @@
   "category": "Data",
   "year": "2026",
   "metric_badge": "13,000+ Operational Rows | 38 Provinces",
-  "summary": "Audit analitik skala nasional terhadap 13.000+ baris telemetri distribusi logistik untuk memetakan pendorong sisa makanan dan penalti biaya.",
-  "problem": "Variasi waktu transit, penurunan suhu kedatangan, dan faktor penerimaan siswa memicu sisa makanan (plate waste) serta membengkakkan biaya efektif per porsi. Analisis memisahkan pendorong logistik (transit & suhu) dari aspek perilaku.",
-  "architecture": "Pipeline pembersihan dan agregasi Pandas/NumPy, uji non-parametrik SciPy/Pingouin, evaluasi baseline prediktif risiko pembusukan, serta visualisasi agregat ringan di Reflex XY tanpa menyimpan CSV mentah maupun model .pkl di VM e2-micro.",
-  "impact": "Mengisolasi kuadran hidden risk dan menyajikan angka penalti biaya efektif per porsi sebagai dasar prioritas intervensi logistik dan evaluasi menu.",
-  "tags": ["Python", "Pandas", "SciPy", "Statsmodels", "Reflex XY"],
+  "summary": "Nationwide analytics audit of 13,000+ logistics distribution telemetry records mapping plate waste drivers and cost penalties.",
+  "problem": "Transit-time variance, arrival temperature drops, and student acceptance factors drive plate waste and inflate effective cost per portion. The analysis separates logistics drivers (transit & temperature) from behavioral factors.",
+  "architecture": "Pandas/NumPy cleaning and aggregation pipeline, SciPy/Pingouin non-parametric tests, baseline spoilage-risk modeling, and lightweight aggregated Reflex XY visualizations—without storing raw CSV files or .pkl models on the e2-micro VM.",
+  "impact": "Isolates hidden-risk quadrants and surfaces effective cost penalties per portion to prioritize logistics interventions and menu adjustments.",
+  "tags": [
+    "Python",
+    "Pandas",
+    "SciPy",
+    "Statsmodels",
+    "Reflex XY"
+  ],
   "links": {
     "repo": "https://github.com/MadzAmm",
     "demo": "/projects/mbg-telemetry",
@@ -179,7 +185,7 @@
   "eyebrow": "CASE STUDY 01 | INTERACTIVE REFLEX XY TELEMETRY LAB",
   "updated_at": "2026-12",
   "primary_stat_note": "PREVIEW DATA — REPLACE FROM NOTEBOOK",
-  "scope": "Cakupan dataset telemetri distribusi MBG 2026 skala nasional (38 provinsi, 13.000+ baris operasional) lintas 4 klaster regional dengan fokus pada durasi transit, suhu kedatangan, spoilage risk, dan wasted rupiah per tray.",
+  "scope": "Nationwide MBG 2026 distribution telemetry dataset (38 provinces, 13,000+ operational rows) across 4 regional clusters, focused on transit duration, arrival temperature, spoilage risk, and wasted rupiah per tray.",
   "stat_tests": [
     {
       "test_name": "Spearman Correlation (Preview)",
@@ -265,29 +271,29 @@
   "insights": [
     {
       "tag": "LOGISTICS 01",
-      "title": "Ambang degradasi suhu & transit (preview)",
-      "detail": "Contoh kartu temuan untuk menguji panjang paragraf, spasi, dan kontras tipografi pada kolom insight."
+      "title": "Temperature & transit degradation threshold (preview)",
+      "detail": "Sample finding card used to validate paragraph length, spacing, and typographic contrast inside the insight column."
     },
     {
       "tag": "BEHAVIOR 02",
-      "title": "Pemisahan sisa makanan perilaku vs logistik (preview)",
-      "detail": "Contoh kartu temuan kedua untuk memastikan grid responsif tetap sejajar di layar mobile dan desktop."
+      "title": "Separating behavioral vs. logistics waste (preview)",
+      "detail": "Second sample finding card verifying that the responsive grid stays aligned across mobile and desktop viewports."
     }
   ],
   "limitations": [
-    "Data di halaman ini sementara memakai baris agregat & angka preview untuk pengujian layout 12 section.",
-    "Korelasi observasional tidak otomatis membuktikan hubungan kausal tanpa kontrol tambahan."
+    "This page currently uses aggregated rows and preview figures to validate the 12-section layout.",
+    "Observational correlations do not establish causality without additional controls."
   ],
   "recommendations": [
     {
       "tag": "ACTION 01",
-      "title": "Prioritaskan audit klaster hidden risk (preview)",
-      "detail": "Contoh kartu rekomendasi operasional untuk memeriksa tampilan badge dan hirarki border."
+      "title": "Prioritize hidden-risk cluster audits (preview)",
+      "detail": "Sample operational recommendation card used to verify badge styling and border hierarchy."
     },
     {
       "tag": "ACTION 02",
-      "title": "Otomatisasi export JSON dari notebook (preview)",
-      "detail": "Ganti seluruh blok preview ini langsung dari cell export notebook lokal agar angka dan JSON selalu sinkron."
+      "title": "Automate JSON export from notebook (preview)",
+      "detail": "Replace this preview block directly from the local notebook export cell so metrics and JSON stay synchronized."
     }
   ],
   "lab": {
@@ -335,7 +341,7 @@
         "key": "trays_audited",
         "agg": "sum",
         "decimals": 0,
-        "sub": "Sampel porsi tervalidasi pada filter aktif",
+        "sub": "Validated portion samples under active filter",
         "accent": false
       },
       {
@@ -344,7 +350,7 @@
         "agg": "mean",
         "decimals": 1,
         "suffix": "%",
-        "sub": "Persentase rata-rata sisa makanan",
+        "sub": "Mean percentage of plate waste",
         "accent": true
       },
       {
@@ -354,7 +360,7 @@
         "decimals": 2,
         "prefix": "Rp ",
         "suffix": "k",
-        "sub": "Biaya efektif per porsi setelah penalti limbah",
+        "sub": "Effective cost per portion after waste penalty",
         "accent": false
       },
       {
@@ -363,7 +369,7 @@
         "agg": "count_gte",
         "threshold": 50.0,
         "decimals": 0,
-        "sub": "Provinsi dengan Spoilage Index ≥ 50",
+        "sub": "Provinces with Spoilage Index ≥ 50",
         "accent": true
       }
     ],
@@ -375,12 +381,12 @@
         {
           "key": "transit_min",
           "label": "Transit (min)",
-          "title": "Degradasi Kualitas terhadap Durasi Transit (Menit)"
+          "title": "Quality Degradation vs. Transit Duration (Minutes)"
         },
         {
           "key": "arrival_temp_c",
           "label": "Temp (°C)",
-          "title": "Sensitivitas Limbah terhadap Suhu Kedatangan (°C)"
+          "title": "Waste Sensitivity vs. Arrival Temperature (°C)"
         }
       ],
       "series": [

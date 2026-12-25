@@ -37,7 +37,6 @@ BASE_STYLE = {
         "color": "var(--theme-muted, #5A5A54) !important",
         "opacity": "0.65 !important",
     },
-    # Responsive HUD Navbar & Curtain Overlay (Portrait + Landscape + Notch Safe-Area)
     ".hud-nav-inner": {
         "max_width": "1160px",
         "margin": "0 auto",
@@ -105,7 +104,6 @@ BASE_STYLE = {
         "@media (max-width: 639px)": {"padding": "10px 0"},
         "@media (max-height: 539px)": {"padding": "6px 0"},
     },
-    # Responsive GSAP Stages (Desktop 100dvh Pin vs Mobile/Tablet/Landscape Unpinned)
     ".stage-pinned-shell": {
         "width": "100%",
         "height": "100dvh",
@@ -155,7 +153,6 @@ BASE_STYLE = {
             "padding_bottom": "24px",
         },
     },
-    # Responsive Masonry Column & Row Clamping (Max 3 cols desktop, 2 tablet, 1 mobile)
     ".masonry-span-1": {
         "grid_column": "span 1",
     },

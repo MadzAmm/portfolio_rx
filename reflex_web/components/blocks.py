@@ -8,9 +8,6 @@ from reflex_web.components.motion import interactive_button, rolling_link
 cfg = PortfolioState.site_config
 
 
-# ---------------------------------------------------------------------------
-# Typed Schemas (shared between states/project_detail.py & universal blocks)
-# ---------------------------------------------------------------------------
 @dataclass
 class BriefCardItem:
     index: str = ""
@@ -69,9 +66,6 @@ class InsightItem:
     tag: str = ""
 
 
-# ---------------------------------------------------------------------------
-# Core Primitives
-# ---------------------------------------------------------------------------
 def kpi_tile(
     label: rx.Var | str,
     value: rx.Var | str,
@@ -211,9 +205,6 @@ def section_frame(
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 7: Context & Methodology Brief
-# ---------------------------------------------------------------------------
 def _brief_card(item: BriefCardItem) -> rx.Component:
     return rx.box(
         rx.text(
@@ -227,8 +218,8 @@ def _brief_card(item: BriefCardItem) -> rx.Component:
             line_height="1.7",
             margin_top="10px",
         ),
-        padding="clamp(14px, 2.5vw, 20px)",  # <-- ganti baris 230
-        min_width="0",  # <-- pindahan dari baris 250
+        padding="clamp(14px, 2.5vw, 20px)",
+        min_width="0",
         background_color=COLORS["surface"],
         border=f"1px solid {COLORS['ink']}",
         border_radius="0px",
@@ -251,9 +242,6 @@ def context_brief_grid(items: rx.Var[list[BriefCardItem]]) -> rx.Component:
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 8: Live App & Resource Bar (with Lazy Embed)
-# ---------------------------------------------------------------------------
 def _resource_chip(res: ResourceLink) -> rx.Component:
     return rx.box(
         rolling_link(
@@ -364,9 +352,6 @@ def resource_action_bar(
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 9: Statistical Test Summary Ledger
-# ---------------------------------------------------------------------------
 def _stat_test_row(row: StatTestRow) -> rx.Component:
     return rx.table.row(
         rx.table.cell(
@@ -441,9 +426,6 @@ def stat_test_ledger(rows: rx.Var[list[StatTestRow]]) -> rx.Component:
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 10: Model Leaderboard & Diagnostics
-# ---------------------------------------------------------------------------
 def _leaderboard_row(row: ModelLeaderboardRow) -> rx.Component:
     return rx.table.row(
         rx.table.cell(
@@ -640,9 +622,6 @@ def model_leaderboard_section(
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 11: Key Insights & Recommendations (+ Limitations/Caveats)
-# ---------------------------------------------------------------------------
 def _insight_item(item: InsightItem, accent: bool = False) -> rx.Component:
     return rx.box(
         rx.cond(
@@ -758,9 +737,6 @@ def insights_recommendations_section(
     )
 
 
-# ---------------------------------------------------------------------------
-# Section 12: Footer Project Navigation
-# ---------------------------------------------------------------------------
 def _tech_tag(tag: str) -> rx.Component:
     return rx.box(
         rx.text(tag, style={**MONO_LABEL, "color": COLORS["ink"]}),

@@ -193,7 +193,7 @@ def descriptive_project_card(project: ProjectItem) -> rx.Component:
                     ),
                     rx.flex(
                         interactive_button(
-                            "Buka Studi Kasus",
+                            "Open Case Study",
                             on_click=PortfolioState.open_project(project.id),
                             style={
                                 **MONO_LABEL,
@@ -480,10 +480,8 @@ def case_study_modal() -> rx.Component:
     return rx.cond(
         PortfolioState.has_active_project,
         rx.box(
-            # Kotak Konten Pop-Up (tl-br chamfer frame, hidden scrollbar, scroll terisolasi dari Lenis)
             rx.box(
                 rx.box(
-                    # Modal Top Strip
                     rx.flex(
                         rx.text(
                             f"CASE DOSSIER | {p.index} — {p.category}",
@@ -496,7 +494,7 @@ def case_study_modal() -> rx.Component:
                         rx.box(
                             rx.box(
                                 interactive_button(
-                                    "TUTUP",
+                                    "CLOSE",
                                     on_click=PortfolioState.close_project,
                                     class_name="proj-chip-btn",
                                     style={"padding": "6px 14px", "min_height": "32px"},
@@ -512,7 +510,6 @@ def case_study_modal() -> rx.Component:
                         padding_bottom="16px",
                         border_bottom=f"1px solid {COLORS['ink']}",
                     ),
-                    # Visual / Media Preview Banner (sinkron dengan Admin)
                     rx.box(
                         rx.box(
                             project_visual_artwork(
@@ -531,7 +528,6 @@ def case_study_modal() -> rx.Component:
                         width="100%",
                         margin_top="18px",
                     ),
-                    # Title & Metric
                     rx.heading(
                         p.title,
                         size="7",
@@ -546,11 +542,10 @@ def case_study_modal() -> rx.Component:
                             "margin_top": "6px",
                         },
                     ),
-                    # Structured 3-Part Editorial Breakdown (cross-cut inner panels)
                     rx.grid(
                         rx.box(
                             rx.box(
-                                rx.text("01 | MASALAH", style=MONO_LABEL),
+                                rx.text("01 | PROBLEM", style=MONO_LABEL),
                                 rx.text(
                                     p.problem,
                                     margin_top="8px",
@@ -565,7 +560,7 @@ def case_study_modal() -> rx.Component:
                         ),
                         rx.box(
                             rx.box(
-                                rx.text("02 | ARSITEKTUR", style=MONO_LABEL),
+                                rx.text("02 | ARCHITECTURE", style=MONO_LABEL),
                                 rx.text(
                                     p.architecture,
                                     margin_top="8px",
@@ -585,7 +580,7 @@ def case_study_modal() -> rx.Component:
                     rx.box(
                         rx.box(
                             rx.text(
-                                "03 | HASIL TERUKUR",
+                                "03 | MEASURED IMPACT",
                                 style={**MONO_LABEL, "color": COLORS["ink"]},
                             ),
                             rx.text(
@@ -601,7 +596,6 @@ def case_study_modal() -> rx.Component:
                         style={"--pc-bg": COLORS["surface"]},
                         margin_top="18px",
                     ),
-                    # Footer: Tech Stack + Interactive Demo Link + Source Repository (GitHub)
                     rx.flex(
                         rx.flex(
                             rx.foreach(
@@ -703,7 +697,6 @@ def case_study_modal() -> rx.Component:
                 class_name="proj-cf proj-modal-shell",
                 custom_attrs={"data-lenis-prevent": ""},
             ),
-            # Backdrop Area Luar (klik di sini menutup pop-up)
             on_click=PortfolioState.close_project,
             class_name="proj-modal-backdrop",
             position="fixed",
@@ -818,9 +811,7 @@ def projects_page() -> rx.Component:
                 navbar("/projects"),
                 page_transition(
                     rx.box(
-                        # Continuous unbroken PCB circuit synced across Header -> Filters -> Grid -> Credentials
                         page_circuit_overlay(accent_color=cfg.accent_color),
-                        # Content layer intentionally omits z-index so CredentialListShowcase fixed preview (z=70) stays above pixel canvas (z=15)
                         rx.box(
                             rx.box(
                                 rx.flex(
@@ -873,7 +864,6 @@ def projects_page() -> rx.Component:
                                 padding_bottom="20px",
                                 border_bottom=f"1px solid {COLORS['border']}",
                             ),
-                            # Daftar Proyek (tampil saat All, Data, atau Web App)
                             rx.cond(
                                 PortfolioState.selected_category != "Credentials",
                                 rx.cond(
@@ -905,7 +895,6 @@ def projects_page() -> rx.Component:
                                     ),
                                 ),
                             ),
-                            # Credentials (default di bawah saat All, dan tampil di atas saat filter Credentials dipilih)
                             _credentials_section(),
                             position="relative",
                             padding_y="clamp(36px, 6vh, 64px)",

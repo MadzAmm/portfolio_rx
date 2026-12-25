@@ -359,9 +359,9 @@ def _find_runtime_files(clean_slug: str) -> list[Path]:
 def save_runtime_blueprint(slug: str, data: dict[str, Any]) -> tuple[bool, str]:
     clean_slug = normalize_slug(slug)
     if not clean_slug:
-        return False, "Slug tidak valid."
+        return False, "Invalid slug."
     if not isinstance(data, dict):
-        return False, "Root JSON harus berupa objek {...}."
+        return False, "Root JSON must be an object {...}."
 
     payload = copy.deepcopy(data)
     payload["slug"] = clean_slug
@@ -370,7 +370,7 @@ def save_runtime_blueprint(slug: str, data: dict[str, Any]) -> tuple[bool, str]:
     root.mkdir(parents=True, exist_ok=True)
     target = (root / f"{clean_slug}.json").resolve()
     if target.parent != root:
-        return False, "Path slug ditolak."
+        return False, "Invalid slug path."
 
     for stale in _find_runtime_files(clean_slug):
         if stale != target:
@@ -380,13 +380,13 @@ def save_runtime_blueprint(slug: str, data: dict[str, Any]) -> tuple[bool, str]:
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(target)
     reload_catalog()
-    return True, f"Blueprint '{clean_slug}.json' tersimpan dan langsung aktif."
+    return True, f"Blueprint '{clean_slug}.json' saved and deployed."
 
 
 def delete_runtime_blueprint(slug: str) -> tuple[bool, str]:
     clean_slug = normalize_slug(slug)
     if not clean_slug:
-        return False, "Slug tidak valid."
+        return False, "Invalid slug."
 
     removed = 0
     for path in _find_runtime_files(clean_slug):
@@ -395,12 +395,12 @@ def delete_runtime_blueprint(slug: str) -> tuple[bool, str]:
 
     reload_catalog()
     if removed == 0:
-        return False, "Tidak ada override runtime yang dapat dihapus."
+        return False, "No runtime override found to remove."
 
     fallback = get_blueprint_source(clean_slug)
     if fallback == "git":
         return (
             True,
-            f"Override runtime dihapus. Kembali ke baseline Git '{clean_slug}'.",
+            f"Runtime override removed. Reverted to Git baseline '{clean_slug}'.",
         )
-    return True, f"Blueprint runtime '{clean_slug}.json' dihapus."
+    return True, f"Runtime blueprint '{clean_slug}.json' deleted."

@@ -35,9 +35,6 @@ _MONO_BASE = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Universal Schema-Driven Interactive Lab (Sections 4-6)
-# ---------------------------------------------------------------------------
 def _lab_filter_chip(option: str) -> rx.Component:
     return filter_chip(
         option,
@@ -363,7 +360,6 @@ def _lab_table_card() -> rx.Component:
 
 def _interactive_lab_section() -> rx.Component:
     return rx.box(
-        # Section 4: Interactive Controls Frame
         rx.box(
             rx.flex(
                 rx.cond(
@@ -495,7 +491,6 @@ def _interactive_lab_section() -> rx.Component:
             border=f"1px solid {COLORS['ink']}",
             margin_top="24px",
         ),
-        # Section 5: Primary XY Chart
         rx.cond(
             ProjectDetailState.lab_has_primary_chart,
             rx.box(
@@ -537,7 +532,6 @@ def _interactive_lab_section() -> rx.Component:
                 margin_top="24px",
             ),
         ),
-        # Section 6: Secondary Grid (Grouped Bar + Dynamic Audit Table)
         rx.cond(
             ProjectDetailState.lab_has_secondary_chart
             & ProjectDetailState.lab_has_table,
@@ -562,9 +556,6 @@ def _interactive_lab_section() -> rx.Component:
     )
 
 
-# ---------------------------------------------------------------------------
-# Universal Content & Fallback States
-# ---------------------------------------------------------------------------
 def _loading_view() -> rx.Component:
     return rx.box(
         rx.text("LOADING CASE STUDY...", style=MONO_LABEL),
@@ -583,7 +574,7 @@ def _not_found_view() -> rx.Component:
             style={**MONO_LABEL, "color": cfg.accent_color, "font_weight": "700"},
         ),
         rx.heading(
-            "Proyek tidak ditemukan",
+            "Case study not found",
             size="7",
             letter_spacing="-0.03em",
             margin_top="10px",
@@ -591,15 +582,15 @@ def _not_found_view() -> rx.Component:
         rx.text(
             rx.cond(
                 ProjectDetailState.current_slug != "",
-                f"Slug '{ProjectDetailState.current_slug}' belum disiapkan, masih dalam proses pengembangan",
-                "URL studi kasus tidak valid.",
+                f"Case study '{ProjectDetailState.current_slug}' is currently in development.",
+                "Invalid case study URL.",
             ),
             color=COLORS["muted"],
             margin_top="10px",
         ),
         rx.box(
             rolling_link(
-                "← KEMBALI KE DAFTAR PROYEK",
+                "← BACK TO PROJECTS",
                 href="/projects",
                 is_external=False,
                 hover_color=cfg.accent_color,
@@ -653,7 +644,6 @@ def _top_action_bar() -> rx.Component:
 
 def _project_content() -> rx.Component:
     return rx.fragment(
-        # Section 2: Hero & Header
         rx.box(
             rx.text(
                 ProjectDetailState.eyebrow,
@@ -725,16 +715,13 @@ def _project_content() -> rx.Component:
             ),
             margin_top="28px",
         ),
-        # Section 8: Live App & Resource Bar (Lazy Embed)
         resource_action_bar(
             ProjectDetailState.resources,
             ProjectDetailState.embed_url,
             ProjectDetailState.show_embed,
             ProjectDetailState.toggle_embed,
         ),
-        # Section 7: Context & Methodology Brief
         context_brief_grid(ProjectDetailState.brief_items),
-        # Section 3: KPI Strip (reaktif jika lab.kpis ada, statis jika dari JSON)
         rx.cond(
             ProjectDetailState.kpis.length() > 0,
             rx.grid(
@@ -744,27 +731,22 @@ def _project_content() -> rx.Component:
                 margin_top="28px",
             ),
         ),
-        # Sections 4-6: Schema-driven Interactive Lab
         rx.cond(
             ProjectDetailState.has_lab,
             _interactive_lab_section(),
         ),
-        # Section 9: Statistical Test Summary Ledger
         stat_test_ledger(ProjectDetailState.stat_tests),
-        # Section 10: Model Leaderboard & Diagnostics
         model_leaderboard_section(
             ProjectDetailState.model_leaderboard,
             ProjectDetailState.feature_importance,
             ProjectDetailState.diagnostics_image_url,
             ProjectDetailState.diagnostics_caption,
         ),
-        # Section 11: Key Insights & Recommendations (+ Limitations)
         insights_recommendations_section(
             ProjectDetailState.insights,
             ProjectDetailState.limitations,
             ProjectDetailState.recommendations,
         ),
-        # Section 12: Footer Project Navigation
         project_footer_nav(
             ProjectDetailState.tags,
             ProjectDetailState.updated_at,
@@ -782,7 +764,6 @@ def project_detail_page() -> rx.Component:
             navbar("/projects"),
             page_transition(
                 rx.box(
-                    # Section 1: Top Action Bar
                     _top_action_bar(),
                     rx.cond(
                         ProjectDetailState.current_slug == "",

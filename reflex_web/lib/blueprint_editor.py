@@ -198,19 +198,19 @@ def parse_rows_upload(
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return [], "Encoding file harus UTF-8."
+        return [], "File encoding must be UTF-8."
 
     if ext == "json":
         try:
             parsed = json.loads(text)
         except json.JSONDecodeError as exc:
-            return [], f"JSON rows tidak valid (baris {exc.lineno}): {exc.msg}"
+            return [], f"Invalid JSON rows (line {exc.lineno}): {exc.msg}"
         if isinstance(parsed, dict) and isinstance(parsed.get("rows"), list):
             parsed = parsed["rows"]
         if not isinstance(parsed, list):
             return (
                 [],
-                "JSON rows harus berupa array [...] atau objek dengan key 'rows'.",
+                "JSON rows must be an array [...] or an object containing a 'rows' key.",
             )
         rows = [r for r in parsed if isinstance(r, dict)]
         return rows, ""
@@ -218,7 +218,7 @@ def parse_rows_upload(
     if ext == "csv":
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames:
-            return [], "Header CSV kosong."
+            return [], "CSV header is empty."
         rows: list[dict[str, Any]] = []
         for raw_row in reader:
             row: dict[str, Any] = {}
@@ -236,7 +236,7 @@ def parse_rows_upload(
                 rows.append(row)
         return rows, ""
 
-    return [], "Format dataset harus .csv atau .json."
+    return [], "Dataset format must be .csv or .json."
 
 
 def dict_to_blueprint_fields(raw: dict[str, Any]) -> dict[str, Any]:

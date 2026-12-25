@@ -165,11 +165,8 @@ def about_page() -> rx.Component:
             navbar("/about"),
             page_transition(
                 rx.box(
-                    # Continuous unbroken PCB circuit with glowing accent nodes
                     page_circuit_overlay(accent_color=cfg.accent_color),
-                    # Content layer omits z-index so fixed pixel hero canvas (z=15) stays visible
                     rx.box(
-                        # Top Header: Single CMS-driven Pixel Hero aligned with Home / Projects / Contact
                         rx.box(
                             rx.flex(
                                 rx.text(
@@ -214,10 +211,8 @@ def about_page() -> rx.Component:
                             border_bottom=f"1px solid {COLORS['border']}",
                             custom_attrs={"data-hero-circuit-host": "true"},
                         ),
-                        # Editorial Body wrapped separately so hero canvas never shares a stacking context
                         editorial_section(
                             rx.box(
-                                # 01: CMS Narrative Manifesto
                                 rx.cond(
                                     (cfg.about_p1 != "") | (cfg.about_p2 != ""),
                                     rx.box(
@@ -280,7 +275,6 @@ def about_page() -> rx.Component:
                                         class_name="proj-cf about-manifesto gsap-reveal",
                                     ),
                                 ),
-                                # 02: Academic & Engineering Index (CMS pedigree_items)
                                 rx.cond(
                                     PortfolioState.pedigree_items.length() > 0,
                                     rx.box(
@@ -321,7 +315,6 @@ def about_page() -> rx.Component:
                                         width="100%",
                                     ),
                                 ),
-                                # 03: Technical Capabilities (CMS capabilities)
                                 rx.cond(
                                     PortfolioState.capabilities.length() > 0,
                                     rx.box(

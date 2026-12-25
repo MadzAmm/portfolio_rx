@@ -97,7 +97,6 @@ def cv_page() -> rx.Component:
             page_transition(
                 editorial_section(
                     rx.box(
-                        # Top Utility Strip
                         rx.flex(
                             rx.text(
                                 cfg.cv_edition,
@@ -132,7 +131,6 @@ def cv_page() -> rx.Component:
                             wrap="wrap",
                             gap="16px",
                         ),
-                        # Identity Header
                         rx.box(
                             wave_text_reveal(
                                 lines=[cfg.cv_full_name],
@@ -152,7 +150,6 @@ def cv_page() -> rx.Component:
                             ),
                             margin_top="20px",
                         ),
-                        # Contact & Location Metadata Bar
                         rx.grid(
                             rx.box(
                                 rx.text("LOCATION", style=MONO_LABEL),
@@ -191,7 +188,6 @@ def cv_page() -> rx.Component:
                             border_top=f"1px solid {COLORS['ink']}",
                             border_bottom=f"1px solid {COLORS['ink']}",
                         ),
-                        # Section 01: Executive Summary
                         rx.box(
                             cv_section_header("01", "EXECUTIVE PROFILE"),
                             rx.text(
@@ -203,19 +199,16 @@ def cv_page() -> rx.Component:
                             ),
                             margin_top="44px",
                         ),
-                        # Section 02: Selected Engineering & Analytical Projects
                         rx.box(
                             cv_section_header("02", "SELECTED PROJECTS & RESEARCH"),
                             rx.foreach(PortfolioState.cv_projects, cv_entry_row),
                             margin_top="44px",
                         ),
-                        # Section 03: Education & Credentials
                         rx.box(
                             cv_section_header("03", "EDUCATION & CERTIFICATIONS"),
                             rx.foreach(PortfolioState.cv_education, cv_entry_row),
                             margin_top="44px",
                         ),
-                        # Section 04: Technical Stack Matrix
                         rx.box(
                             cv_section_header("04", "TECHNICAL MATRIX"),
                             rx.grid(

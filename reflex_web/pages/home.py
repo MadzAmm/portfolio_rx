@@ -32,7 +32,6 @@ def index() -> rx.Component:
         rx.box(
             navbar("/"),
             page_transition(
-                # 1. High-Density Jumbo Pixel Hero ("SAPERE AUDE") + Line-by-Line Blur-to-Sharp Description
                 editorial_section(
                     rx.box(
                         rx.box(
@@ -79,12 +78,10 @@ def index() -> rx.Component:
                         custom_attrs={"data-hero-circuit-host": "true"},
                     ),
                 ),
-                # 1. Portal Pembuka: "무함마드" Zoom-In menjadi ruang gelap Case Inspector
                 pixel_hangeul_portal_enter(
                     accent_color=cfg.accent_color,
                     chamber_bg="#121212",
                 ),
-                # 2. Case Inspector di dalam ruang gelap #121212
                 deferred_mount(
                     split_screen_deck(
                         items=PortfolioState.deck_items,
@@ -96,7 +93,6 @@ def index() -> rx.Component:
                     min_height="100vh",
                     placeholder_bg="#121212",
                 ),
-                # 3. Portal Penutup: Menyusut kembali ke "무함마드" & naik ke atas membuka Selected Work
                 deferred_mount(
                     pixel_hangeul_portal_exit(
                         accent_color=cfg.accent_color,
@@ -106,7 +102,6 @@ def index() -> rx.Component:
                     min_height="60vh",
                     placeholder_bg="#121212",
                 ),
-                # 4. Selected Work dengan snap yang halus & tidak memaksa
                 deferred_mount(
                     coverflow_stage(
                         items=PortfolioState.honor_deck_items,
@@ -125,7 +120,6 @@ def index() -> rx.Component:
                     min_height="100vh",
                     placeholder_bg="var(--theme-bg, #F4F3EF)",
                 ),
-                # 5. Neural Network Softmax Pixel Classifier (CAT 0.50 · FISH 0.10 · FOX 0.40)
                 deferred_mount(
                     neural_prediction_showcase(
                         accent_color=cfg.accent_color,
@@ -134,7 +128,6 @@ def index() -> rx.Component:
                     min_height="60vh",
                     placeholder_bg="var(--theme-bg, #F4F3EF)",
                 ),
-                # 6. Editorial Footer CTA (no divider line, no 06 kicker)
                 deferred_mount(
                     editorial_section(
                         rx.box(

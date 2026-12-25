@@ -28,11 +28,6 @@ if (typeof window !== 'undefined') {
 
 const EDITORIAL_EASE = [0.16, 1, 0.3, 1];
 
-/**
- * PERCEPTUAL LIGHT-TO-DARK INTENSITY ENGINE (0 = Warm Paper, 100 = Deep Obsidian)
- * Uses a high-contrast sigmoid ink crossover around 48% so text never turns muddy gray in the middle.
- */
-
 let currentCmsAccent = '#D94E28';
 
 function computePerceptualTheme(intensity, accentColor = currentCmsAccent) {
@@ -50,7 +45,6 @@ function computePerceptualTheme(intensity, accentColor = currentCmsAccent) {
   const inkL = 7.5 + sigmoid * 87.5;
   const mutedL = 34.0 + sigmoid * 32.0;
 
-  // Gunakan warna aksen dari CMS; jika masih default terracotta, cerahkan sedikit saat mode gelap
   const normalizedAccent = (accentColor || '#D94E28').trim();
   const isDefaultTerracotta = normalizedAccent.toUpperCase() === '#D94E28';
   const accentHex =
@@ -107,9 +101,6 @@ function applyThemeIntensity(intensity, accentColor = currentCmsAccent) {
   return theme;
 }
 
-/**
-- SHARED SPA NAVIGATION HELPER (TANPA HARD RELOAD & TANPA VIEW-TRANSITION FLICKER)
- */
 function isInternalPath(href) {
   return (
     typeof href === 'string' &&
@@ -129,9 +120,6 @@ function navigateSpa(href, onBeforeNavigate) {
   }
 }
 
-/**
-- LENIS INERTIA SMOOTH SCROLL + PERSISTED THEME + GLOBAL SPA ROUTER
- */
 export function SmoothScrollProvider({ children, accentColor = '' }) {
   useEffect(() => {
     if (typeof window === 'undefined' || !accentColor) return;
@@ -193,7 +181,6 @@ export function SmoothScrollProvider({ children, accentColor = '' }) {
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
-    // 2) Di dalam SmoothScrollProvider -> handleRouteSync: hapus scrollTo ganda
     const handleRouteSync = () => {
       lenis.start();
       requestAnimationFrame(() => {
@@ -245,9 +232,6 @@ export function SmoothScrollProvider({ children, accentColor = '' }) {
   return <>{children}</>;
 }
 
-/**
- * PIXEL MATRIX PRELOADER (000 / 100 + CURTAIN LIFT)
- */
 export function PixelPreloader({ accentColor = '#D94E28' }) {
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -364,9 +348,6 @@ export function PixelPreloader({ accentColor = '#D94E28' }) {
   );
 }
 
-/**
- * CURSOR HALFTONE HEAT-TRAIL + CONTEXTUAL PILL BADGE
- */
 export function CursorHeatTrail({ accentColor = '#D94E28' }) {
   const [cursorLabel, setCursorLabel] = useState('');
   const [isVisible, setIsVisible] = useState(false);
@@ -484,9 +465,6 @@ export function CursorHeatTrail({ accentColor = '#D94E28' }) {
   );
 }
 
-/**
- * ROLLING-SLOT DUAL-LAYER TEXT
- */
 export function RollingText({
   children,
   hovered = false,
@@ -584,9 +562,6 @@ export function RollingText({
   );
 }
 
-/**
- * ROLLING LINK
- */
 export function RollingLink({
   children,
   href = '#',
@@ -642,9 +617,6 @@ export function RollingLink({
   );
 }
 
-/**
- * TEXT-FREE CONTINUOUS LIGHT-DARK INTENSITY SLIDER (INSIDE HAMBURGER MENU)
- */
 function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
   const trackRef = useRef(null);
   const draggingRef = useRef(false);
@@ -691,7 +663,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
         gap: '16px',
         userSelect: 'none',
       }}>
-      {/* Left: Crisp Geometric Sun Button (Snap to 0% Light) */}
       <button
         type='button'
         onClick={() => onChange(0)}
@@ -731,7 +702,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
         </svg>
       </button>
 
-      {/* Center: Notched Spectrum Track + Tactile Thumb (No Text) */}
       <div
         ref={trackRef}
         onPointerDown={(e) => {
@@ -746,7 +716,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
           alignItems: 'center',
           cursor: 'ew-resize',
         }}>
-        {/* Continuous Warm-Paper to Deep-Obsidian Gradient Bar */}
         <div
           style={{
             position: 'relative',
@@ -756,7 +725,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
               'linear-gradient(90deg, #F4F3EF 0%, #C7C3B8 38%, #474642 62%, #141413 100%)',
             border: '1px solid #3A3A36',
           }}>
-          {/* Ruler Micro-Ticks */}
           <div
             style={{
               position: 'absolute',
@@ -782,7 +750,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
           </div>
         </div>
 
-        {/* Precision Architectural Thumb */}
         <div
           style={{
             position: 'absolute',
@@ -809,7 +776,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
         </div>
       </div>
 
-      {/* Right: Crisp Geometric Crescent Moon Button (Snap to 100% Dark) */}
       <button
         type='button'
         onClick={() => onChange(100)}
@@ -845,9 +811,6 @@ function AmbientLuminanceSlider({ value, onChange, accentColor = '#D94E28' }) {
   );
 }
 
-/**
- * HUD TOP NAVBAR + UNIFIED PROGRESS RULER + DYNAMIC CURTAIN MENU
- */
 export function HudNavbar({
   activePath = '/',
   items = [],
@@ -937,35 +900,35 @@ export function HudNavbar({
       num: '01',
       label: 'HOME',
       sub: 'INDEX & TELEMETRY',
-      desc: 'Ringkasan sistem, studi kasus interaktif, dan urutan eksekusi.',
+      desc: 'System architecture, interactive case studies, and execution flow.',
       href: '/',
     },
     {
       num: '02',
       label: 'PROJECTS',
       sub: 'CASE ARCHIVE',
-      desc: 'Arsip lengkap audit data nasional dan aplikasi web full-stack.',
+      desc: 'Complete archive of national data audits and full-stack web systems.',
       href: '/projects',
     },
     {
       num: '03',
       label: 'ABOUT',
       sub: 'PROFILE & METHOD',
-      desc: 'Metodologi analisis, rekam jejak akademik, dan kapabilitas teknis.',
+      desc: 'Analytical methodology, academic foundation, and technical stack.',
       href: '/about',
     },
     {
       num: '04',
       label: 'CV',
       sub: 'CURRICULUM VITAE',
-      desc: 'Dokumen riwayat akademik, riset data, sertifikasi, dan kapabilitas.',
+      desc: 'Curriculum vitae, research record, certifications, and core competencies.',
       href: '/cv',
     },
     {
       num: '05',
       label: 'CONTACT',
       sub: 'START A BRIEF',
-      desc: 'Komunikasi langsung untuk kolaborasi produk data dan rekayasa web.',
+      desc: 'Direct channel for data products, analytics, and web engineering inquiries.',
       href: '/contact',
     },
   ];
@@ -1204,7 +1167,6 @@ export function HudNavbar({
           </div>
         </div>
 
-        {/* Unified Scroll Progress Ruler */}
         <div
           style={{
             position: 'relative',
@@ -1226,7 +1188,6 @@ export function HudNavbar({
         </div>
       </header>
 
-      {/* Fullscreen Curtain Menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -1345,7 +1306,6 @@ export function HudNavbar({
                 })}
               </div>
 
-              {/* Right Column: Directory Inspector + Continuous Light-Dark Slider */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1369,7 +1329,6 @@ export function HudNavbar({
                       minWidth: 0,
                       width: '100%',
                     }}>
-                    {/* Ghost sizers: mengunci tinggi kotak berdasarkan item nav terpanjang */}
                     {inspectorSizerItems.map((item, sIdx) => (
                       <div
                         key={`inspector-sizer-${item.href || sIdx}-${item.num || sIdx}`}
@@ -1407,14 +1366,12 @@ export function HudNavbar({
                             paddingBottom: '0.08em',
                           }}>
                           <p style={inspectorDescStyle}>
-                            {item.desc ||
-                              'Navigasi langsung ke bagian terkait.'}
+                            {item.desc || 'Jump directly to section.'}
                           </p>
                         </div>
                       </div>
                     ))}
 
-                    {/* Active wave-masked content (selaras dengan Case Inspector di Home) */}
                     <div
                       style={{
                         gridArea: '1 / 1',
@@ -1437,7 +1394,9 @@ export function HudNavbar({
                             overflow: 'hidden',
                             verticalAlign: 'bottom',
                           }}>
-                          <AnimatePresence mode='wait' initial={false}>
+                          <AnimatePresence
+                            mode='wait'
+                            initial={false}>
                             <motion.span
                               key={`nav-num-${activeInspectorKey}`}
                               initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
@@ -1461,7 +1420,9 @@ export function HudNavbar({
                         </span>
                       </div>
 
-                      <AnimatePresence mode='wait' initial={false}>
+                      <AnimatePresence
+                        mode='wait'
+                        initial={false}>
                         <motion.div
                           key={`nav-inspector-${activeInspectorKey}`}
                           style={{
@@ -1523,7 +1484,7 @@ export function HudNavbar({
                               }}
                               style={inspectorDescStyle}>
                               {activeNavMeta.desc ||
-                                'Navigasi langsung ke bagian terkait.'}
+                                'Jump directly to section.'}
                             </motion.p>
                           </div>
                         </motion.div>
@@ -1612,9 +1573,6 @@ export function HudNavbar({
   );
 }
 
-/**
--OUTER FRAMER: RESPONSIVE SQUARE PIXEL-MATRIX CURTAIN + ANIMATED ROUTE STAMP
- */
 const MINI_PIXEL_SPIRAL = [0, 1, 2, 5, 8, 7, 6, 3, 4];
 
 function getResponsiveSquareGrid() {
@@ -1756,7 +1714,6 @@ export function PageTransition({
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
       }}>
-      {/* Hanya tampil saat perpindahan halaman di luar sesi preload */}
       {!skipTransition && (
         <div
           key={`pixel-curtain-${pageKey}`}
@@ -1808,7 +1765,6 @@ export function PageTransition({
             </motion.div>
           ))}
 
-          {/* Animated 3x3 Pixel Loader + Route Telemetry Label */}
           <motion.div
             initial={{ opacity: 1, y: 0 }}
             animate={{ opacity: [1, 1, 0], y: [0, 0, -10] }}
@@ -1846,9 +1802,6 @@ export function PageTransition({
   );
 }
 
-/**
- * INNER GSAP: HAIRLINE DRAW (.gsap-line), REVEAL (.gsap-reveal) & OPTICAL FOCUS (.gsap-blur-focus)
- */
 export function EditorialSection({
   children,
   enableScroll = false,
@@ -1948,10 +1901,6 @@ export function EditorialSection({
   );
 }
 
-/**
- * LINE-BY-LINE BLUR-TO-SHARP + WAVE REVEAL (HOME HERO DESC & ABOUT PAGE)
- */
-
 function splitIntoVisualLines(text, maxChars = 68) {
   if (!text) return [];
   const words = String(text).trim().split(/\s+/);
@@ -1971,14 +1920,11 @@ function splitIntoVisualLines(text, maxChars = 68) {
   return out;
 }
 
-/**
- *LINE-BY-LINE BLUR-TO-SHARP SCROLL SCRUB REVEAL
- */
 export function LineBlurWaveText({
   lines = [],
   text = '',
   maxChars = 68,
-  triggerMode = 'scroll', // "scroll" | "mount"
+  triggerMode = 'scroll',
   delay = 0.25,
   fontSize = '1.08rem',
   lineHeight = 1.65,
@@ -2210,9 +2156,6 @@ export function LineBlurWaveText({
     </div>
   );
 }
-/**
- * PIXEL-MATRIX 5x7 GLYPH DICTIONARY
- */
 const PIXEL_GLYPHS = {
   A: [
     [0, 1, 1, 1, 0],
@@ -2639,10 +2582,6 @@ const PIXEL_GLYPHS = {
   ],
 };
 
-/**
- * HIGH-DENSITY JUMBO PIXEL HERO ("SAPERE AUDE" — 10-PIXEL STROKE THICKNESS + 3D CURSOR WAVE)
- * Subdivides each 5x7 glyph by 10x10 -> 50x70 grid per character (10 micro-pixels thick per stroke!)
- */
 export function JumboPixelHero({
   lines = ['SAPERE', 'AUDE'],
   accentWord = 'AUDE',
@@ -2678,7 +2617,6 @@ export function JumboPixelHero({
     setPortalTarget(findPortalTarget());
   }, []);
 
-  // Sync canvas colors whenever theme intensity slider OR CMS accent changes
   useEffect(() => {
     const syncColors = (e) => {
       if (typeof window === 'undefined') return;
@@ -2699,7 +2637,6 @@ export function JumboPixelHero({
     return () => window.removeEventListener('mhd-theme-change', syncColors);
   }, [accentColor]);
 
-  // Precompute 10x subdivided micro-pixel coordinates (stroke thickness = 10 micro-pixels)
   const effSub = Math.max(3, Math.min(12, Math.round(Number(sub) || 10)));
   const effMaxH = Math.max(0, Number(maxHeightPx) || 0);
   const linesKey = Array.isArray(lines)
@@ -2707,7 +2644,7 @@ export function JumboPixelHero({
     : String(lines ?? '');
 
   const matrixData = useMemo(() => {
-    const SUB = effSub; // subdivided micro-pixels per base glyph cell
+    const SUB = effSub;
     const CHAR_COLS = 5 * SUB;
     const CHAR_ROWS = 7 * SUB;
     const CHAR_GAP_UNITS = SUB;
@@ -2764,7 +2701,6 @@ export function JumboPixelHero({
       }
     }
 
-    // Word-level accent mask when autoWrap is active (Home & /projects stay line-exact)
     let accentMask = null;
     if (autoWrap && renderLines.length > 0) {
       const joined = renderLines.join(' ');
@@ -2796,7 +2732,8 @@ export function JumboPixelHero({
         if (!matched) {
           const idx = joined.indexOf(target);
           if (idx !== -1) {
-            for (let k = idx; k < idx + target.length; k++) accentMask[k] = true;
+            for (let k = idx; k < idx + target.length; k++)
+              accentMask[k] = true;
           }
         }
       }
@@ -2847,23 +2784,19 @@ export function JumboPixelHero({
                   continue;
                 }
 
-                // Deterministic uniform hash (hindari pola garis diagonal)
                 const h1 = (((idCounter + 1) * 2654435761) >>> 0) / 4294967295;
                 const h2 = (((idCounter + 17) * 1597334677) >>> 0) / 4294967295;
                 const angle = h1 * Math.PI * 2;
                 const scatterDist = 110 + h2 * 240;
 
-                // Normalized position relative to title center (-0.5 .. 0.5)
                 const nx = gx / Math.max(1, maxCols) - 0.5;
                 const ny = gy / Math.max(1, totalRows) - 0.5;
                 const centerDist = Math.sqrt(nx * nx + ny * ny);
 
-                // Radial exit direction biased outward + slightly upward like embers
                 const radialAngle = Math.atan2(ny, nx) + (h1 - 0.5) * 1.45;
                 const exitDist = 115 + h2 * 240 + centerDist * 155;
                 const edgeBias = Math.min(1, centerDist * 1.45);
 
-                // Sebagian besar piksel langsung ikut pecah di awal scroll (0 .. 0.18)
                 const breakStart = Math.max(
                   0,
                   Math.min(
@@ -2883,7 +2816,7 @@ export function JumboPixelHero({
                   exitY: Math.sin(radialAngle) * exitDist - (28 + h2 * 64),
                   breakStart,
                   isEmber: isAccentChar || h2 > 0.36,
-                  isGlow: h1 > 0.74, // ~26% piksel jadi halo berpendar (tetap ringan 60fps)
+                  isGlow: h1 > 0.74,
                   flickerPhase: h2 * Math.PI * 2,
                   flickerSpeed: 2.2 + h1 * 2.6,
                 });
@@ -2899,7 +2832,6 @@ export function JumboPixelHero({
     return { activePixels, maxCols, totalRows };
   }, [linesKey, accentWord, effSub, autoWrap]);
 
-  // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || typeof window === 'undefined') return undefined;
@@ -3229,7 +3161,6 @@ export function JumboPixelHero({
             const exitFade = Math.max(0, 1 - Math.pow(localBreak, 2.8));
             alpha *= exitFade * (0.82 + 0.18 * shimmer);
 
-            // Fade halus hanya di tepi viewport, tidak lagi terpotong batas Hero
             const edgeMin = Math.min(
               drawX,
               canvasW - drawX,
@@ -3354,9 +3285,6 @@ export function JumboPixelHero({
     </>
   );
 }
-/**
- * WAVE-MASKED HEADLINE REVEAL + INTERACTIVE WORD HOVER
- */
 export function WaveTextReveal({
   lines = [],
   accentWord = '',
@@ -3472,10 +3400,6 @@ export function WaveTextReveal({
   );
 }
 
-/**
- * CASE INSPECTOR MEDIA & INFINITE ANIMATED CHART SUITE
- * Supports Image, Video (direct file or YouTube/Vimeo), and 8 selectable infinite-loop SVG charts.
- */
 export const DEFAULT_CHART_PRESETS = [
   { value: 'telemetry_line', label: '01 | Telemetry Wave & Drift Line' },
   { value: 'cluster_scatter', label: '02 | Dynamic Cluster Scatter' },
@@ -3494,7 +3418,6 @@ function resolvePresetKey(item) {
   const explicit = (item?.chart_preset || '').trim().toLowerCase();
   if (explicit) return explicit;
 
-  // Backward-compatible fallback based on existing project id/category
   const hint = `${item?.id || ''} ${item?.category || ''}`.toLowerCase();
   if (
     hint.includes('scatter') ||
@@ -3713,14 +3636,12 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </linearGradient>
         </defs>
 
-        {/* Subtle Architectural Grid Backdrop */}
         <rect
           width='360'
           height='220'
           fill={`url(#mhd-grid-${uid})`}
         />
 
-        {/* 1. TELEMETRY LINE */}
         {preset === 'telemetry_line' && (
           <g>
             <path
@@ -3792,7 +3713,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 2. CLUSTER SCATTER */}
         {preset === 'cluster_scatter' && (
           <g>
             <line
@@ -3864,7 +3784,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 3. EQUALIZER BAR */}
         {preset === 'equalizer_bar' && (
           <g>
             <line
@@ -3925,7 +3844,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 4. RADAR MATRIX */}
         {preset === 'radar_matrix' && (
           <g transform='translate(180, 110)'>
             {[26, 52, 78].map((rad, idx) => (
@@ -4001,7 +3919,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 5. SANKEY FLOW */}
         {preset === 'sankey_flow' && (
           <g>
             {[
@@ -4102,7 +4019,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 6. HEATMAP GRID */}
         {preset === 'heatmap_grid' && (
           <g>
             {Array.from({ length: 5 }).map((_, r) =>
@@ -4140,7 +4056,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 7. CANDLESTICK VOLATILITY */}
         {preset === 'candlestick_volatility' && (
           <g>
             <path
@@ -4193,7 +4108,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* 8. NEURAL TOPOLOGY */}
         {preset === 'neural_topology' && (
           <g>
             {(() => {
@@ -4289,7 +4203,6 @@ const ProjectChartCanvas = React.memo(function ProjectChartCanvas({
           </g>
         )}
 
-        {/* Corner Telemetry Watermark */}
         <text
           x='16'
           y='206'
@@ -4431,13 +4344,7 @@ export const ProjectVisualArtwork = React.memo(function ProjectVisualArtwork({
     />
   );
 });
-/*
-- HANGEUL PIXEL PORTAL GATES ("무함마드" ZOOM-IN APERTURE & CLOSING LIFT)
-- Responsive across mobile portrait/landscape, desktop, 4K ultrawide, reduced-motion,
-- and continuous dark/light theme intensity interpolation (0..100).
- */
 const HANGEUL_MUHAMMAD_GLYPHS = [
-  // 무 (Mu) — 9x12 symmetric around col 4
   [
     [0, 1, 1, 1, 1, 1, 1, 1, 0],
     [0, 1, 0, 0, 0, 0, 0, 1, 0],
@@ -4452,7 +4359,6 @@ const HANGEUL_MUHAMMAD_GLYPHS = [
     [0, 0, 0, 0, 1, 0, 0, 0, 0],
     [0, 0, 0, 0, 1, 0, 0, 0, 0],
   ],
-  // 함 (Ham) — 9x12 balanced ㅎ + ㅏ over 7-col batchim ㅁ
   [
     [0, 0, 1, 0, 0, 0, 1, 0, 0],
     [1, 1, 1, 1, 1, 0, 1, 0, 0],
@@ -4467,7 +4373,6 @@ const HANGEUL_MUHAMMAD_GLYPHS = [
     [0, 1, 0, 0, 0, 0, 0, 1, 0],
     [0, 1, 1, 1, 1, 1, 1, 1, 0],
   ],
-  // 마 (Ma) — 9x12 proportional 5x7 ㅁ beside full-height ㅏ
   [
     [0, 0, 0, 0, 0, 0, 1, 0, 0],
     [0, 0, 0, 0, 0, 0, 1, 0, 0],
@@ -4482,7 +4387,6 @@ const HANGEUL_MUHAMMAD_GLYPHS = [
     [0, 0, 0, 0, 0, 0, 1, 0, 0],
     [0, 0, 0, 0, 0, 0, 1, 0, 0],
   ],
-  // 드 (Deu) — 9x12 7-col ㄷ aligned over full-width ㅡ
   [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 1, 1, 1, 1, 1, 1, 1, 0],
@@ -4499,19 +4403,17 @@ const HANGEUL_MUHAMMAD_GLYPHS = [
   ],
 ];
 
-// 420x guarantees 100% viewport coverage from 320px phones up to 3840px 4K ultrawide displays
 const HANGEUL_MAX_ZOOM = 420;
 
-// 8 jamo-level assembly groups (2 per syllable) — low DOM overhead, crisp SVG user-space motion
 const HANGEUL_PART_SPECS = [
-  { id: '0a', initX: -4.2, initY: -3.6, start: 0.0, dur: 0.16 }, // 무: top ㅁ
-  { id: '0b', initX: -2.4, initY: 4.2, start: 0.05, dur: 0.16 }, // 무: bottom ㅜ
-  { id: '1a', initX: 0.0, initY: -4.8, start: 0.07, dur: 0.17 }, // 함: top ㅎ+ㅏ
-  { id: '1b', initX: 0.0, initY: 4.8, start: 0.12, dur: 0.16 }, // 함: batchim ㅁ
-  { id: '2a', initX: -3.0, initY: -1.6, start: 0.11, dur: 0.16 }, // 마: left ㅁ
-  { id: '2b', initX: 5.2, initY: 0.0, start: 0.15, dur: 0.17 }, // 마: right ㅏ (zoom origin)
-  { id: '3a', initX: 3.6, initY: -3.4, start: 0.16, dur: 0.16 }, // 드: top ㄷ
-  { id: '3b', initX: 3.2, initY: 3.8, start: 0.18, dur: 0.14 }, // 드: bottom ㅡ
+  { id: '0a', initX: -4.2, initY: -3.6, start: 0.0, dur: 0.16 },
+  { id: '0b', initX: -2.4, initY: 4.2, start: 0.05, dur: 0.16 },
+  { id: '1a', initX: 0.0, initY: -4.8, start: 0.07, dur: 0.17 },
+  { id: '1b', initX: 0.0, initY: 4.8, start: 0.12, dur: 0.16 },
+  { id: '2a', initX: -3.0, initY: -1.6, start: 0.11, dur: 0.16 },
+  { id: '2b', initX: 5.2, initY: 0.0, start: 0.15, dur: 0.17 },
+  { id: '3a', initX: 3.6, initY: -3.4, start: 0.16, dur: 0.16 },
+  { id: '3b', initX: 3.2, initY: 3.8, start: 0.18, dur: 0.14 },
 ];
 
 function getHangeulPartId(gIdx, r, c) {
@@ -4550,7 +4452,6 @@ const HANGEUL_PIXELS = (() => {
   });
 
   const totalCols = glyphCols * 4 + charGap * 3;
-  // Exact center of solid junction pixel on ㅏ of 마 (x = 28, y = 5)
   const originX = (((28 + 0.5) / totalCols) * 100).toFixed(3);
   const originY = (((5 + 0.5) / glyphRows) * 100).toFixed(3);
 
@@ -4564,7 +4465,6 @@ const HANGEUL_PIXELS = (() => {
   };
 })();
 
-// Calibrated to frame 무함마드 cleanly on 4:3 iPad, 16:10 laptop, 16:9 desktop, & 21:9 ultrawide
 const PORTAL_OUTER_LANDSCAPE_TRACES = [
   { id: 'ol-top-l', d: 'M 190 0 V 196 L 276 282 H 490 V 338', dir: 1, ps: 60 },
   {
@@ -4607,7 +4507,6 @@ const PORTAL_OUTER_LANDSCAPE_NODES = [
   { cx: 824, cy: 562, r: 4 },
 ];
 
-// Calibrated to frame 무함마드 cleanly on 320px phones, 390px phones, & 3:4 iPad portrait
 const PORTAL_OUTER_PORTRAIT_TRACES = [
   { id: 'op-top-l', d: 'M 68 0 V 214 L 108 254 V 364', dir: 1, ps: 40 },
   { id: 'op-top-r', d: 'M 362 0 V 196 L 322 236 V 364', dir: 1, ps: -60 },
@@ -4756,7 +4655,7 @@ function useThemeIntensity() {
 }
 
 const PortalCircuitLayer = React.memo(function PortalCircuitLayer({
-  variant = 'outer', // 'outer' | 'inner'
+  variant = 'outer',
   strokeColor = 'var(--theme-ink, #121212)',
   accentColor = '#D94E28',
   zIndex = 1,
@@ -4978,7 +4877,6 @@ const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
           className='portal-lock-guide'
           shapeRendering='geometricPrecision'
           style={{ opacity: 0, pointerEvents: 'none' }}>
-          {/* Horizontal alignment hairlines */}
           <line
             x1={-1.4}
             y1={-0.95}
@@ -4998,7 +4896,6 @@ const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
             strokeWidth={0.08}
           />
 
-          {/* 4 minimal registration corner brackets */}
           <path
             d={`M -1.4 0.8 V -0.95 H 0.4 M ${HANGEUL_PIXELS.cols - 0.4} -0.95 H ${
               HANGEUL_PIXELS.cols + 1.4
@@ -5012,7 +4909,6 @@ const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
             strokeWidth={0.14}
           />
 
-          {/* Syllable lock dots + emphasized focal node at zoom origin (28.5, 5.5) */}
           <circle
             cx={4.5}
             cy={-0.95}
@@ -5063,10 +4959,6 @@ const PixelHangeulSvg = React.memo(function PixelHangeulSvg({
   );
 });
 
-/**
- * PORTAL A: PCB Lock-In Assembly -> Hold -> Pure geometric zoom into "무함마드"
- * with dual-state PCB circuit overlays (outer light canvas + inner dark chamber).
- */
 export function PixelHangeulPortalEnter({
   accentColor = '#D94E28',
   chamberBg = '#121212',
@@ -5093,7 +4985,6 @@ export function PixelHangeulPortalEnter({
   const effectivePromptInk = isDarkTheme ? '#121212' : '#F4F3EF';
 
   const applyFrame = useCallback((p) => {
-    // Phase 1 (0.00 -> 0.32): Staggered jamo pick-and-place assembly
     for (let i = 0; i < HANGEUL_PART_SPECS.length; i++) {
       const spec = HANGEUL_PART_SPECS[i];
       const el = partRefs.current[spec.id];
@@ -5111,7 +5002,6 @@ export function PixelHangeulPortalEnter({
       el.style.opacity = (0.44 + 0.56 * ease).toFixed(3);
     }
 
-    // Phase 2 (0.28 -> 0.48): Lock-in alignment hairlines + focal junction pulse
     const lockIn = clamp01((p - 0.28) / 0.08);
     const lockOut = p <= 0.43 ? 0 : clamp01((p - 0.43) / 0.06);
     const lockOp = lockIn * (1 - lockOut);
@@ -5124,7 +5014,6 @@ export function PixelHangeulPortalEnter({
       focalNodeRef.current.style.transform = `scale(${fScale.toFixed(3)})`;
     }
 
-    // Outer PCB circuit draws inward during assembly & holds, fades out as portal dives
     const outerFade = p <= 0.44 ? 1 : 1 - clamp01((p - 0.44) / 0.22);
     if (outerCircuitRef.current) {
       outerCircuitRef.current.style.opacity = outerFade.toFixed(3);
@@ -5136,7 +5025,6 @@ export function PixelHangeulPortalEnter({
       clamp01((p - 0.18) / 0.2),
     );
 
-    // Phase 3 (0.42 -> 0.86): Exponential geometric zoom into junction pixel (28, 5)
     const zoomT = clamp01((p - 0.42) / 0.44);
     const easedZoom =
       zoomT < 0.5 ? 2 * zoomT * zoomT : 1 - Math.pow(-2 * zoomT + 2, 2) / 2;
@@ -5148,7 +5036,6 @@ export function PixelHangeulPortalEnter({
       });
     }
 
-    // Ghost dots brighten into sockets during assembly, then vanish on zoom
     if (ghostGroupRef.current) {
       const ghostOp =
         p < 0.42
@@ -5157,7 +5044,6 @@ export function PixelHangeulPortalEnter({
       ghostGroupRef.current.style.opacity = ghostOp.toFixed(3);
     }
 
-    // Outer HUD fade + lock status label switch (zero React re-renders)
     if (hudFadeRef.current) {
       const hudOp = Math.max(0, 1 - zoomT * 4.2);
       gsap.set(hudFadeRef.current, {
@@ -5173,7 +5059,6 @@ export function PixelHangeulPortalEnter({
         : 'SCROLL TO ALIGN ↓';
     }
 
-    // Phase 4 (0.82 -> 1.00): Solid chamber already covers 100% viewport -> bring inner PCB blueprint alive
     const innerVis = p <= 0.82 ? 0 : clamp01((p - 0.82) / 0.06);
     if (innerCircuitRef.current) {
       innerCircuitRef.current.style.opacity = innerVis.toFixed(3);
@@ -5356,7 +5241,6 @@ export function PixelHangeulPortalEnter({
             justifyContent: 'space-between',
             alignItems: 'center',
           }}>
-          <span style={{ opacity: 0.72 }}>CHAMBER // 01</span>
           <span style={{ color: `var(--theme-accent, ${accentColor})` }}>
             SYS.LOCKED
           </span>
@@ -5406,10 +5290,6 @@ export function PixelHangeulPortalEnter({
   );
 }
 
-/**
- * PORTAL B: Continues dark-chamber PCB blueprint -> contracts back into "무함마드",
- * then lifts upward off-screen to reveal Selected Work.
- */
 export function PixelHangeulPortalExit({
   accentColor = '#D94E28',
   chamberBg = '#121212',
@@ -5431,7 +5311,6 @@ export function PixelHangeulPortalExit({
   const effectivePromptInk = isDarkTheme ? '#121212' : '#F4F3EF';
 
   const applyFrame = useCallback((p) => {
-    // Phase 0 (0.00 -> 0.17): Inner chamber PCB blueprint stays alive right out of SplitScreenDeck
     const innerOp = p <= 0.08 ? 1 : 1 - clamp01((p - 0.08) / 0.09);
     if (innerCircuitRef.current) {
       innerCircuitRef.current.style.opacity = innerOp.toFixed(3);
@@ -5443,7 +5322,6 @@ export function PixelHangeulPortalExit({
       innerOp,
     );
 
-    // Phase 1 (0.14 -> 0.62): Contract pure geometry from 420x down to 1x "무함마드"
     const closeT = clamp01((p - 0.14) / 0.48);
     const easedClose =
       closeT < 0.5 ? 2 * closeT * closeT : 1 - Math.pow(-2 * closeT + 2, 2) / 2;
@@ -5461,7 +5339,6 @@ export function PixelHangeulPortalExit({
       ghostGroupRef.current.style.opacity = ghostVis.toFixed(3);
     }
 
-    // Phase 2 (0.62 -> 1.00): Lift the closed "무함마드" gate upward off-screen
     const liftT = p <= 0.62 ? 0 : (p - 0.62) / 0.38;
     const easedLift = liftT * liftT * (3 - 2 * liftT);
     const liftY = -easedLift * 62;
@@ -5474,8 +5351,6 @@ export function PixelHangeulPortalExit({
       });
     }
 
-    // Outer light-canvas PCB traces emerge while shrinking & settle gently during lift
-    // Outer PCB traces stay alive after gate lifts to join seamlessly into Honors
     const outerIn = closeT <= 0.42 ? 0 : clamp01((closeT - 0.42) / 0.38);
     if (outerCircuitRef.current) {
       outerCircuitRef.current.style.opacity = outerIn.toFixed(3);
@@ -5656,10 +5531,6 @@ export function PixelHangeulPortalExit({
   );
 }
 
-// Calibrated to join cleanly into PortalCircuitLayer (inner):
-// Top entries match PortalEnter bottom (x = 456, 720, 984);
-// Bottom converges into center spine x = 720 -> PortalExit il-bus-c (720, 0)
-// invariant across 4:3, 16:10, 16:9, and 21:9 aspect crops.
 const DECK_LANDSCAPE_TRACES = [
   {
     id: 'dl-spine',
@@ -5698,7 +5569,7 @@ const DECK_LANDSCAPE_TRACES = [
 const DECK_LANDSCAPE_NODES = [
   { cx: 748, cy: 316, r: 4.2 },
   { cx: 720, cy: 628, r: 4.2 },
-  { cx: 720, cy: 822, r: 4.5 }, // collector junction feeding PixelHangeulPortalExit (720, 0)
+  { cx: 720, cy: 822, r: 4.5 },
   { cx: 24, cy: 420, r: 3.6 },
   { cx: 24, cy: 520, r: 3.6 },
   { cx: 1416, cy: 440, r: 3.6 },
@@ -5707,8 +5578,6 @@ const DECK_LANDSCAPE_NODES = [
   { cx: 796, cy: 780, r: 3.6 },
 ];
 
-// Portrait: top entries match PortalEnter (x = 116, 215, 314);
-// Bottom converges into center spine x = 215 -> PortalExit ip-center (215, 0)
 const DECK_PORTRAIT_TRACES = [
   { id: 'dp-spine-top', d: 'M 215 0 V 188', dir: 1, ps: -20 },
   {
@@ -5730,7 +5599,7 @@ const DECK_PORTRAIT_NODES = [
   { cx: 215, cy: 188, r: 3.6 },
   { cx: 88, cy: 420, r: 3.4 },
   { cx: 342, cy: 420, r: 3.4 },
-  { cx: 215, cy: 818, r: 4.2 }, // collector junction feeding PixelHangeulPortalExit (215, 0)
+  { cx: 215, cy: 818, r: 4.2 },
 ];
 
 function parseMarqueeSegments(rawText) {
@@ -5919,7 +5788,6 @@ export function SplitScreenDeck({
   const total = items.length;
   const resolvedAccent = `var(--theme-accent, ${accentColor})`;
 
-  // Parse marqueeText into individual chamfered PCB frame modules
   const marqueeSegments = useMemo(
     () => parseMarqueeSegments(marqueeText),
     [marqueeText],
@@ -5939,7 +5807,6 @@ export function SplitScreenDeck({
     return list;
   }, [marqueeSegments]);
 
-  // 1. Scroll-Direction Reversing Kinetic Marquee (smooth brake on hover + reduced-motion safe)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const prefersReduced =
@@ -5993,7 +5860,6 @@ export function SplitScreenDeck({
     };
   }, []);
 
-  // 2. GSAP MatchMedia Pinning + Scroll-Synced PCB Circuit across all viewports/orientations
   useEffect(() => {
     if (!deckRef.current) return undefined;
 
@@ -6116,7 +5982,6 @@ export function SplitScreenDeck({
     return () => mm.revert();
   }, [total]);
 
-  // 3. Working AUTO Play Timer
   useEffect(() => {
     if (!isPlaying || total <= 1) return undefined;
     const interval = setInterval(() => {
@@ -6141,7 +6006,6 @@ export function SplitScreenDeck({
     handleSelectIndex((activeIndex + 1) % total, true);
   };
 
-  // Direct wheel scroll handler on right stacking deck
   const handleStackWheel = (e) => {
     const now = performance.now();
     if (now - wheelLockRef.current < 260) return;
@@ -6191,14 +6055,12 @@ export function SplitScreenDeck({
         backgroundColor: deckBg,
         color: deckInk,
       }}>
-      {/* Scroll-Synced Dual-Orientation PCB Circuit Backdrop */}
       <DeckCircuitOverlay
         strokeColor={deckInk}
         accentColor={accentColor}
         stateRef={circuitStateRef}
       />
 
-      {/* Full-Bleed Scroll-Reversing Marquee with Chamfered PCB Frame Modules */}
       <div
         className='deck-marquee-band'
         onMouseEnter={onMarqueeEnter}
@@ -6251,7 +6113,6 @@ export function SplitScreenDeck({
         </div>
       </div>
 
-      {/* Main Split-Screen Body */}
       <div
         className='stage-split-grid deck-chamber-grid'
         style={{
@@ -6263,7 +6124,6 @@ export function SplitScreenDeck({
           margin: '0 auto',
           alignItems: 'center',
         }}>
-        {/* LEFT PANEL: Chamfered Preview Frame + Wave-Masked Text + Chamfered Controls */}
         <div
           style={{
             display: 'flex',
@@ -6308,7 +6168,6 @@ export function SplitScreenDeck({
             </span>
           </div>
 
-          {/* Chamfered Media Preview Frame (exact unbroken 1px diagonal border) */}
           <div
             className='chamfer-frame deck-preview-frame'
             style={{
@@ -6349,7 +6208,6 @@ export function SplitScreenDeck({
             </div>
           </div>
 
-          {/* Wave-Masked Per-Line Entrance Typography */}
           <div style={{ minHeight: 'clamp(92px, 14vh, 108px)' }}>
             <AnimatePresence mode='wait'>
               <motion.div key={`caption-${active.id || activeIndex}`}>
@@ -6414,7 +6272,6 @@ export function SplitScreenDeck({
             </AnimatePresence>
           </div>
 
-          {/* Chamfered PCB Controls + Working AUTO Timer */}
           <div
             style={{
               display: 'flex',
@@ -6584,7 +6441,6 @@ export function SplitScreenDeck({
           </div>
         </div>
 
-        {/* RIGHT PANEL: True Physical Chamfered Stacking Card Deck */}
         <div
           onWheel={handleStackWheel}
           style={{
@@ -6704,7 +6560,6 @@ export function SplitScreenDeck({
                     className={`chamfer-inner-abs deck-stack-card-inner ${
                       isSelected ? 'is-selected' : ''
                     }`}>
-                    {/* Left-to-Right Directional Accent Wipe (clipped cleanly by chamfer) */}
                     <div
                       style={{
                         position: 'absolute',
@@ -6826,7 +6681,6 @@ export function SplitScreenDeck({
                         </div>
                       </div>
 
-                      {/* Expanded Detail Strip Visible on Active Stacked Card */}
                       {isSelected && (
                         <div
                           style={{
@@ -6866,9 +6720,6 @@ export function SplitScreenDeck({
     </div>
   );
 }
-/**
- * Plakat Visual Sertifikat & Penghargaan (Image jika ada, atau Typographic Plaque)
- */
 function CredentialPlaqueArtwork({
   item,
   accentColor = '#D94E28',
@@ -6916,7 +6767,6 @@ function CredentialPlaqueArtwork({
     );
   }
 
-  // Fallback: Plakat Sertifikat Tipografi Editorial (Brutalist Seal)
   return (
     <div
       style={{
@@ -6934,7 +6784,6 @@ function CredentialPlaqueArtwork({
         boxSizing: 'border-box',
         color: '#121212',
       }}>
-      {/* Baris Atas: Nomor Arsip & Tahun */}
       <div
         style={{
           display: 'flex',
@@ -6953,7 +6802,6 @@ function CredentialPlaqueArtwork({
         <span>{item.year || '2026'}</span>
       </div>
 
-      {/* Bagian Tengah: Stempel Geometris & Penerbit */}
       <div
         style={{
           display: 'flex',
@@ -7030,7 +6878,6 @@ function CredentialPlaqueArtwork({
         </div>
       </div>
 
-      {/* Baris Bawah: Badge Predikat */}
       <div
         style={{
           display: 'flex',
@@ -7193,7 +7040,6 @@ const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
         root.querySelectorAll('.honors-circuit-svg .portal-circuit-node'),
       ),
     };
-    // Match PortalExit fully-drawn state at seam immediately on mount
     applyCircuitProgress(stateRef, 1, 0.25, 0.9);
   }, [stateRef]);
 
@@ -7269,7 +7115,9 @@ const HonorsCircuitOverlay = React.memo(function HonorsCircuitOverlay({
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(schedule);
       ro.observe(root);
-      root.querySelectorAll('.honors-circuit-svg').forEach((s) => ro.observe(s));
+      root
+        .querySelectorAll('.honors-circuit-svg')
+        .forEach((s) => ro.observe(s));
     }
     window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
@@ -7457,7 +7305,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
         }
 
         if (isDesktop) {
-          // Entry scrub as Honors enters below PortalExit
           ScrollTrigger.create({
             trigger: stageRef.current,
             start: 'top bottom',
@@ -7476,7 +7323,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             },
           });
 
-          // Pinned deck scrub driving counterweight parallax + live circuit pulse
           stRef.current = ScrollTrigger.create({
             trigger: stageRef.current,
             start: 'top top',
@@ -7522,7 +7368,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
           };
         }
 
-        // Touch / unpinned viewport: gentle scroll-scrubbed circuit pulse
         ScrollTrigger.create({
           trigger: stageRef.current,
           start: 'top bottom',
@@ -7601,7 +7446,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
   const continuousIdx = scrollProgress * Math.max(1, total - 1);
   const localFraction = continuousIdx - safeActiveIndex;
 
-  // Counterweight Depth Parallax Contact Sheet (left glides UP, right glides DOWN)
   const renderParallaxRail = (side) => {
     const isLeft = side === 'left';
     const sideDir = isLeft ? 1 : -1;
@@ -7737,7 +7581,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
         }}>
         {renderParallaxRail('left')}
 
-        {/* Center Chamfered Credential Plaque + Window Parallax */}
         <div
           onTouchStart={(e) => {
             if (e.touches && e.touches[0]) {
@@ -7812,7 +7655,6 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
             </div>
           </div>
 
-          {/* Touch & Quick-Step Bar (Chamfered Buttons + Angled Ticks) */}
           {total > 1 && (
             <div
               style={{
@@ -7913,73 +7755,73 @@ export function CoverflowStage({ items = [], accentColor = '#D94E28' }) {
               </div>
             ))}
             <div style={{ gridArea: '1 / 1', minWidth: 0 }}>
-            <AnimatePresence mode='wait'>
-              <motion.div key={`stage-text-${current.id || safeActiveIndex}`}>
-                <div style={{ overflow: 'hidden' }}>
-                  <motion.div
-                    initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
-                    animate={{ y: '0%', skewY: 0, opacity: 1 }}
-                    exit={{ y: '-110%', opacity: 0 }}
-                    transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '6px',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '11px',
-                      color: `var(--theme-accent, ${accentColor})`,
-                      fontWeight: 700,
-                    }}>
-                    <span>{current.metric}</span>
-                    <span>
-                      {current.issuer} · {current.year}
-                    </span>
-                  </motion.div>
-                </div>
+              <AnimatePresence mode='wait'>
+                <motion.div key={`stage-text-${current.id || safeActiveIndex}`}>
+                  <div style={{ overflow: 'hidden' }}>
+                    <motion.div
+                      initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+                      animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                      exit={{ y: '-110%', opacity: 0 }}
+                      transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '6px',
+                        fontFamily: "'JetBrains Mono', monospace",
+                        fontSize: '11px',
+                        color: `var(--theme-accent, ${accentColor})`,
+                        fontWeight: 700,
+                      }}>
+                      <span>{current.metric}</span>
+                      <span>
+                        {current.issuer} · {current.year}
+                      </span>
+                    </motion.div>
+                  </div>
 
-                <div style={{ overflow: 'hidden', marginTop: '6px' }}>
-                  <motion.h3
-                    initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
-                    animate={{ y: '0%', skewY: 0, opacity: 1 }}
-                    exit={{ y: '-110%', opacity: 0 }}
-                    transition={{
-                      duration: 0.48,
-                      delay: 0.06,
-                      ease: EDITORIAL_EASE,
-                    }}
-                    style={{
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)',
-                      fontWeight: 800,
-                      letterSpacing: '-0.03em',
-                      lineHeight: 1.15,
-                    }}>
-                    {current.title}
-                  </motion.h3>
-                </div>
+                  <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+                    <motion.h3
+                      initial={{ y: '115%', skewY: 2.5, opacity: 0 }}
+                      animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                      exit={{ y: '-110%', opacity: 0 }}
+                      transition={{
+                        duration: 0.48,
+                        delay: 0.06,
+                        ease: EDITORIAL_EASE,
+                      }}
+                      style={{
+                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontSize: 'clamp(1.35rem, 2.5vw, 1.95rem)',
+                        fontWeight: 800,
+                        letterSpacing: '-0.03em',
+                        lineHeight: 1.15,
+                      }}>
+                      {current.title}
+                    </motion.h3>
+                  </div>
 
-                <div style={{ overflow: 'hidden', marginTop: '6px' }}>
-                  <motion.p
-                    initial={{ y: '115%', skewY: 2, opacity: 0 }}
-                    animate={{ y: '0%', skewY: 0, opacity: 1 }}
-                    exit={{ y: '-110%', opacity: 0 }}
-                    transition={{
-                      duration: 0.52,
-                      delay: 0.12,
-                      ease: EDITORIAL_EASE,
-                    }}
-                    style={{
-                      fontSize: '0.92rem',
-                      color: 'var(--theme-muted, #5A5A54)',
-                      lineHeight: 1.55,
-                    }}>
-                    {current.summary}
-                  </motion.p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                  <div style={{ overflow: 'hidden', marginTop: '6px' }}>
+                    <motion.p
+                      initial={{ y: '115%', skewY: 2, opacity: 0 }}
+                      animate={{ y: '0%', skewY: 0, opacity: 1 }}
+                      exit={{ y: '-110%', opacity: 0 }}
+                      transition={{
+                        duration: 0.52,
+                        delay: 0.12,
+                        ease: EDITORIAL_EASE,
+                      }}
+                      style={{
+                        fontSize: '0.92rem',
+                        color: 'var(--theme-muted, #5A5A54)',
+                        lineHeight: 1.55,
+                      }}>
+                      {current.summary}
+                    </motion.p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -8100,16 +7942,86 @@ function PixelMatrixWord({ text = 'T-04', accentColor = '#D94E28' }) {
 }
 
 const DEFAULT_SKILL_STACK_FALLBACK = [
-  { id: 'sk-1', index: '01', name: 'PANDAS', category: 'DATA WRANGLING', detail: 'GroupBy · Telemetry Pipelines', accent: false },
-  { id: 'sk-2', index: '02', name: 'NUMPY', category: 'NUMERICAL COMPUTING', detail: 'Vectorized Arrays · Linear Ops', accent: false },
-  { id: 'sk-3', index: '03', name: 'MATPLOTLIB', category: 'DATA VISUALIZATION', detail: 'OO API · Diagnostics & KDE', accent: true },
-  { id: 'sk-4', index: '04', name: 'SCIPY', category: 'STATISTICAL TESTS', detail: 'Parametric & Non-Parametric', accent: false },
-  { id: 'sk-5', index: '05', name: 'STATSMODELS', category: 'INFERENCE ENGINE', detail: 'Regression · Diagnostic Checks', accent: false },
-  { id: 'sk-6', index: '06', name: 'SCIKIT-LEARN', category: 'MACHINE LEARNING', detail: 'Pipelines · CV & Feature Ops', accent: true },
-  { id: 'sk-7', index: '07', name: 'LIGHTGBM', category: 'GRADIENT BOOSTING', detail: 'Tabular Modeling · Regularized', accent: false },
-  { id: 'sk-8', index: '08', name: 'SHAP', category: 'MODEL EXPLAINABILITY', detail: 'Attribution · Bias & Audit', accent: false },
-  { id: 'sk-9', index: '09', name: 'PYTORCH', category: 'DEEP LEARNING', detail: 'Tensors · Neural Architectures', accent: true },
-  { id: 'sk-10', index: '10', name: 'SQL', category: 'RELATIONAL QUERY', detail: 'CTEs · Window Analytics', accent: false },
+  {
+    id: 'sk-1',
+    index: '01',
+    name: 'PANDAS',
+    category: 'DATA WRANGLING',
+    detail: 'GroupBy · Telemetry Pipelines',
+    accent: false,
+  },
+  {
+    id: 'sk-2',
+    index: '02',
+    name: 'NUMPY',
+    category: 'NUMERICAL COMPUTING',
+    detail: 'Vectorized Arrays · Linear Ops',
+    accent: false,
+  },
+  {
+    id: 'sk-3',
+    index: '03',
+    name: 'MATPLOTLIB',
+    category: 'DATA VISUALIZATION',
+    detail: 'OO API · Diagnostics & KDE',
+    accent: true,
+  },
+  {
+    id: 'sk-4',
+    index: '04',
+    name: 'SCIPY',
+    category: 'STATISTICAL TESTS',
+    detail: 'Parametric & Non-Parametric',
+    accent: false,
+  },
+  {
+    id: 'sk-5',
+    index: '05',
+    name: 'STATSMODELS',
+    category: 'INFERENCE ENGINE',
+    detail: 'Regression · Diagnostic Checks',
+    accent: false,
+  },
+  {
+    id: 'sk-6',
+    index: '06',
+    name: 'SCIKIT-LEARN',
+    category: 'MACHINE LEARNING',
+    detail: 'Pipelines · CV & Feature Ops',
+    accent: true,
+  },
+  {
+    id: 'sk-7',
+    index: '07',
+    name: 'LIGHTGBM',
+    category: 'GRADIENT BOOSTING',
+    detail: 'Tabular Modeling · Regularized',
+    accent: false,
+  },
+  {
+    id: 'sk-8',
+    index: '08',
+    name: 'SHAP',
+    category: 'MODEL EXPLAINABILITY',
+    detail: 'Attribution · Bias & Audit',
+    accent: false,
+  },
+  {
+    id: 'sk-9',
+    index: '09',
+    name: 'PYTORCH',
+    category: 'DEEP LEARNING',
+    detail: 'Tensors · Neural Architectures',
+    accent: true,
+  },
+  {
+    id: 'sk-10',
+    index: '10',
+    name: 'SQL',
+    category: 'RELATIONAL QUERY',
+    detail: 'CTEs · Window Analytics',
+    accent: false,
+  },
 ];
 
 const EXTRA_SKILL_GLYPHS = {
@@ -8131,7 +8043,7 @@ const EXTRA_SKILL_GLYPHS = {
     [0, 1, 0, 0, 0],
     [1, 0, 0, 0, 0],
   ],
-  '_': [
+  _: [
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0],
@@ -8197,7 +8109,10 @@ const EXTRA_SKILL_GLYPHS = {
 };
 
 function _splitSkillLines(rawName, shouldWrap) {
-  const clean = String(rawName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  const clean = String(rawName || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, ' ');
   if (!clean) return ['ML'];
   if (clean.includes(' ') && (shouldWrap || clean.length > 13)) {
     const parts = clean.split(' ');
@@ -8214,9 +8129,15 @@ function _splitSkillLines(rawName, shouldWrap) {
         bestSplit = i + 1;
       }
     }
-    return [parts.slice(0, bestSplit).join(' '), parts.slice(bestSplit).join(' ')];
+    return [
+      parts.slice(0, bestSplit).join(' '),
+      parts.slice(bestSplit).join(' '),
+    ];
   }
-  if (clean.includes('-') && (shouldWrap ? clean.length >= 8 : clean.length > 14)) {
+  if (
+    clean.includes('-') &&
+    (shouldWrap ? clean.length >= 8 : clean.length > 14)
+  ) {
     const hIdx = clean.indexOf('-');
     if (hIdx > 0 && hIdx < clean.length - 1) {
       return [clean.slice(0, hIdx + 1), clean.slice(hIdx + 1)];
@@ -8232,7 +8153,6 @@ function _splitSkillLines(rawName, shouldWrap) {
 function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
   const lines = _splitSkillLines(name, isPortrait);
   const maxLen = lines.reduce((m, w) => Math.max(m, w.length), 1);
-  // Adaptive micro-pixel subdivision for crisp ~60% hero aesthetic + steady 60fps
   const SUB = maxLen <= 6 ? 5 : maxLen <= 10 ? 4 : 3;
   const CHAR_COLS = 5 * SUB;
   const CHAR_ROWS = 7 * SUB;
@@ -8245,10 +8165,11 @@ function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
     if (lw > maxCols) maxCols = lw;
     return lw;
   });
-  const totalRows = lines.length * CHAR_ROWS + Math.max(0, lines.length - 1) * LINE_GAP;
+  const totalRows =
+    lines.length * CHAR_ROWS + Math.max(0, lines.length - 1) * LINE_GAP;
 
   const isHorizontal = skillIdx % 2 === 1;
-  const hDir = skillIdx % 4 === 1 ? -1 : 1; // R->L then L->R alternating
+  const hDir = skillIdx % 4 === 1 ? -1 : 1;
 
   const activePixels = [];
   const ghostPixels = [];
@@ -8260,9 +8181,7 @@ function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
     for (let ci = 0; ci < word.length; ci++) {
       const ch = word[ci];
       const glyph =
-        PIXEL_GLYPHS[ch] ||
-        EXTRA_SKILL_GLYPHS[ch] ||
-        EXTRA_SKILL_GLYPHS[' '];
+        PIXEL_GLYPHS[ch] || EXTRA_SKILL_GLYPHS[ch] || EXTRA_SKILL_GLYPHS[' '];
       const xOffset = xLineStart + ci * (CHAR_COLS + CHAR_GAP);
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 5; c++) {
@@ -8272,7 +8191,11 @@ function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
               const gx = xOffset + c * SUB + sc;
               const gy = yLineStart + r * SUB + sr;
               if (!isOn) {
-                if (ch !== ' ' && sr % Math.max(2, SUB - 1) === 0 && sc % Math.max(2, SUB - 1) === 0) {
+                if (
+                  ch !== ' ' &&
+                  sr % Math.max(2, SUB - 1) === 0 &&
+                  sc % Math.max(2, SUB - 1) === 0
+                ) {
                   ghostPixels.push({ gx, gy });
                 }
                 continue;
@@ -8292,23 +8215,37 @@ function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
               let breakStart;
 
               if (isHorizontal) {
-                // Sweep in along X like horizontal scroll, continue out along same X direction
                 enterNX = -hDir * (0.44 + h2 * 0.46);
                 enterNY = (h1 - 0.5) * 0.24 + ny * 0.14;
-                exitNX = hDir * (0.42 + h2 * 0.48) + Math.cos(radialAngle) * 0.12;
+                exitNX =
+                  hDir * (0.42 + h2 * 0.48) + Math.cos(radialAngle) * 0.12;
                 exitNY = (h1 - 0.5) * 0.22 - 0.04 + ny * 0.16;
                 const leadOrder = hDir < 0 ? 0.5 - nx : 0.5 + nx;
-                enterDelay = Math.max(0, Math.min(0.16, leadOrder * 0.10 + h1 * 0.06));
-                breakStart = Math.max(0, Math.min(0.16, (1 - leadOrder) * 0.10 + h2 * 0.06));
+                enterDelay = Math.max(
+                  0,
+                  Math.min(0.16, leadOrder * 0.1 + h1 * 0.06),
+                );
+                breakStart = Math.max(
+                  0,
+                  Math.min(0.16, (1 - leadOrder) * 0.1 + h2 * 0.06),
+                );
               } else {
-                // Vertical parallax rush in from bottom (subset from top), blast upward & scatter
                 const fromTop = h2 > 0.78 ? -1 : 1;
-                enterNX = (h1 - 0.5) * 0.30 + nx * 0.18;
+                enterNX = (h1 - 0.5) * 0.3 + nx * 0.18;
                 enterNY = fromTop * (0.36 + h2 * 0.42);
                 exitNX = Math.cos(radialAngle) * (0.14 + h2 * 0.18);
                 exitNY = -(0.34 + h1 * 0.44);
-                enterDelay = Math.max(0, Math.min(0.16, (0.5 - ny) * 0.08 + h1 * 0.08));
-                breakStart = Math.max(0, Math.min(0.16, (ny + 0.5) * 0.08 + centerDist * 0.05 + h2 * 0.04));
+                enterDelay = Math.max(
+                  0,
+                  Math.min(0.16, (0.5 - ny) * 0.08 + h1 * 0.08),
+                );
+                breakStart = Math.max(
+                  0,
+                  Math.min(
+                    0.16,
+                    (ny + 0.5) * 0.08 + centerDist * 0.05 + h2 * 0.04,
+                  ),
+                );
               }
 
               activePixels.push({
@@ -8349,7 +8286,6 @@ function _buildSkillMatrix(name, skillIdx, isAccent, isPortrait) {
 function _buildNeuralTopology(isPortrait, seamX = null) {
   const _f = (n) => Math.round(n * 10) / 10;
   if (isPortrait) {
-    // Portrait 430x900: vertical top -> bottom MLP
     const layers = [
       { label: 'IN', xs: [110, 215, 320], y: 230 },
       { label: 'H1', xs: [64, 140, 215, 290, 366], y: 374 },
@@ -8361,7 +8297,14 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
     layers.forEach((L, li) => {
       const group = [];
       L.xs.forEach((x, ni) => {
-        const node = { id: `p-l${li}-n${ni}`, x, y: L.y, layer: li, isOut: li === 3, isIn: li === 0 };
+        const node = {
+          id: `p-l${li}-n${ni}`,
+          x,
+          y: L.y,
+          layer: li,
+          isOut: li === 3,
+          isIn: li === 0,
+        };
         nodes.push(node);
         group.push(node);
       });
@@ -8402,7 +8345,6 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
       nodes,
       synapses,
       labelPlates,
-      // Exact seam from HonorsCircuitOverlay portrait bottom (default x=54, x=376)
       ...(() => {
         const lX = _f(Math.max(10, Math.min(180, seamX ? seamX.leftX : 54)));
         const rX = _f(Math.max(250, Math.min(420, seamX ? seamX.rightX : 376)));
@@ -8436,7 +8378,6 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
     };
   }
 
-  // Landscape 1440x900: horizontal left -> right MLP
   const layers = [
     { label: 'INPUT', x: 292, ys: [292, 396, 504, 608] },
     { label: 'HIDDEN 01', x: 572, ys: [212, 307, 402, 498, 593, 688] },
@@ -8448,7 +8389,14 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
   layers.forEach((L, li) => {
     const group = [];
     L.ys.forEach((y, ni) => {
-      const node = { id: `l-l${li}-n${ni}`, x: L.x, y, layer: li, isOut: li === 3, isIn: li === 0 };
+      const node = {
+        id: `l-l${li}-n${ni}`,
+        x: L.x,
+        y,
+        layer: li,
+        isOut: li === 3,
+        isIn: li === 0,
+      };
       nodes.push(node);
       group.push(node);
     });
@@ -8489,7 +8437,6 @@ function _buildNeuralTopology(isPortrait, seamX = null) {
     nodes,
     synapses,
     labelPlates,
-    // Exact seam from HonorsCircuitOverlay landscape bottom (default x=410, x=1030)
     ...(() => {
       const lX = _f(Math.max(20, Math.min(680, seamX ? seamX.leftX : 410)));
       const rX = _f(Math.max(760, Math.min(1420, seamX ? seamX.rightX : 1030)));
@@ -8604,8 +8551,10 @@ export function PinnedPipelineSequence({
       const pxR = hRect.left + hOffX + vxR * hScale;
 
       const tVw = isPortrait ? 430 : 1440;
-      const leftX = Math.round(((pxL - stageRect.left) / stageRect.width) * tVw * 10) / 10;
-      const rightX = Math.round(((pxR - stageRect.left) / stageRect.width) * tVw * 10) / 10;
+      const leftX =
+        Math.round(((pxL - stageRect.left) / stageRect.width) * tVw * 10) / 10;
+      const rightX =
+        Math.round(((pxR - stageRect.left) / stageRect.width) * tVw * 10) / 10;
       if (!Number.isFinite(leftX) || !Number.isFinite(rightX)) return;
 
       setSeamX((prev) => {
@@ -8633,7 +8582,9 @@ export function PinnedPipelineSequence({
       ro.observe(stageEl);
       if (honorsEl) {
         ro.observe(honorsEl);
-        honorsEl.querySelectorAll('.honors-circuit-svg').forEach((s) => ro.observe(s));
+        honorsEl
+          .querySelectorAll('.honors-circuit-svg')
+          .forEach((s) => ro.observe(s));
       }
     }
     window.addEventListener('resize', schedule);
@@ -8652,7 +8603,9 @@ export function PinnedPipelineSequence({
         ? skills
         : DEFAULT_SKILL_STACK_FALLBACK;
     return src
-      .filter((s) => s && s.visible !== false && String(s.name || '').trim() !== '')
+      .filter(
+        (s) => s && s.visible !== false && String(s.name || '').trim() !== '',
+      )
       .map((s, idx) => {
         const rawAccent = s.accent;
         const isAcc =
@@ -8663,8 +8616,12 @@ export function PinnedPipelineSequence({
         return {
           id: String(s.id || `sk-${idx + 1}`),
           index: String(s.index || String(idx + 1).padStart(2, '0')),
-          name: String(s.name || '').trim().toUpperCase(),
-          category: String(s.category || 'ML / DATA SCIENCE').trim().toUpperCase(),
+          name: String(s.name || '')
+            .trim()
+            .toUpperCase(),
+          category: String(s.category || 'ML / DATA SCIENCE')
+            .trim()
+            .toUpperCase(),
           detail: String(s.detail || '').trim(),
           accent: isAcc,
         };
@@ -8672,19 +8629,17 @@ export function PinnedPipelineSequence({
   }, [skills]);
 
   const effectiveSkills =
-    normalizedSkills.length > 0 ? normalizedSkills : DEFAULT_SKILL_STACK_FALLBACK;
+    normalizedSkills.length > 0
+      ? normalizedSkills
+      : DEFAULT_SKILL_STACK_FALLBACK;
 
-  // Dynamic scroll budget proportional to skill count (still includes generous neural finale)
   const skillCount = effectiveSkills.length;
   const skillEnd = skillCount / (skillCount + 1.85);
   const trackVh = Math.max(
     300,
-    Math.round(
-      (isPortrait ? skillCount * 58 + 150 : skillCount * 74 + 205),
-    ),
+    Math.round(isPortrait ? skillCount * 58 + 150 : skillCount * 74 + 205),
   );
 
-  // Sync theme variables live with Theme Slider (0..100)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const syncColors = () => {
@@ -8703,7 +8658,6 @@ export function PinnedPipelineSequence({
     return () => window.removeEventListener('mhd-theme-change', syncColors);
   }, [accentColor]);
 
-  // Track viewport orientation + reduced motion
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -8722,7 +8676,6 @@ export function PinnedPipelineSequence({
     };
   }, []);
 
-  // Precompute pixel matrices per skill
   const matrices = useMemo(
     () =>
       effectiveSkills.map((sk, idx) =>
@@ -8732,19 +8685,32 @@ export function PinnedPipelineSequence({
   );
 
   const activeSeamX = seamX && seamX.isPortrait === isPortrait ? seamX : null;
-  const topology = useMemo(() => _buildNeuralTopology(isPortrait, activeSeamX), [isPortrait, activeSeamX]);
+  const topology = useMemo(
+    () => _buildNeuralTopology(isPortrait, activeSeamX),
+    [isPortrait, activeSeamX],
+  );
 
-  // Reset dynamic ref arrays when topology changes
   useEffect(() => {
     spurRefs.current = spurRefs.current.slice(0, topology.inputSpurs.length);
-    outSpurRefs.current = outSpurRefs.current.slice(0, topology.outputSpurs.length);
-    synDrawRefs.current = synDrawRefs.current.slice(0, topology.synapses.length);
-    synPulseRefs.current = synPulseRefs.current.slice(0, topology.synapses.length);
+    outSpurRefs.current = outSpurRefs.current.slice(
+      0,
+      topology.outputSpurs.length,
+    );
+    synDrawRefs.current = synDrawRefs.current.slice(
+      0,
+      topology.synapses.length,
+    );
+    synPulseRefs.current = synPulseRefs.current.slice(
+      0,
+      topology.synapses.length,
+    );
     nodeRefs.current = nodeRefs.current.slice(0, topology.nodes.length);
-    labelPlateRefs.current = labelPlateRefs.current.slice(0, topology.labelPlates.length);
+    labelPlateRefs.current = labelPlateRefs.current.slice(
+      0,
+      topology.labelPlates.length,
+    );
   }, [topology]);
 
-  // ScrollTrigger driver (sticky CSS viewport avoids React pin-spacer conflicts)
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') return undefined;
     const track = trackRef.current;
@@ -8786,7 +8752,6 @@ export function PinnedPipelineSequence({
     };
   }, [reducedMotion, trackVh, skillCount, isPortrait]);
 
-  // 60fps Canvas + Direct SVG/DOM Neural Convergence Loop
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') return undefined;
     const canvas = canvasRef.current;
@@ -8846,8 +8811,10 @@ export function PinnedPipelineSequence({
           const sy = isPortrait
             ? stageH * (0.08 + h2 * 0.18)
             : stageH * (0.18 + h2 * 0.64);
-          const px = sx + (tx - sx) * e + Math.sin(nowSec * 3 + k) * (1 - e) * 8;
-          const py = sy + (ty - sy) * e + Math.cos(nowSec * 3 + k) * (1 - e) * 8;
+          const px =
+            sx + (tx - sx) * e + Math.sin(nowSec * 3 + k) * (1 - e) * 8;
+          const py =
+            sy + (ty - sy) * e + Math.cos(nowSec * 3 + k) * (1 - e) * 8;
           const sz = Math.max(2, (1 - e * 0.35) * 4.2);
           ctx.fillStyle = k % 3 === 0 ? colors.accent : colors.ink;
           ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
@@ -8859,7 +8826,6 @@ export function PinnedPipelineSequence({
     const drawSkill = (mat, u, nowSec, colors) => {
       const isShortLand = stageH < 540 && stageW > stageH;
       const availW = stageW * (isPortrait ? 0.78 : 0.72);
-      // Target ~55-65% of hero letter scale while remaining well balanced on every screen
       const targetLetterH = isShortLand
         ? Math.min(82, stageH * 0.25)
         : isPortrait
@@ -8868,8 +8834,12 @@ export function PinnedPipelineSequence({
 
       const maxByWidth = availW / Math.max(1, mat.maxCols);
       const maxByLetter = targetLetterH / Math.max(1, mat.charRows);
-      const maxByStack = (stageH * (isShortLand ? 0.44 : 0.48)) / Math.max(1, mat.totalRows);
-      const pitch = Math.max(0.85, Math.min(maxByWidth, maxByLetter, maxByStack));
+      const maxByStack =
+        (stageH * (isShortLand ? 0.44 : 0.48)) / Math.max(1, mat.totalRows);
+      const pitch = Math.max(
+        0.85,
+        Math.min(maxByWidth, maxByLetter, maxByStack),
+      );
       const pxSize = Math.max(1.0, pitch * 0.76);
 
       const wordW = mat.maxCols * pitch;
@@ -8877,13 +8847,8 @@ export function PinnedPipelineSequence({
       const originX = (stageW - wordW) * 0.5;
       const originY = (stageH - wordH) * (isShortLand ? 0.47 : 0.46);
 
-      // Subtle ghost matrix during enter/hold
       const ghostFade =
-        u < 0.16
-          ? u / 0.16
-          : u > 0.72
-            ? clamp01(1 - (u - 0.72) / 0.24)
-            : 1;
+        u < 0.16 ? u / 0.16 : u > 0.72 ? clamp01(1 - (u - 0.72) / 0.24) : 1;
       if (ghostFade > 0.02) {
         ctx.fillStyle = colors.ink;
         ctx.globalAlpha = 0.055 * ghostFade;
@@ -8910,7 +8875,6 @@ export function PinnedPipelineSequence({
         let sizeMul = 1;
 
         if (u < 0.34) {
-          // Enter & Regroup phase
           const t = clamp01((u - p.enterDelay) / 0.24);
           const e = 1 - Math.pow(1 - t, 3);
           dx = p.enterNX * spreadW * (1 - e);
@@ -8918,7 +8882,6 @@ export function PinnedPipelineSequence({
           alpha = Math.min(1, t * 1.45);
           sizeMul = 0.8 + e * 0.2;
         } else if (u > 0.62) {
-          // Ambyar / Shatter phase
           const t = clamp01((u - (0.62 + p.breakStart)) / 0.28);
           const e = Math.pow(t, 1.85);
           dx = p.exitNX * spreadW * e;
@@ -8926,9 +8889,9 @@ export function PinnedPipelineSequence({
           alpha = Math.max(0, 1 - Math.pow(e, 1.2));
           sizeMul = 1 - e * 0.38;
         } else {
-          // Locked signal hold with subtle shimmer
           if (p.isGlow) {
-            alpha = 0.82 + 0.18 * Math.sin(nowSec * p.flickerSpeed + p.flickerPhase);
+            alpha =
+              0.82 + 0.18 * Math.sin(nowSec * p.flickerSpeed + p.flickerPhase);
           }
         }
 
@@ -8938,16 +8901,19 @@ export function PinnedPipelineSequence({
         const py = originY + p.gy * pitch + dy;
         const drawSz = Math.max(0.8, pxSize * sizeMul);
 
-        // Ember halo on highlight particles (consistent with hero)
         if (p.isGlow && p.isEmber && alpha > 0.25) {
           ctx.fillStyle = colors.accent;
           ctx.globalAlpha = alpha * (mat.isAccent ? 0.34 : 0.18);
-          ctx.fillRect(px - drawSz * 0.65, py - drawSz * 0.65, drawSz * 2.3, drawSz * 2.3);
+          ctx.fillRect(
+            px - drawSz * 0.65,
+            py - drawSz * 0.65,
+            drawSz * 2.3,
+            drawSz * 2.3,
+          );
         }
 
         const useAccent =
-          mat.isAccent ||
-          (p.isEmber && (u > 0.68 || u < 0.18) && p.isGlow);
+          mat.isAccent || (p.isEmber && (u > 0.68 || u < 0.18) && p.isGlow);
         ctx.fillStyle = useAccent ? colors.accent : colors.ink;
         ctx.globalAlpha = alpha;
         ctx.fillRect(px, py, drawSz, drawSz);
@@ -8977,17 +8943,18 @@ export function PinnedPipelineSequence({
       const N = effectiveSkills.length;
       const slot = skillEnd / N;
 
-      // Clear canvas
       ctx.clearRect(0, 0, stageW, stageH);
 
-      // Update continuous PCB perimeter pulse dashes
       if (pulseLeftRef.current) {
         const dashOff = -smoothP * 1400 - nowSec * 14;
         pulseLeftRef.current.setAttribute('stroke-dashoffset', String(dashOff));
       }
       if (pulseRightRef.current) {
         const dashOff = -smoothP * 1400 - nowSec * 14;
-        pulseRightRef.current.setAttribute('stroke-dashoffset', String(dashOff));
+        pulseRightRef.current.setAttribute(
+          'stroke-dashoffset',
+          String(dashOff),
+        );
       }
 
       const isFinale = smoothP >= skillEnd - 0.015;
@@ -8999,7 +8966,6 @@ export function PinnedPipelineSequence({
 
         drawSkill(mat, u, nowSec, colors);
 
-        // Background parallax guide shift (reinforces vertical vs horizontal scroll illusion)
         if (parallaxRailRef.current) {
           if (mat.isHorizontal) {
             const tx = mat.hDir * (u - 0.5) * -120;
@@ -9010,7 +8976,6 @@ export function PinnedPipelineSequence({
           }
         }
 
-        // Skill metadata plate fades cleanly during hold
         if (skillMetaRef.current) {
           const metaAlpha =
             u < 0.22
@@ -9039,10 +9004,8 @@ export function PinnedPipelineSequence({
           setHudState({ idx, mode: 'skill' });
         }
       } else {
-        // Neural Network Convergence Finale
         const nf = clamp01((smoothP - skillEnd) / Math.max(0.01, 1 - skillEnd));
 
-        // Keep tail embers of last skill fading into input nodes
         drawConvergePackets(nf, nowSec, colors);
 
         if (skillMetaRef.current) {
@@ -9056,15 +9019,13 @@ export function PinnedPipelineSequence({
           networkWrapRef.current.style.opacity = netAlpha.toFixed(3);
         }
 
-        // Input spurs draw
         spurRefs.current.forEach((el, i) => {
           if (!el) return;
           const p = clamp01((nf - (0.04 + i * 0.03)) / 0.22);
           el.setAttribute('stroke-dashoffset', String((1 - p) * 1000));
         });
 
-        // Synapses progressive draw + traveling forward-pass pulse
-        const layerStart = [0.14, 0.30, 0.46];
+        const layerStart = [0.14, 0.3, 0.46];
         topology.synapses.forEach((syn, si) => {
           const ls = layerStart[syn.layer] || 0.14;
           const drawP = clamp01((nf - ls) / 0.26);
@@ -9077,10 +9038,15 @@ export function PinnedPipelineSequence({
           const pEl = synPulseRefs.current[si];
           if (pEl) {
             if (drawP > 0.65 && (syn.highlight || nf > 0.72)) {
-              const wave = ((nowSec * 0.65 + nf * 1.8 - syn.layer * 0.22 + syn.phase) % 1) * 1000;
+              const wave =
+                ((nowSec * 0.65 + nf * 1.8 - syn.layer * 0.22 + syn.phase) %
+                  1) *
+                1000;
               pEl.setAttribute('stroke-dashoffset', String(1000 - wave));
               pEl.style.opacity = String(
-                (clamp01((drawP - 0.65) / 0.35) * (syn.highlight ? 0.92 : 0.48)).toFixed(3),
+                (
+                  clamp01((drawP - 0.65) / 0.35) * (syn.highlight ? 0.92 : 0.48)
+                ).toFixed(3),
               );
             } else {
               pEl.style.opacity = '0';
@@ -9088,18 +9054,19 @@ export function PinnedPipelineSequence({
           }
         });
 
-        // Nodes illuminate sequentially layer by layer
-        const nodeStart = [0.10, 0.28, 0.46, 0.64];
+        const nodeStart = [0.1, 0.28, 0.46, 0.64];
         topology.nodes.forEach((node, ni) => {
           const el = nodeRefs.current[ni];
           if (!el) return;
           const ns = nodeStart[node.layer] || 0.1;
           const rawOn = clamp01((nf - ns) / 0.18);
-          const breathe = rawOn > 0.85 ? 0.88 + 0.12 * Math.sin(nowSec * 3.2 + ni * 0.7) : rawOn;
+          const breathe =
+            rawOn > 0.85
+              ? 0.88 + 0.12 * Math.sin(nowSec * 3.2 + ni * 0.7)
+              : rawOn;
           el.style.setProperty('--node-on', breathe.toFixed(3));
         });
 
-        // Output spurs & bottom exit bus directly above "Signal. over. noise."
         outSpurRefs.current.forEach((el, i) => {
           if (!el) return;
           const p = clamp01((nf - (0.64 + i * 0.04)) / 0.24);
@@ -9107,19 +9074,21 @@ export function PinnedPipelineSequence({
         });
         if (centerExitRef.current) {
           const ep = clamp01((nf - 0.72) / 0.22);
-          centerExitRef.current.setAttribute('stroke-dashoffset', String((1 - ep) * 1000));
+          centerExitRef.current.setAttribute(
+            'stroke-dashoffset',
+            String((1 - ep) * 1000),
+          );
         }
 
-        // Layer chamfer tags
         labelPlateRefs.current.forEach((el, li) => {
           if (!el) return;
-          const lp = clamp01((nf - (0.20 + li * 0.12)) / 0.18);
+          const lp = clamp01((nf - (0.2 + li * 0.12)) / 0.18);
           el.style.opacity = lp.toFixed(3);
           el.style.transform = `translate(-50%, ${((1 - lp) * 10).toFixed(1)}px)`;
         });
 
         if (finaleBadgeRef.current) {
-          const bp = clamp01((nf - 0.74) / 0.20);
+          const bp = clamp01((nf - 0.74) / 0.2);
           finaleBadgeRef.current.style.opacity = bp.toFixed(3);
           finaleBadgeRef.current.style.transform = `translate(-50%, ${((1 - bp) * 10).toFixed(1)}px)`;
         }
@@ -9139,35 +9108,42 @@ export function PinnedPipelineSequence({
       window.removeEventListener('resize', resize);
       window.removeEventListener('orientationchange', resize);
     };
-  }, [effectiveSkills, matrices, topology, skillEnd, isPortrait, reducedMotion]);
+  }, [
+    effectiveSkills,
+    matrices,
+    topology,
+    skillEnd,
+    isPortrait,
+    reducedMotion,
+  ]);
 
-  // Accessible / Reduced Motion fallback (Chamfered Grid + Lit Static Network)
   if (reducedMotion) {
     return (
       <section
-        id="neural-stack"
-        data-skill-neural-host="true"
+        id='neural-stack'
+        data-skill-neural-host='true'
         style={{
           position: 'relative',
           width: '100%',
           backgroundColor: 'var(--theme-bg, #F4F3EF)',
           color: 'var(--theme-ink, #121212)',
           padding: 'clamp(48px, 7vh, 88px) clamp(20px, 5vw, 64px)',
-        }}
-      >
+        }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div className="skill-chamfer-frame" style={{ '--sk-cut': '8px', marginBottom: '24px' }}>
+          <div
+            className='skill-chamfer-frame'
+            style={{ '--sk-cut': '8px', marginBottom: '24px' }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '7px 16px',
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: '0.72rem',
                 letterSpacing: '0.16em',
                 fontWeight: 700,
-              }}
-            >
-              04 | NEURAL STACK · {String(effectiveSkills.length).padStart(2, '0')} MODULES
+              }}>
+              04 | NEURAL STACK ·{' '}
+              {String(effectiveSkills.length).padStart(2, '0')} MODULES
             </div>
           </div>
           <div
@@ -9175,29 +9151,28 @@ export function PinnedPipelineSequence({
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
               gap: '14px',
-            }}
-          >
+            }}>
             {effectiveSkills.map((sk) => (
               <div
                 key={sk.id}
-                className="skill-chamfer-frame"
+                className='skill-chamfer-frame'
                 style={{
                   '--sk-cut': '10px',
                   '--sk-border': sk.accent
                     ? accentColor
                     : 'var(--theme-border, rgba(18,18,18,0.24))',
                   display: 'block',
-                }}
-              >
-                <div className="skill-chamfer-inner" style={{ padding: '16px' }}>
+                }}>
+                <div
+                  className='skill-chamfer-inner'
+                  style={{ padding: '16px' }}>
                   <div
                     style={{
                       fontFamily: "'IBM Plex Mono', monospace",
                       fontSize: '0.68rem',
                       opacity: 0.65,
                       marginBottom: '6px',
-                    }}
-                  >
+                    }}>
                     {sk.index} · {sk.category}
                   </div>
                   <div
@@ -9205,13 +9180,19 @@ export function PinnedPipelineSequence({
                       fontFamily: "'IBM Plex Mono', monospace",
                       fontSize: '1.1rem',
                       fontWeight: 700,
-                      color: sk.accent ? accentColor : 'var(--theme-ink, #121212)',
-                    }}
-                  >
+                      color: sk.accent
+                        ? accentColor
+                        : 'var(--theme-ink, #121212)',
+                    }}>
                     {sk.name}
                   </div>
                   {sk.detail && (
-                    <div style={{ fontSize: '0.78rem', opacity: 0.72, marginTop: '6px' }}>
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        opacity: 0.72,
+                        marginTop: '6px',
+                      }}>
                       {sk.detail}
                     </div>
                   )}
@@ -9224,7 +9205,8 @@ export function PinnedPipelineSequence({
     );
   }
 
-  const currentSkill = effectiveSkills[Math.min(hudState.idx, effectiveSkills.length - 1)];
+  const currentSkill =
+    effectiveSkills[Math.min(hudState.idx, effectiveSkills.length - 1)];
   const isFinaleHud = hudState.mode === 'finale';
   const currentIsHoriz = hudState.idx % 2 === 1;
   const nodeSizePx = isPortrait
@@ -9234,17 +9216,16 @@ export function PinnedPipelineSequence({
   return (
     <section
       ref={trackRef}
-      id="neural-stack"
-      data-skill-neural-host="true"
-      aria-label="Data Science and Machine Learning Skills Neural Convergence"
+      id='neural-stack'
+      data-skill-neural-host='true'
+      aria-label='Data Science and Machine Learning Skills Neural Convergence'
       style={{
         position: 'relative',
         width: '100%',
         height: `${trackVh}vh`,
         backgroundColor: 'var(--theme-bg, #F4F3EF)',
         color: 'var(--theme-ink, #121212)',
-      }}
-    >
+      }}>
       <div
         ref={stageRef}
         style={{
@@ -9255,12 +9236,10 @@ export function PinnedPipelineSequence({
           minHeight: '320px',
           overflow: 'clip',
           backgroundColor: 'var(--theme-bg, #F4F3EF)',
-        }}
-      >
-        {/* Subtle parallax axis ticks (vertical vs horizontal scroll feel) */}
+        }}>
         <div
           ref={parallaxRailRef}
-          aria-hidden="true"
+          aria-hidden='true'
           style={{
             position: 'absolute',
             inset: '-16%',
@@ -9276,11 +9255,10 @@ export function PinnedPipelineSequence({
           }}
         />
 
-        {/* Layer 1: Exact-continuity PCB Outer Rails (preserveAspectRatio="none") */}
         <svg
-          aria-hidden="true"
+          aria-hidden='true'
           viewBox={`0 0 ${topology.vw} ${topology.vh}`}
-          preserveAspectRatio="none"
+          preserveAspectRatio='none'
           style={{
             position: 'absolute',
             inset: 0,
@@ -9288,52 +9266,48 @@ export function PinnedPipelineSequence({
             height: '100%',
             pointerEvents: 'none',
             zIndex: 2,
-          }}
-        >
-          {/* Base dim perimeter rails continuing seamlessly from HonorsCircuitOverlay */}
+          }}>
           <path
             ref={railLeftRef}
             d={topology.railLeft}
-            fill="none"
-            stroke="var(--theme-border, rgba(18,18,18,0.28))"
-            strokeWidth="1.45"
-            vectorEffect="non-scaling-stroke"
+            fill='none'
+            stroke='var(--theme-border, rgba(18,18,18,0.28))'
+            strokeWidth='1.45'
+            vectorEffect='non-scaling-stroke'
           />
           <path
             ref={railRightRef}
             d={topology.railRight}
-            fill="none"
-            stroke="var(--theme-border, rgba(18,18,18,0.28))"
-            strokeWidth="1.45"
-            vectorEffect="non-scaling-stroke"
+            fill='none'
+            stroke='var(--theme-border, rgba(18,18,18,0.28))'
+            strokeWidth='1.45'
+            vectorEffect='non-scaling-stroke'
           />
-          {/* Continuously lit traveling pulses matching HonorsCircuitOverlay dash rhythm */}
           <path
             ref={pulseLeftRef}
             d={topology.railLeft}
-            fill="none"
-            stroke="var(--theme-accent, #D94E28)"
-            strokeWidth="2.15"
-            pathLength="1000"
-            strokeDasharray="105 895"
-            strokeDashoffset="0"
-            vectorEffect="non-scaling-stroke"
+            fill='none'
+            stroke='var(--theme-accent, #D94E28)'
+            strokeWidth='2.15'
+            pathLength='1000'
+            strokeDasharray='105 895'
+            strokeDashoffset='0'
+            vectorEffect='non-scaling-stroke'
             style={{ opacity: 0.86 }}
           />
           <path
             ref={pulseRightRef}
             d={topology.railRight}
-            fill="none"
-            stroke="var(--theme-accent, #D94E28)"
-            strokeWidth="2.15"
-            pathLength="1000"
-            strokeDasharray="105 895"
-            strokeDashoffset="0"
-            vectorEffect="non-scaling-stroke"
+            fill='none'
+            stroke='var(--theme-accent, #D94E28)'
+            strokeWidth='2.15'
+            pathLength='1000'
+            strokeDasharray='105 895'
+            strokeDashoffset='0'
+            vectorEffect='non-scaling-stroke'
             style={{ opacity: 0.86 }}
           />
 
-          {/* Neural Network input spurs, synapses & output bus */}
           {topology.inputSpurs.map((d, i) => (
             <path
               key={`in-spur-${i}`}
@@ -9341,13 +9315,13 @@ export function PinnedPipelineSequence({
                 spurRefs.current[i] = el;
               }}
               d={d}
-              fill="none"
-              stroke="var(--theme-accent, #D94E28)"
-              strokeWidth="1.25"
-              pathLength="1000"
-              strokeDasharray="1000"
-              strokeDashoffset="1000"
-              vectorEffect="non-scaling-stroke"
+              fill='none'
+              stroke='var(--theme-accent, #D94E28)'
+              strokeWidth='1.25'
+              pathLength='1000'
+              strokeDasharray='1000'
+              strokeDashoffset='1000'
+              vectorEffect='non-scaling-stroke'
               style={{ opacity: 0.72 }}
             />
           ))}
@@ -9359,17 +9333,17 @@ export function PinnedPipelineSequence({
                   synDrawRefs.current[si] = el;
                 }}
                 d={syn.d}
-                fill="none"
+                fill='none'
                 stroke={
                   syn.highlight
                     ? 'var(--theme-accent, #D94E28)'
                     : 'var(--theme-ink, #121212)'
                 }
                 strokeWidth={syn.highlight ? '1.15' : '0.85'}
-                pathLength="1000"
-                strokeDasharray="1000"
-                strokeDashoffset="1000"
-                vectorEffect="non-scaling-stroke"
+                pathLength='1000'
+                strokeDasharray='1000'
+                strokeDashoffset='1000'
+                vectorEffect='non-scaling-stroke'
                 style={{ opacity: 0 }}
               />
               <path
@@ -9377,13 +9351,13 @@ export function PinnedPipelineSequence({
                   synPulseRefs.current[si] = el;
                 }}
                 d={syn.d}
-                fill="none"
-                stroke="var(--theme-accent, #D94E28)"
-                strokeWidth="1.65"
-                pathLength="1000"
-                strokeDasharray="115 885"
-                strokeDashoffset="1000"
-                vectorEffect="non-scaling-stroke"
+                fill='none'
+                stroke='var(--theme-accent, #D94E28)'
+                strokeWidth='1.65'
+                pathLength='1000'
+                strokeDasharray='115 885'
+                strokeDashoffset='1000'
+                vectorEffect='non-scaling-stroke'
                 style={{ opacity: 0 }}
               />
             </g>
@@ -9396,35 +9370,33 @@ export function PinnedPipelineSequence({
                 outSpurRefs.current[i] = el;
               }}
               d={d}
-              fill="none"
-              stroke="var(--theme-accent, #D94E28)"
-              strokeWidth="1.35"
-              pathLength="1000"
-              strokeDasharray="1000"
-              strokeDashoffset="1000"
-              vectorEffect="non-scaling-stroke"
+              fill='none'
+              stroke='var(--theme-accent, #D94E28)'
+              strokeWidth='1.35'
+              pathLength='1000'
+              strokeDasharray='1000'
+              strokeDashoffset='1000'
+              vectorEffect='non-scaling-stroke'
               style={{ opacity: 0.85 }}
             />
           ))}
 
-          {/* Final center spine pointing directly into "Signal. over. noise." */}
           <path
             ref={centerExitRef}
             d={topology.centerExit}
-            fill="none"
-            stroke="var(--theme-accent, #D94E28)"
-            strokeWidth="2"
-            pathLength="1000"
-            strokeDasharray="1000"
-            strokeDashoffset="1000"
-            vectorEffect="non-scaling-stroke"
+            fill='none'
+            stroke='var(--theme-accent, #D94E28)'
+            strokeWidth='2'
+            pathLength='1000'
+            strokeDasharray='1000'
+            strokeDashoffset='1000'
+            vectorEffect='non-scaling-stroke'
           />
         </svg>
 
-        {/* Layer 2: Pixel Scrollytelling Particle Canvas */}
         <canvas
           ref={canvasRef}
-          aria-hidden="true"
+          aria-hidden='true'
           style={{
             position: 'absolute',
             inset: 0,
@@ -9435,18 +9407,16 @@ export function PinnedPipelineSequence({
           }}
         />
 
-        {/* Layer 3: Un-distorted Chamfered HTML Neuron Nodes & Layer Plates */}
         <div
           ref={networkWrapRef}
-          aria-hidden="true"
+          aria-hidden='true'
           style={{
             position: 'absolute',
             inset: 0,
             pointerEvents: 'none',
             opacity: 0,
             zIndex: 4,
-          }}
-        >
+          }}>
           {topology.nodes.map((node, ni) => {
             const isEmphasis = node.isOut || node.isIn;
             return (
@@ -9455,20 +9425,21 @@ export function PinnedPipelineSequence({
                 ref={(el) => {
                   nodeRefs.current[ni] = el;
                 }}
-                className="neural-node-shell"
+                className='neural-node-shell'
                 style={{
                   left: `${(node.x / topology.vw) * 100}%`,
                   top: `${(node.y / topology.vh) * 100}%`,
                   width: isEmphasis ? `calc(${nodeSizePx} * 1.24)` : nodeSizePx,
-                  height: isEmphasis ? `calc(${nodeSizePx} * 1.24)` : nodeSizePx,
+                  height: isEmphasis
+                    ? `calc(${nodeSizePx} * 1.24)`
+                    : nodeSizePx,
                   '--node-color':
                     node.isOut || node.layer === 2
                       ? 'var(--theme-accent, #D94E28)'
                       : 'var(--theme-ink, #121212)',
-                }}
-              >
-                <div className="neural-node-cavity">
-                  <div className="neural-node-core" />
+                }}>
+                <div className='neural-node-cavity'>
+                  <div className='neural-node-core' />
                 </div>
               </div>
             );
@@ -9480,7 +9451,7 @@ export function PinnedPipelineSequence({
               ref={(el) => {
                 labelPlateRefs.current[li] = el;
               }}
-              className="skill-chamfer-frame skill-hud-compact-hide"
+              className='skill-chamfer-frame skill-hud-compact-hide'
               style={{
                 position: 'absolute',
                 left: `${(lp.x / topology.vw) * 100}%`,
@@ -9489,10 +9460,9 @@ export function PinnedPipelineSequence({
                 '--sk-cut': '6px',
                 '--sk-border': 'var(--theme-border, rgba(18,18,18,0.28))',
                 opacity: 0,
-              }}
-            >
+              }}>
               <div
-                className="skill-chamfer-inner"
+                className='skill-chamfer-inner'
                 style={{
                   padding: '4px 10px',
                   fontFamily: "'IBM Plex Mono', monospace",
@@ -9500,17 +9470,15 @@ export function PinnedPipelineSequence({
                   letterSpacing: '0.14em',
                   whiteSpace: 'nowrap',
                   fontWeight: 600,
-                }}
-              >
+                }}>
                 {lp.text}
               </div>
             </div>
           ))}
 
-          {/* Converged Neural Network Banner */}
           <div
             ref={finaleBadgeRef}
-            className="skill-chamfer-frame"
+            className='skill-chamfer-frame'
             style={{
               position: 'absolute',
               left: '50%',
@@ -9519,10 +9487,9 @@ export function PinnedPipelineSequence({
               '--sk-cut': '9px',
               '--sk-border': 'var(--theme-accent, #D94E28)',
               opacity: 0,
-            }}
-          >
+            }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '7px 18px',
                 fontFamily: "'IBM Plex Mono', monospace",
@@ -9531,32 +9498,38 @@ export function PinnedPipelineSequence({
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 color: 'var(--theme-accent, #D94E28)',
-              }}
-            >
-              NEURAL CONVERGENCE · {String(effectiveSkills.length).padStart(2, '0')} NODES → SIGNAL
+              }}>
+              NEURAL CONVERGENCE ·{' '}
+              {String(effectiveSkills.length).padStart(2, '0')} NODES → SIGNAL
             </div>
           </div>
         </div>
 
-        {/* Layer 4: Chamfered Top HUD */}
         <div
-          className="skill-hud-bar"
+          className='skill-hud-bar'
           style={{
             position: 'absolute',
-            top: isPortrait ? 'clamp(14px, 3vh, 26px)' : 'clamp(18px, 3.2vh, 32px)',
-            left: isPortrait ? 'clamp(34px, 9vw, 68px)' : 'clamp(88px, 8.2vw, 150px)',
-            right: isPortrait ? 'clamp(34px, 9vw, 68px)' : 'clamp(88px, 8.2vw, 150px)',
+            top: isPortrait
+              ? 'clamp(14px, 3vh, 26px)'
+              : 'clamp(18px, 3.2vh, 32px)',
+            left: isPortrait
+              ? 'clamp(34px, 9vw, 68px)'
+              : 'clamp(88px, 8.2vw, 150px)',
+            right: isPortrait
+              ? 'clamp(34px, 9vw, 68px)'
+              : 'clamp(88px, 8.2vw, 150px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '10px',
             pointerEvents: 'none',
             zIndex: 6,
-          }}
-        >
-          <div className="skill-chamfer-frame" style={{ '--sk-cut': '7px' }}>
+          }}>
+          <div
+            className='skill-chamfer-frame'
+            style={{ '--sk-cut': '7px' }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '6px 12px',
                 fontFamily: "'IBM Plex Mono', monospace",
@@ -9564,23 +9537,21 @@ export function PinnedPipelineSequence({
                 letterSpacing: '0.15em',
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
-              }}
-            >
+              }}>
               {isFinaleHud ? '04 | NEURAL NETWORK' : '04 | ML & DA STACK'}
             </div>
           </div>
 
           <div
-            className="skill-chamfer-frame skill-hud-axis-hide-xs skill-hud-compact-hide"
+            className='skill-chamfer-frame skill-hud-axis-hide-xs skill-hud-compact-hide'
             style={{
               '--sk-cut': '7px',
               '--sk-border': isFinaleHud
                 ? 'var(--theme-accent, #D94E28)'
                 : 'var(--theme-border, rgba(18,18,18,0.24))',
-            }}
-          >
+            }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '6px 12px',
                 fontFamily: "'IBM Plex Mono', monospace",
@@ -9590,8 +9561,7 @@ export function PinnedPipelineSequence({
                 color: isFinaleHud
                   ? 'var(--theme-accent, #D94E28)'
                   : 'var(--theme-ink, #121212)',
-              }}
-            >
+              }}>
               {isFinaleHud
                 ? '◈ FORWARD PASS'
                 : currentIsHoriz
@@ -9601,14 +9571,13 @@ export function PinnedPipelineSequence({
           </div>
 
           <div
-            className="skill-chamfer-frame"
+            className='skill-chamfer-frame'
             style={{
               '--sk-cut': '7px',
               '--sk-border': 'var(--theme-accent, #D94E28)',
-            }}
-          >
+            }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '6px 12px',
                 fontFamily: "'IBM Plex Mono', monospace",
@@ -9617,8 +9586,7 @@ export function PinnedPipelineSequence({
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 color: 'var(--theme-accent, #D94E28)',
-              }}
-            >
+              }}>
               {isFinaleHud
                 ? 'NET · ON'
                 : `${String(hudState.idx + 1).padStart(2, '0')} / ${String(
@@ -9628,12 +9596,13 @@ export function PinnedPipelineSequence({
           </div>
         </div>
 
-        {/* Layer 5: Active Skill Chamfered Metadata Badge & Step Progress Bar */}
         <div
-          className="skill-hud-bar"
+          className='skill-hud-bar'
           style={{
             position: 'absolute',
-            bottom: isPortrait ? 'clamp(18px, 4vh, 36px)' : 'clamp(20px, 4vh, 40px)',
+            bottom: isPortrait
+              ? 'clamp(18px, 4vh, 36px)'
+              : 'clamp(20px, 4vh, 40px)',
             left: '50%',
             transform: 'translateX(-50%)',
             width: isPortrait ? 'min(82vw, 340px)' : 'min(76vw, 720px)',
@@ -9643,11 +9612,10 @@ export function PinnedPipelineSequence({
             gap: '14px',
             pointerEvents: 'none',
             zIndex: 6,
-          }}
-        >
+          }}>
           <div
             ref={skillMetaRef}
-            className="skill-chamfer-frame"
+            className='skill-chamfer-frame'
             style={{
               '--sk-cut': '10px',
               '--sk-border': currentSkill?.accent
@@ -9656,10 +9624,9 @@ export function PinnedPipelineSequence({
               maxWidth: '100%',
               opacity: 0,
               willChange: 'transform, opacity',
-            }}
-          >
+            }}>
             <div
-              className="skill-chamfer-inner"
+              className='skill-chamfer-inner'
               style={{
                 padding: '8px 18px',
                 display: 'flex',
@@ -9668,8 +9635,7 @@ export function PinnedPipelineSequence({
                 justifyContent: 'center',
                 gap: '8px 14px',
                 textAlign: 'center',
-              }}
-            >
+              }}>
               <span
                 style={{
                   fontFamily: "'IBM Plex Mono', monospace",
@@ -9679,27 +9645,24 @@ export function PinnedPipelineSequence({
                   color: currentSkill?.accent
                     ? 'var(--theme-accent, #D94E28)'
                     : 'var(--theme-ink, #121212)',
-                }}
-              >
+                }}>
                 {currentSkill?.category}
               </span>
               {currentSkill?.detail && (
                 <span
-                  className="skill-hud-compact-hide"
+                  className='skill-hud-compact-hide'
                   style={{
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 'clamp(0.58rem, 0.82vw, 0.68rem)',
                     letterSpacing: '0.06em',
                     opacity: 0.72,
-                  }}
-                >
+                  }}>
                   {currentSkill.detail}
                 </span>
               )}
             </div>
           </div>
 
-          {/* Chamfered Progress Step Octagons */}
           <div
             style={{
               display: 'flex',
@@ -9707,15 +9670,14 @@ export function PinnedPipelineSequence({
               justifyContent: 'center',
               flexWrap: 'wrap',
               gap: '7px',
-            }}
-          >
+            }}>
             {effectiveSkills.map((sk, idx) => {
               const passed = isFinaleHud || idx < hudState.idx;
               const isActive = !isFinaleHud && idx === hudState.idx;
               return (
                 <div
                   key={`step-${sk.id}`}
-                  className="skill-chamfer-step"
+                  className='skill-chamfer-step'
                   style={{
                     width: isActive ? '20px' : '9px',
                     height: '9px',
@@ -9730,8 +9692,8 @@ export function PinnedPipelineSequence({
               );
             })}
             <div
-              className="skill-chamfer-step"
-              title="Neural Convergence"
+              className='skill-chamfer-step'
+              title='Neural Convergence'
               style={{
                 width: isFinaleHud ? '24px' : '11px',
                 height: '11px',
@@ -9752,14 +9714,8 @@ export function PinnedPipelineSequence({
   );
 }
 
-
-/* =========================================================================
- * 05 | NEURAL SOFTMAX PIXEL CLASSIFIER (CAT 0.50 · FISH 0.10 · FOX 0.40)
- *      + REUSABLE 2-CORNER CHAMFERED MAGNETIC BORDER-DRAW BUTTON
- * ========================================================================= */
-
 const NN_DIGIT_GLYPHS = {
-  '0': [
+  0: [
     '.11111.',
     '1111111',
     '11...11',
@@ -9770,9 +9726,9 @@ const NN_DIGIT_GLYPHS = {
     '11...11',
     '11...11',
     '1111111',
-    '.11111.'
+    '.11111.',
   ],
-  '1': [
+  1: [
     '..111..',
     '.1111..',
     '11.11..',
@@ -9783,9 +9739,9 @@ const NN_DIGIT_GLYPHS = {
     '...11..',
     '...11..',
     '.111111',
-    '.111111'
+    '.111111',
   ],
-  '2': [
+  2: [
     '.11111.',
     '1111111',
     '11...11',
@@ -9796,9 +9752,9 @@ const NN_DIGIT_GLYPHS = {
     '.11....',
     '11.....',
     '1111111',
-    '1111111'
+    '1111111',
   ],
-  '3': [
+  3: [
     '.11111.',
     '1111111',
     '11...11',
@@ -9809,9 +9765,9 @@ const NN_DIGIT_GLYPHS = {
     '.....11',
     '11...11',
     '1111111',
-    '.11111.'
+    '.11111.',
   ],
-  '4': [
+  4: [
     '...111.',
     '..1111.',
     '.11.11.',
@@ -9822,9 +9778,9 @@ const NN_DIGIT_GLYPHS = {
     '1111111',
     '....11.',
     '....11.',
-    '....11.'
+    '....11.',
   ],
-  '5': [
+  5: [
     '1111111',
     '1111111',
     '11.....',
@@ -9835,9 +9791,9 @@ const NN_DIGIT_GLYPHS = {
     '.....11',
     '11...11',
     '1111111',
-    '.11111.'
+    '.11111.',
   ],
-  '6': [
+  6: [
     '..1111.',
     '.111111',
     '11.....',
@@ -9848,9 +9804,9 @@ const NN_DIGIT_GLYPHS = {
     '11...11',
     '11...11',
     '1111111',
-    '.11111.'
+    '.11111.',
   ],
-  '7': [
+  7: [
     '1111111',
     '1111111',
     '11...11',
@@ -9861,9 +9817,9 @@ const NN_DIGIT_GLYPHS = {
     '..11...',
     '..11...',
     '..11...',
-    '..11...'
+    '..11...',
   ],
-  '8': [
+  8: [
     '.11111.',
     '1111111',
     '11...11',
@@ -9874,9 +9830,9 @@ const NN_DIGIT_GLYPHS = {
     '11...11',
     '11...11',
     '1111111',
-    '.11111.'
+    '.11111.',
   ],
-  '9': [
+  9: [
     '.11111.',
     '1111111',
     '11...11',
@@ -9887,21 +9843,9 @@ const NN_DIGIT_GLYPHS = {
     '.....11',
     '.....11',
     '111111.',
-    '.1111..'
+    '.1111..',
   ],
-  '.': [
-    '..',
-    '..',
-    '..',
-    '..',
-    '..',
-    '..',
-    '..',
-    '..',
-    '..',
-    '11',
-    '11'
-  ]
+  '.': ['..', '..', '..', '..', '..', '..', '..', '..', '..', '11', '11'],
 };
 
 const NN_PREDICTION_ITEMS = [
@@ -9937,7 +9881,7 @@ const NN_PREDICTION_ITEMS = [
       '...21111122111111112....',
       '...213312..21331122.....',
       '....2222....222222......',
-      '........................'
+      '........................',
     ],
   },
   {
@@ -9972,7 +9916,7 @@ const NN_PREDICTION_ITEMS = [
       '...........2..2.........',
       '........................',
       '........................',
-      '........................'
+      '........................',
     ],
   },
   {
@@ -10007,7 +9951,7 @@ const NN_PREDICTION_ITEMS = [
       '...2222.22222222........',
       '...222...2222...........',
       '........................',
-      '........................'
+      '........................',
     ],
   },
 ];
@@ -10071,12 +10015,8 @@ function _buildNnSpriteParticles(item, seedOffset) {
       const h2 = _nnHash(c, r, seedOffset + 5.7);
       const h3 = _nnHash(r + c, r * 2, seedOffset + 9.1);
       const horiz = (r + c + seedOffset) % 2 === 0;
-      const sx = horiz
-        ? (h1 > 0.5 ? 1 : -1) * (10 + h2 * 22)
-        : (h1 - 0.5) * 14;
-      const sy = horiz
-        ? (h2 - 0.5) * 14
-        : (h1 > 0.5 ? 1 : -1) * (10 + h3 * 22);
+      const sx = horiz ? (h1 > 0.5 ? 1 : -1) * (10 + h2 * 22) : (h1 - 0.5) * 14;
+      const sy = horiz ? (h2 - 0.5) * 14 : (h1 > 0.5 ? 1 : -1) * (10 + h3 * 22);
       const ex = (h2 > 0.5 ? 1 : -1) * (9 + h3 * 24);
       const ey = (h1 > 0.5 ? 1 : -1) * (9 + h2 * 24);
       const delay = h3 * 0.34;
@@ -10147,12 +10087,19 @@ function PixelRollingFloat({
   const reel = digits.concat(digits);
 
   return (
-    <span className='nn-px-float' aria-label={valueStr}>
+    <span
+      className='nn-px-float'
+      aria-label={valueStr}>
       {chars.map((ch, idx) => {
         if (ch === '.') {
           return (
-            <span key={`dot-${idx}`} className='nn-px-dot-wrap'>
-              <PixelSvgGlyph ch='.' color={color} />
+            <span
+              key={`dot-${idx}`}
+              className='nn-px-dot-wrap'>
+              <PixelSvgGlyph
+                ch='.'
+                color={color}
+              />
             </span>
           );
         }
@@ -10169,7 +10116,9 @@ function PixelRollingFloat({
         const safeOffset = Number.isFinite(offsetPct) ? offsetPct : 0;
 
         return (
-          <span key={`d-${idx}`} className='nn-px-drum'>
+          <span
+            key={`d-${idx}`}
+            className='nn-px-drum'>
             <span
               className='nn-px-drum-strip'
               style={{
@@ -10180,8 +10129,13 @@ function PixelRollingFloat({
                     : 'none',
               }}>
               {reel.map((d, di) => (
-                <span key={di} className='nn-px-drum-cell'>
-                  <PixelSvgGlyph ch={d} color={color} />
+                <span
+                  key={di}
+                  className='nn-px-drum-cell'>
+                  <PixelSvgGlyph
+                    ch={d}
+                    color={color}
+                  />
                 </span>
               ))}
             </span>
@@ -10268,37 +10222,40 @@ function NeuralPixelCanvas({
 
           const palette = isWinner
             ? {
-                '1': c.accent,
-                '2': _nnMixRgb(c.accent, '#121212', 0.44),
-                '3': _nnMixRgb(c.accent, c.bg, 0.58),
-                '4': c.ink,
-                '5': '#FFFFFF',
+                1: c.accent,
+                2: _nnMixRgb(c.accent, '#121212', 0.44),
+                3: _nnMixRgb(c.accent, c.bg, 0.58),
+                4: c.ink,
+                5: '#FFFFFF',
               }
             : isRunnerUp
               ? {
-                  '1': _nnMixRgb(c.ink, c.bg, 0.34),
-                  '2': c.ink,
-                  '3': _nnMixRgb(c.ink, c.bg, 0.72),
-                  '4': c.ink,
-                  '5': c.bg,
+                  1: _nnMixRgb(c.ink, c.bg, 0.34),
+                  2: c.ink,
+                  3: _nnMixRgb(c.ink, c.bg, 0.72),
+                  4: c.ink,
+                  5: c.bg,
                 }
               : {
-                  '1': _nnMixRgb(c.ink, c.bg, 0.54),
-                  '2': _nnMixRgb(c.ink, c.bg, 0.28),
-                  '3': _nnMixRgb(c.ink, c.bg, 0.78),
-                  '4': c.ink,
-                  '5': c.bg,
+                  1: _nnMixRgb(c.ink, c.bg, 0.54),
+                  2: _nnMixRgb(c.ink, c.bg, 0.28),
+                  3: _nnMixRgb(c.ink, c.bg, 0.78),
+                  4: c.ink,
+                  5: c.bg,
                 };
 
           const winnerLag = isWinner ? 0.03 : isRunnerUp ? 0.01 : 0.0;
-          const enterBase = (p - 0.10) / 0.36;
+          const enterBase = (p - 0.1) / 0.36;
           const exitBase = (p - (0.78 + winnerLag)) / (0.22 - winnerLag);
 
           for (let i = 0; i < particles.length; i++) {
             const pt = particles[i];
             const enterT = Math.max(
               0,
-              Math.min(1, (enterBase - pt.delay * 0.55) / (1 - pt.delay * 0.55)),
+              Math.min(
+                1,
+                (enterBase - pt.delay * 0.55) / (1 - pt.delay * 0.55),
+              ),
             );
             const exitT = Math.max(
               0,
@@ -10309,8 +10266,10 @@ function NeuralPixelCanvas({
 
             const targetX = ox + pt.c * step;
             const targetY = oy + pt.r * step;
-            const scatterX = (1 - eIn) * pt.sx * step * 0.46 + eOut * pt.ex * step * 0.5;
-            const scatterY = (1 - eIn) * pt.sy * step * 0.46 + eOut * pt.ey * step * 0.5;
+            const scatterX =
+              (1 - eIn) * pt.sx * step * 0.46 + eOut * pt.ex * step * 0.5;
+            const scatterY =
+              (1 - eIn) * pt.sy * step * 0.46 + eOut * pt.ey * step * 0.5;
             const hoverRipple =
               hover > 0 && eIn > 0.9 && eOut < 0.08
                 ? Math.sin(pulsePhase * 2 + pt.c * 0.45 + pt.r * 0.35) * 0.65
@@ -10334,7 +10293,8 @@ function NeuralPixelCanvas({
             0,
             Math.min(
               1,
-              _nnEaseOutCubic((p - 0.38) / 0.16) * (1 - _nnEaseInCubic((p - 0.80) / 0.14)),
+              _nnEaseOutCubic((p - 0.38) / 0.16) *
+                (1 - _nnEaseInCubic((p - 0.8) / 0.14)),
             ),
           );
           if (isWinner && lockAmt > 0.05) {
@@ -10443,7 +10403,9 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
       const bg = cs.getPropertyValue('--theme-bg').trim() || '#F4F3EF';
       const ink = cs.getPropertyValue('--theme-ink').trim() || '#121212';
       const accent =
-        cs.getPropertyValue('--theme-accent').trim() || accentColor || '#D94E28';
+        cs.getPropertyValue('--theme-accent').trim() ||
+        accentColor ||
+        '#D94E28';
       colorsRef.current = { bg, ink, accent };
     };
     syncColors();
@@ -10451,7 +10413,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
     return () => window.clearInterval(id);
   }, [accentColor]);
 
-  // Measure full-stage PCB wiring straight from PinnedPipelineSequence exit -> EACH image canvas
   useLayoutEffect(() => {
     const stageEl = stageRef.current;
     if (!stageEl || typeof window === 'undefined') return undefined;
@@ -10499,7 +10460,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           }
         : null;
 
-      // Exact seam coordinates exiting PinnedPipelineSequence bottom
       const isPipePortrait = window.innerHeight > window.innerWidth;
       const tVw = isPipePortrait ? 430 : 1440;
       const srcCoords = isPipePortrait ? [206, 215, 224] : [700, 720, 740];
@@ -10510,10 +10470,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
       const collectorTraces = [];
 
       if (isStacked) {
-        // Mathematically 0-crossing left-gutter PCB bus:
-        // lane 0 (innermost, x=28) -> CAT image left-center
-        // lane 1 (middle,    x=19) -> FISH image left-center
-        // lane 2 (outermost, x=10) -> FOX image left-center
         const gutterW = Math.max(30, cards[0].l);
         const lanes = [
           _r1(Math.max(22, gutterW - 10)),
@@ -10551,7 +10507,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             isRunnerUp: i === 2,
             prob: NN_PREDICTION_ITEMS[i].prob,
           });
-          // Pin dot right on the image frame left border
           pads.push({
             id: `pad-mob-${i}`,
             x: img.l,
@@ -10559,7 +10514,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             isWinner: i === 0,
             isRunnerUp: i === 2,
           });
-          // Small collar dot where wire enters the card outer left edge
           pads.push({
             id: `pin-mob-${i}`,
             x: cards[i].l,
@@ -10570,7 +10524,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           });
         });
       } else {
-        // Desktop / Landscape: 3 clean 45-degree PCB traces entering the top-center of EACH image
         const cardTopMin = Math.min(cards[0].t, cards[1].t, cards[2].t);
         const busY = _r1(Math.max(18, cardTopMin * 0.56));
         [0, 1, 2].forEach((i) => {
@@ -10583,7 +10536,14 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             d = `M ${tx} -1 L ${img.cx} ${img.t}`;
           } else {
             const sign = dx > 0 ? 1 : -1;
-            const diag = _r1(Math.min(Math.abs(dx) * 0.35, busY * 0.58, cardTopMin - busY - 4, 24));
+            const diag = _r1(
+              Math.min(
+                Math.abs(dx) * 0.35,
+                busY * 0.58,
+                cardTopMin - busY - 4,
+                24,
+              ),
+            );
             const knee1Y = _r1(Math.max(4, busY - diag));
             const knee2X = _r1(img.cx - sign * diag);
             d =
@@ -10601,7 +10561,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             isRunnerUp: i === 2,
             prob: NN_PREDICTION_ITEMS[i].prob,
           });
-          // Terminal pad seated directly on the image frame top border
           pads.push({
             id: `pad-desk-${i}`,
             x: img.cx,
@@ -10609,7 +10568,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             isWinner: i === 0,
             isRunnerUp: i === 2,
           });
-          // Entry collar pad on outer chamfered card top border
           pads.push({
             id: `pin-desk-${i}`,
             x: img.cx,
@@ -10620,7 +10578,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           });
         });
 
-        // Bottom collector wires from bottom of all 3 cards converging into telemetry bar
         if (tel && tel.t > cards[0].b + 8) {
           const midCollectY = _r1(cards[0].b + (tel.t - cards[0].b) * 0.5);
           [0, 1, 2].forEach((i) => {
@@ -10633,7 +10590,13 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
               cd = `M ${card.cx} ${card.b} L ${endX} ${tel.t}`;
             } else {
               const s = endX > card.cx ? 1 : -1;
-              const dDiag = _r1(Math.min(Math.abs(endX - card.cx) * 0.25, (tel.t - card.b) * 0.36, 16));
+              const dDiag = _r1(
+                Math.min(
+                  Math.abs(endX - card.cx) * 0.25,
+                  (tel.t - card.b) * 0.36,
+                  16,
+                ),
+              );
               cd =
                 `M ${card.cx} ${card.b} ` +
                 `L ${card.cx} ${_r1(midCollectY - dDiag)} ` +
@@ -10734,7 +10697,7 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           ? 'shatter'
           : currentP < 0.48
             ? 'regroup'
-            : currentP < 0.80
+            : currentP < 0.8
               ? 'locked'
               : 'exit';
       if (ph !== lastPhase) {
@@ -10792,7 +10755,6 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           height: reducedMotion ? 'auto' : '100svh',
           boxSizing: 'border-box',
         }}>
-        {/* Unobstructed full-stage PCB traces + pin pads connecting straight to EACH image */}
         {pcbGeom && (
           <svg
             className='nn-pred-pcb-svg'
@@ -10828,10 +10790,20 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
                   }
                   strokeWidth={tr.isWinner ? 2.6 : tr.isRunnerUp ? 1.85 : 1.45}
                   pathLength='1000'
-                  strokeDasharray={tr.isWinner ? '160 840' : tr.isRunnerUp ? '115 885' : '85 915'}
+                  strokeDasharray={
+                    tr.isWinner
+                      ? '160 840'
+                      : tr.isRunnerUp
+                        ? '115 885'
+                        : '85 915'
+                  }
                   style={{
                     opacity: tr.isWinner ? 0.96 : tr.isRunnerUp ? 0.56 : 0.34,
-                    animationDuration: tr.isWinner ? '2.2s' : tr.isRunnerUp ? '3.8s' : '5.6s',
+                    animationDuration: tr.isWinner
+                      ? '2.2s'
+                      : tr.isRunnerUp
+                        ? '3.8s'
+                        : '5.6s',
                   }}
                   vectorEffect='non-scaling-stroke'
                 />
@@ -10854,7 +10826,9 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
                 <path
                   d={tr.d}
                   className='nn-bus-pulse'
-                  stroke={tr.isWinner ? resolvedAccent : 'var(--theme-ink, #121212)'}
+                  stroke={
+                    tr.isWinner ? resolvedAccent : 'var(--theme-ink, #121212)'
+                  }
                   strokeWidth={tr.isWinner ? 2.2 : 1.4}
                   pathLength='1000'
                   strokeDasharray={tr.isWinner ? '180 820' : '110 890'}
@@ -10872,7 +10846,9 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
                 key={pd.id}
                 cx={pd.x}
                 cy={pd.y}
-                r={pd.small ? (pd.isWinner ? 2.8 : 2.2) : pd.isWinner ? 4.4 : 3.4}
+                r={
+                  pd.small ? (pd.isWinner ? 2.8 : 2.2) : pd.isWinner ? 4.4 : 3.4
+                }
                 fill={
                   pd.isWinner
                     ? resolvedAccent
@@ -10893,14 +10869,14 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
           </svg>
         )}
 
-        {/* Cards grid — positioned strictly below the clear incoming PCB fan-out zone */}
         <div className={`nn-pred-inner${isStacked ? ' is-stacked' : ''}`}>
           <div className={`nn-pred-grid${isStacked ? ' is-stacked' : ''}`}>
             {NN_PREDICTION_ITEMS.map((item, idx) => {
               const isWinner = item.isWinner;
               const isRunnerUp = item.id === 'fox';
               const isHovered = hoveredIdx === idx;
-              const barPct = Math.round(item.prob * 100 * rollProgress * 10) / 10;
+              const barPct =
+                Math.round(item.prob * 100 * rollProgress * 10) / 10;
               const numColor = isWinner
                 ? resolvedAccent
                 : isRunnerUp
@@ -10942,7 +10918,8 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
                     <div className='nn-pred-meta'>
                       <div className='nn-pred-top-row'>
                         <span className='nn-pred-class'>{item.label}</span>
-                        <span className={`nn-pred-badge${isWinner ? ' is-winner' : ''}`}>
+                        <span
+                          className={`nn-pred-badge${isWinner ? ' is-winner' : ''}`}>
                           {item.rankTag}
                         </span>
                       </div>
@@ -10957,7 +10934,9 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
                         <span className='nn-pred-prob-unit'>p</span>
                       </div>
 
-                      <div className='nn-pred-bar-track' aria-hidden='true'>
+                      <div
+                        className='nn-pred-bar-track'
+                        aria-hidden='true'>
                         <div
                           className='nn-pred-bar-fill'
                           style={{
@@ -10977,17 +10956,24 @@ export function NeuralPredictionShowcase({ accentColor = '#D94E28' }) {
             })}
           </div>
 
-          {/* Repositioned Softmax Telemetry Bar cleanly beneath all 3 cards */}
-          <div ref={telemetryRef} className='nn-pred-telemetry-bar'>
+          <div
+            ref={telemetryRef}
+            className='nn-pred-telemetry-bar'>
             <span className='nn-pred-chip'>
               <span className='nn-pred-chip-dot' />
               ARGMAX → CAT · 0.50
             </span>
-            <span className='nn-pred-meta-sep' aria-hidden='true'>/</span>
-            <span className='nn-pred-meta-sub'>
-              Σp = 1.00 · SOFTMAX
+            <span
+              className='nn-pred-meta-sep'
+              aria-hidden='true'>
+              /
             </span>
-            <span className='nn-pred-meta-sep nn-hide-compact' aria-hidden='true'>/</span>
+            <span className='nn-pred-meta-sub'>Σp = 1.00 · SOFTMAX</span>
+            <span
+              className='nn-pred-meta-sep nn-hide-compact'
+              aria-hidden='true'>
+              /
+            </span>
             <span className='nn-pred-meta-sub nn-hide-compact'>
               {activePhase.toUpperCase()}
             </span>
@@ -11092,8 +11078,7 @@ export function ChamferMagneticButton({
     handleBlur();
   };
 
-  const resolvedLabel =
-    label || (typeof children === 'string' ? children : '');
+  const resolvedLabel = label || (typeof children === 'string' ? children : '');
   const trimmedHref = typeof href === 'string' ? href.trim() : '';
   const isExternalLink =
     Boolean(trimmedHref) && /^(https?:\/\/|mailto:|tel:)/i.test(trimmedHref);
@@ -11113,7 +11098,6 @@ export function ChamferMagneticButton({
     ),
   );
 
-  // Build exact 45-degree polygon vertices for tl-br (default), tr-bl, or all 4 corners
   const makePoly = (w, h, c, inset) => {
     const d = inset;
     const ci = c + 0.41421 * d;
@@ -11139,7 +11123,6 @@ export function ChamferMagneticButton({
         `${d},${h - ci}`,
       ].join(' ');
     }
-    // Default: 2 opposite corners (top-left & bottom-right chamfered, other 2 crisp 90°)
     return [
       `${ci},${d}`,
       `${w - d},${d}`,
@@ -11163,8 +11146,10 @@ export function ChamferMagneticButton({
   const fillInset = Math.max(0.5, baseT * 0.5);
   const innerCut = Math.max(0, effCut - 0.58579 * fillInset);
   const clipPath = makeClip(innerCut);
-  const basePolyPoints = safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, baseT * 0.5) : '';
-  const drawPolyPoints = safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, drawT * 0.5) : '';
+  const basePolyPoints =
+    safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, baseT * 0.5) : '';
+  const drawPolyPoints =
+    safeW > 4 && safeH > 4 ? makePoly(safeW, safeH, effCut, drawT * 0.5) : '';
 
   const content = (
     <>
@@ -11209,8 +11194,12 @@ export function ChamferMagneticButton({
       <span className='chamfer-mag-content'>
         {resolvedLabel ? (
           <span className='chamfer-mag-roll'>
-            <span className='chamfer-mag-roll-line is-front'>{resolvedLabel}</span>
-            <span className='chamfer-mag-roll-line is-back' aria-hidden='true'>
+            <span className='chamfer-mag-roll-line is-front'>
+              {resolvedLabel}
+            </span>
+            <span
+              className='chamfer-mag-roll-line is-back'
+              aria-hidden='true'>
               {resolvedLabel}
             </span>
           </span>
@@ -11334,9 +11323,6 @@ export function MagneticElement({ children, strength = 0.26 }) {
   );
 }
 
-/**
- * INTERACTIVE BUTTON (NO SHADOWS + ROLLING-SLOT TEXT)
- */
 export function InteractiveButton({
   children,
   onClick,
@@ -11362,9 +11348,6 @@ export function InteractiveButton({
   );
 }
 
-/**
- * MOTION LAYOUT CARD
- */
 export function MotionCard({ children, layoutId, className = '', style = {} }) {
   return (
     <motion.article
@@ -11381,9 +11364,6 @@ export function MotionCard({ children, layoutId, className = '', style = {} }) {
   );
 }
 
-/**
- * KINETIC BROKEN-LINE STATEMENT WITH MAGNETIC WORD HOVER ("Signal. over. noise.")
- */
 function MagneticStatementWord({ text, isAccent, accentColor }) {
   const wordRef = useRef(null);
   const [hovered, setHovered] = useState(false);
@@ -11495,9 +11475,6 @@ export function KineticStatement({
   );
 }
 
-/**
- * CLIP-PATH + SCALE MEDIA / BLUEPRINT REVEAL
- */
 export function ClipRevealFrame({ children, enableScroll = true, style = {} }) {
   const frameRef = useRef(null);
   const innerRef = useRef(null);
@@ -11739,11 +11716,6 @@ function CredentialVisual({
   );
 }
 
-/**
- * AWWWARDS-GRADE CREDENTIAL INDEX LIST + ROLLING FLOATING PREVIEW REEL
- * Desktop/Pointer: rolling preview mengikuti kursor & velocity tilt.
- * Touch/Tablet/Mobile: tap-to-expand accordion yang proporsional.
- */
 export function CredentialListShowcase({
   items = [],
   accentColor = '#D94E28',
@@ -11918,7 +11890,6 @@ export function CredentialListShowcase({
     if (!canHover || typeof document === 'undefined' || !rootRef.current)
       return;
 
-    // Mode fokus keyboard: tetap ikuti baris aktif sampai keluar viewport
     if (inputModeRef.current === 'focus') {
       const focused = document.activeElement;
       if (
@@ -11969,7 +11940,6 @@ export function CredentialListShowcase({
 
     const hitRow = hit.closest?.('[data-cred-idx]');
     if (!hitRow || !rootRef.current.contains(hitRow)) {
-      // Masih berada tepat di border 1px root — tahan state agar tidak kedip
       return;
     }
 
@@ -12130,110 +12100,120 @@ export function CredentialListShowcase({
           width: '100%',
           height: '100%',
         }}>
-      <div
-        className='proj-cf-in cred-preview-frame'
-        style={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          overflow: 'hidden',
-          backgroundColor: '#111110',
-        }}>
-        <motion.div
-          animate={{ y: -safeIdx * previewSize.h }}
-          transition={{
-            duration: reducedMotion ? 0.01 : 0.56,
-            ease: [0.76, 0, 0.24, 1],
-          }}
-          style={{
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            willChange: 'transform',
-          }}>
-          {items.map((item, idx) => {
-            const key = item.id || `cred-slide-${idx}`;
-            return (
-              <div
-                key={key}
-                style={{
-                  width: '100%',
-                  height: `${previewSize.h}px`,
-                  flexShrink: 0,
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}>
-                <CredentialVisual
-                  item={item}
-                  idx={idx}
-                  activeAccent={activeAccent}
-                  isActive={idx === safeIdx}
-                  isBroken={Boolean(brokenImgs[key])}
-                  onImgError={() => markBroken(key)}
-                  compact={isCompactPreview}
-                  showSummary={showPreviewSummary}
-                />
-              </div>
-            );
-          })}
-        </motion.div>
-
-        <svg
-          className='cred-bevel-svg is-tl'
-          width={previewSvgSz}
-          height={previewSvgSz}
-          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
-          fill='none'
-          aria-hidden='true'>
-          <path d={previewBevelTl} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
-        </svg>
-        <svg
-          className='cred-bevel-svg is-br'
-          width={previewSvgSz}
-          height={previewSvgSz}
-          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
-          fill='none'
-          aria-hidden='true'>
-          <path d={previewBevelBr} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
-        </svg>
-
         <div
-          className='proj-cf cred-badge-chamfer'
+          className='proj-cf-in cred-preview-frame'
           style={{
-            position: 'absolute',
-            right: isCompactPreview ? '14px' : '18px',
-            bottom: isCompactPreview ? '12px' : '14px',
-            '--pc-cut': '6px',
-            '--pc-b': '1px',
-            '--pc-border-color': 'rgba(255,255,255,0.22)',
-            '--pc-bg': 'rgba(17,17,16,0.88)',
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            overflow: 'hidden',
+            backgroundColor: '#111110',
           }}>
-          <div
-            className='proj-cf-in'
+          <motion.div
+            animate={{ y: -safeIdx * previewSize.h }}
+            transition={{
+              duration: reducedMotion ? 0.01 : 0.56,
+              ease: [0.76, 0, 0.24, 1],
+            }}
             style={{
-              padding: isCompactPreview ? '4px 8px' : '5px 10px',
-              backdropFilter: 'blur(8px)',
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: isCompactPreview ? '9px' : '10px',
-              letterSpacing: '0.1em',
-              color: '#F4F2EC',
+              width: '100%',
               display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
+              flexDirection: 'column',
+              willChange: 'transform',
             }}>
-            <span
-              style={{
-                width: '5px',
-                height: '5px',
-                borderRadius: '0px',
-                backgroundColor: activeAccent,
-                display: 'inline-block',
-              }}
+            {items.map((item, idx) => {
+              const key = item.id || `cred-slide-${idx}`;
+              return (
+                <div
+                  key={key}
+                  style={{
+                    width: '100%',
+                    height: `${previewSize.h}px`,
+                    flexShrink: 0,
+                    position: 'relative',
+                    overflow: 'hidden',
+                  }}>
+                  <CredentialVisual
+                    item={item}
+                    idx={idx}
+                    activeAccent={activeAccent}
+                    isActive={idx === safeIdx}
+                    isBroken={Boolean(brokenImgs[key])}
+                    onImgError={() => markBroken(key)}
+                    compact={isCompactPreview}
+                    showSummary={showPreviewSummary}
+                  />
+                </div>
+              );
+            })}
+          </motion.div>
+
+          <svg
+            className='cred-bevel-svg is-tl'
+            width={previewSvgSz}
+            height={previewSvgSz}
+            viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+            fill='none'
+            aria-hidden='true'>
+            <path
+              d={previewBevelTl}
+              stroke={activeAccent}
+              strokeWidth='1.75'
+              strokeLinecap='square'
             />
-            <span>{currentCounter}</span>
+          </svg>
+          <svg
+            className='cred-bevel-svg is-br'
+            width={previewSvgSz}
+            height={previewSvgSz}
+            viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+            fill='none'
+            aria-hidden='true'>
+            <path
+              d={previewBevelBr}
+              stroke={activeAccent}
+              strokeWidth='1.75'
+              strokeLinecap='square'
+            />
+          </svg>
+
+          <div
+            className='proj-cf cred-badge-chamfer'
+            style={{
+              position: 'absolute',
+              right: isCompactPreview ? '14px' : '18px',
+              bottom: isCompactPreview ? '12px' : '14px',
+              '--pc-cut': '6px',
+              '--pc-b': '1px',
+              '--pc-border-color': 'rgba(255,255,255,0.22)',
+              '--pc-bg': 'rgba(17,17,16,0.88)',
+            }}>
+            <div
+              className='proj-cf-in'
+              style={{
+                padding: isCompactPreview ? '4px 8px' : '5px 10px',
+                backdropFilter: 'blur(8px)',
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: isCompactPreview ? '9px' : '10px',
+                letterSpacing: '0.1em',
+                color: '#F4F2EC',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}>
+              <span
+                style={{
+                  width: '5px',
+                  height: '5px',
+                  borderRadius: '0px',
+                  backgroundColor: activeAccent,
+                  display: 'inline-block',
+                }}
+              />
+              <span>{currentCounter}</span>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </motion.div>
   );
@@ -12431,7 +12411,12 @@ export function CredentialListShowcase({
                             viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
                             fill='none'
                             aria-hidden='true'>
-                            <path d={accBevelTl} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                            <path
+                              d={accBevelTl}
+                              stroke={activeAccent}
+                              strokeWidth='1.6'
+                              strokeLinecap='square'
+                            />
                           </svg>
                           <svg
                             className='cred-bevel-svg is-br'
@@ -12440,7 +12425,12 @@ export function CredentialListShowcase({
                             viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
                             fill='none'
                             aria-hidden='true'>
-                            <path d={accBevelBr} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                            <path
+                              d={accBevelBr}
+                              stroke={activeAccent}
+                              strokeWidth='1.6'
+                              strokeLinecap='square'
+                            />
                           </svg>
                         </div>
                       </div>
@@ -12638,10 +12628,6 @@ const HERO_CIRCUIT_PORTRAIT_NODES = [
   { cx: 318, cy: 768, r: 4, at: 0.72 },
 ];
 
-/**
- * ARCHITECTURAL PCB CIRCUIT OVERLAY (SCROLL-SCRUBBED)
- * Dua viewBox terpisah (landscape & portrait) via CSS agar presisi di semua device & orientasi.
- */
 export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
   const overlayRef = useRef(null);
   const lastKeyRef = useRef('');
@@ -12663,7 +12649,9 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       const heroSection = host.parentElement;
       const next = heroSection ? heroSection.nextElementSibling : null;
       return (
-        (next && next.querySelector && next.querySelector('.portal-circuit-outer')) ||
+        (next &&
+          next.querySelector &&
+          next.querySelector('.portal-circuit-outer')) ||
         document.querySelector('.portal-circuit-outer')
       );
     };
@@ -12681,7 +12669,6 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       const pH = pRect && pRect.height > 0 ? pRect.height : window.innerHeight;
       const pOffX = pRect ? pRect.left - hRect.left : 0;
 
-      // Exact coordinate projection matching PortalCircuitLayer preserveAspectRatio="xMidYMid slice"
       const vbW = isPort ? 430 : 1440;
       const vbH = 900;
       const pScale = Math.max(pW / vbW, pH / vbH);
@@ -12698,8 +12685,12 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       const botDropL = r1(cl(H * 0.14, 22, 92));
       const botDropR = r1(cl(H * 0.17, 26, 110));
       const jogCap = isPort ? Math.min(52, W * 0.08) : Math.min(128, W * 0.085);
-      const jogL = r1(cl(jogCap, 0, Math.max(0, Math.min(botL - 14, H - botDropL - 28))));
-      const jogR = r1(cl(jogCap, 0, Math.max(0, Math.min(W - botR - 14, H - botDropR - 28))));
+      const jogL = r1(
+        cl(jogCap, 0, Math.max(0, Math.min(botL - 14, H - botDropL - 28))),
+      );
+      const jogR = r1(
+        cl(jogCap, 0, Math.max(0, Math.min(W - botR - 14, H - botDropR - 28))),
+      );
       const topLX = r1(botL - jogL);
       const topRX = r1(botR + jogR);
       const bendLY = r1(H - botDropL - jogL);
@@ -12727,7 +12718,9 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       const tlY = r1(cl(H * 0.16, 26, 94));
       const tlStep = r1(cl(H * 0.055, 10, 30));
       const tlKneeX = r1(cl(topLX + (isPort ? 18 : 54), 16, W * 0.24));
-      const tlEndX = r1(Math.min(W * 0.34, tlKneeX + tlStep + (isPort ? 44 : 138)));
+      const tlEndX = r1(
+        Math.min(W * 0.34, tlKneeX + tlStep + (isPort ? 44 : 138)),
+      );
       if (tlEndX > tlKneeX + tlStep + 8) {
         traces.push({
           id: 'h-top-l',
@@ -12736,13 +12729,20 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseDir: 1,
           pulseStart: 40,
         });
-        nodes.push({ cx: tlEndX, cy: r1(tlY + tlStep), r: isPort ? 3.2 : 3.8, at: 0.24 });
+        nodes.push({
+          cx: tlEndX,
+          cy: r1(tlY + tlStep),
+          r: isPort ? 3.2 : 3.8,
+          at: 0.24,
+        });
       }
 
       const trY = r1(cl(H * 0.2, 34, 118));
       const trStep = r1(cl(H * 0.055, 10, 30));
       const trKneeX = r1(cl(topRX - (isPort ? 18 : 54), W * 0.76, W - 16));
-      const trEndX = r1(Math.max(W * 0.66, trKneeX - trStep - (isPort ? 44 : 138)));
+      const trEndX = r1(
+        Math.max(W * 0.66, trKneeX - trStep - (isPort ? 44 : 138)),
+      );
       if (trKneeX - trStep - 8 > trEndX) {
         traces.push({
           id: 'h-top-r',
@@ -12751,7 +12751,12 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseDir: -1,
           pulseStart: -80,
         });
-        nodes.push({ cx: trEndX, cy: r1(trY + trStep), r: isPort ? 3.2 : 3.8, at: 0.28 });
+        nodes.push({
+          cx: trEndX,
+          cy: r1(trY + trStep),
+          r: isPort ? 3.2 : 3.8,
+          at: 0.28,
+        });
       }
 
       const sideLY = r1(cl(H * 0.56, tlY + 34, bendLY - 12));
@@ -12792,7 +12797,12 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: -40,
         });
         nodes.push({ cx: botL, cy: tapLY, r: isPort ? 2.6 : 3.0, at: 0.52 });
-        nodes.push({ cx: fEndL, cy: r1(tapLY - fStepL), r: isPort ? 3.4 : 4.0, at: 0.68 });
+        nodes.push({
+          cx: fEndL,
+          cy: r1(tapLY - fStepL),
+          r: isPort ? 3.4 : 4.0,
+          at: 0.68,
+        });
       }
       if (botR - fStepR - 10 > fEndR) {
         traces.push({
@@ -12803,7 +12813,12 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: 60,
         });
         nodes.push({ cx: botR, cy: tapRY, r: isPort ? 2.6 : 3.0, at: 0.55 });
-        nodes.push({ cx: fEndR, cy: r1(tapRY - fStepR), r: isPort ? 3.4 : 4.0, at: 0.72 });
+        nodes.push({
+          cx: fEndR,
+          cy: r1(tapRY - fStepR),
+          r: isPort ? 3.4 : 4.0,
+          at: 0.72,
+        });
       }
 
       setGeom({ w: W, h: H, traces, nodes });
@@ -13008,12 +13023,6 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
   );
 }
 
-
-
-/**
- * CONTINUOUS FULL-PAGE PCB CIRCUIT OVERLAY (for /projects and sub-pages)
- * Single unbroken SVG spanning Header -> Filters -> Grid -> Credentials.
- */
 export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
   const overlayRef = useRef(null);
   const lastKeyRef = useRef('');
@@ -13052,7 +13061,6 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
       if (key === lastKeyRef.current) return;
       lastKeyRef.current = key;
 
-      // Align vertical trunks harmoniously outside CONTAINER_STYLE (max 1160px)
       const innerMax = Math.min(W, 1160);
       const innerPad = cl(W * 0.03, 16, 36);
       const cLeft = (W - innerMax) * 0.5 + innerPad;
@@ -13068,13 +13076,16 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
       const heroBendBot = r1(heroBendTop + jogDX);
       const endY = r1(H + 2);
 
-      // Build continuous unbroken trunks from y=0 straight through y=H
       const hasMidJog = H > 960 && hasWideGutter;
-      const midJogTop = r1(credY > 420 && credY < H - 180 ? credY - 96 : H * 0.56);
+      const midJogTop = r1(
+        credY > 420 && credY < H - 180 ? credY - 96 : H * 0.56,
+      );
       const midJogDX = r1(Math.min(18, Math.max(8, (cLeft - trunkLX) * 0.32)));
       const midInnerLX = r1(trunkLX + midJogDX);
       const midInnerRX = r1(W - midInnerLX);
-      const midReturnTop = r1(Math.min(H - 110, midJogTop + Math.min(260, H * 0.2)));
+      const midReturnTop = r1(
+        Math.min(H - 110, midJogTop + Math.min(260, H * 0.2)),
+      );
 
       let dLeft = `M ${topLX} 0`;
       let dRight = `M ${topRX} 0`;
@@ -13085,7 +13096,11 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
         dLeft = `M ${trunkLX} 0`;
         dRight = `M ${trunkRX} 0`;
       }
-      if (hasMidJog && midJogTop > heroBendBot + 80 && midReturnTop > midJogTop + 80) {
+      if (
+        hasMidJog &&
+        midJogTop > heroBendBot + 80 &&
+        midReturnTop > midJogTop + 80
+      ) {
         dLeft += ` V ${midJogTop} L ${midInnerLX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkLX} ${r1(midReturnTop + midJogDX)}`;
         dRight += ` V ${midJogTop} L ${midInnerRX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkRX} ${r1(midReturnTop + midJogDX)}`;
       }
@@ -13115,11 +13130,12 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
       ];
       const nodes = [];
 
-      // Header ambient PCB branches (echo Home's hero circuit)
       const tlY = r1(cl(Math.min(H * 0.08, 84), 34, 88));
       const tlStep = r1(isPort ? 16 : 26);
       const tlKneeX = r1(cl(topLX + (isPort ? 22 : 58), 22, W * 0.24));
-      const tlEndX = r1(Math.min(W * 0.32, tlKneeX + tlStep + (isPort ? 36 : 120)));
+      const tlEndX = r1(
+        Math.min(W * 0.32, tlKneeX + tlStep + (isPort ? 36 : 120)),
+      );
       if (tlEndX > tlKneeX + tlStep + 8) {
         traces.push({
           id: 'p-top-l',
@@ -13129,13 +13145,20 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: 40,
           dash: '110 890',
         });
-        nodes.push({ cx: tlEndX, cy: r1(tlY + tlStep), r: isPort ? 3.0 : 3.6, at: 0.14 });
+        nodes.push({
+          cx: tlEndX,
+          cy: r1(tlY + tlStep),
+          r: isPort ? 3.0 : 3.6,
+          at: 0.14,
+        });
       }
 
       const trY = r1(cl(Math.min(H * 0.1, 106), 44, 110));
       const trStep = r1(isPort ? 16 : 26);
       const trKneeX = r1(cl(topRX - (isPort ? 22 : 58), W * 0.76, W - 22));
-      const trEndX = r1(Math.max(W * 0.66, trKneeX - trStep - (isPort ? 36 : 140)));
+      const trEndX = r1(
+        Math.max(W * 0.66, trKneeX - trStep - (isPort ? 36 : 140)),
+      );
       if (trKneeX - trStep - 8 > trEndX) {
         traces.push({
           id: 'p-top-r',
@@ -13145,10 +13168,14 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: -60,
           dash: '110 890',
         });
-        nodes.push({ cx: trEndX, cy: r1(trY + trStep), r: isPort ? 3.0 : 3.6, at: 0.18 });
+        nodes.push({
+          cx: trEndX,
+          cy: r1(trY + trStep),
+          r: isPort ? 3.0 : 3.6,
+          at: 0.18,
+        });
       }
 
-      // Header mid side taps connecting viewport edges directly into trunks
       const sideTapLY = r1(cl(heroBendBot + 24, 96, H - 140));
       const sideTapRY = r1(cl(heroBendBot + 64, 128, H - 120));
       if (trunkLX >= 18) {
@@ -13160,7 +13187,12 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: -20,
           dash: '140 860',
         });
-        nodes.push({ cx: trunkLX, cy: sideTapLY, r: isPort ? 2.5 : 3.1, at: 0.24 });
+        nodes.push({
+          cx: trunkLX,
+          cy: sideTapLY,
+          r: isPort ? 2.5 : 3.1,
+          at: 0.24,
+        });
       }
       if (W - trunkRX >= 18) {
         traces.push({
@@ -13171,10 +13203,14 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: 20,
           dash: '140 860',
         });
-        nodes.push({ cx: trunkRX, cy: sideTapRY, r: isPort ? 2.5 : 3.1, at: 0.28 });
+        nodes.push({
+          cx: trunkRX,
+          cy: sideTapRY,
+          r: isPort ? 2.5 : 3.1,
+          at: 0.28,
+        });
       }
 
-      // Subtle periodic junction nodes along the continuous trunks
       [0.34, 0.56, 0.78].forEach((ratio, idx) => {
         const ny = r1(H * ratio);
         if (ny <= heroBendBot + 80 || ny >= H - 90) return;
@@ -13205,10 +13241,11 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
         }
       });
 
-      // Synchronized junction taps locked to #credentials divider position
       if (credY > 180 && credY < H - 80) {
         const cStep = r1(isPort ? 12 : 22);
-        const reach = r1(hasWideGutter ? Math.min(82, cLeft - trunkLX + 34) : isPort ? 18 : 34);
+        const reach = r1(
+          hasWideGutter ? Math.min(82, cLeft - trunkLX + 34) : isPort ? 18 : 34,
+        );
         const credFrac = cl(credY / Math.max(1, H), 0.12, 0.88);
         traces.push({
           id: 'p-cred-l',
@@ -13226,17 +13263,40 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: 40,
           dash: '130 870',
         });
-        nodes.push({ cx: trunkLX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
-        nodes.push({ cx: r1(trunkLX + reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
-        nodes.push({ cx: trunkRX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
-        nodes.push({ cx: r1(trunkRX - reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
+        nodes.push({
+          cx: trunkLX,
+          cy: r1(credY + cStep),
+          r: isPort ? 2.6 : 3.2,
+          at: credFrac,
+        });
+        nodes.push({
+          cx: r1(trunkLX + reach),
+          cy: credY,
+          r: isPort ? 3.2 : 3.9,
+          at: cl(credFrac + 0.06, 0.15, 0.92),
+        });
+        nodes.push({
+          cx: trunkRX,
+          cy: r1(credY + cStep),
+          r: isPort ? 2.6 : 3.2,
+          at: credFrac,
+        });
+        nodes.push({
+          cx: r1(trunkRX - reach),
+          cy: credY,
+          r: isPort ? 3.2 : 3.9,
+          at: cl(credFrac + 0.06, 0.15, 0.92),
+        });
       }
 
-      // Bottom termination taps
       const fStep = r1(isPort ? 16 : 28);
       const fBaseY = r1(H - cl(Math.min(H * 0.05, 58), 28, 60));
-      const fEndL = r1(Math.min(W * 0.34, trunkLX + fStep + (isPort ? 44 : 130)));
-      const fEndR = r1(Math.max(W * 0.66, trunkRX - fStep - (isPort ? 44 : 130)));
+      const fEndL = r1(
+        Math.min(W * 0.34, trunkLX + fStep + (isPort ? 44 : 130)),
+      );
+      const fEndR = r1(
+        Math.max(W * 0.66, trunkRX - fStep - (isPort ? 44 : 130)),
+      );
       if (fBaseY > heroBendBot + 60 && fEndL > trunkLX + fStep + 10) {
         traces.push({
           id: 'p-foot-l',
@@ -13246,8 +13306,18 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: -30,
           dash: '120 880',
         });
-        nodes.push({ cx: trunkLX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
-        nodes.push({ cx: fEndL, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+        nodes.push({
+          cx: trunkLX,
+          cy: fBaseY,
+          r: isPort ? 2.6 : 3.1,
+          at: 0.84,
+        });
+        nodes.push({
+          cx: fEndL,
+          cy: r1(fBaseY - fStep),
+          r: isPort ? 3.2 : 3.8,
+          at: 0.92,
+        });
       }
       if (fBaseY > heroBendBot + 60 && trunkRX - fStep - 10 > fEndR) {
         traces.push({
@@ -13258,8 +13328,18 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
           pulseStart: 50,
           dash: '120 880',
         });
-        nodes.push({ cx: trunkRX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
-        nodes.push({ cx: fEndR, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+        nodes.push({
+          cx: trunkRX,
+          cy: fBaseY,
+          r: isPort ? 2.6 : 3.1,
+          at: 0.84,
+        });
+        nodes.push({
+          cx: fEndR,
+          cy: r1(fBaseY - fStep),
+          r: isPort ? 3.2 : 3.8,
+          at: 0.92,
+        });
       }
 
       setGeom({ w: W, h: H, traces, nodes });
@@ -13446,7 +13526,9 @@ export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
             </g>
           ))}
           {geom.nodes.map((n, idx) => (
-            <g key={`pc-node-${idx}`} className='page-circuit-node-group'>
+            <g
+              key={`pc-node-${idx}`}
+              className='page-circuit-node-group'>
               <circle
                 className='page-circuit-pad'
                 cx={n.cx}

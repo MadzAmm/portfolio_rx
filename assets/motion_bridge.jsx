@@ -10593,14 +10593,18 @@ export function ChamferMagneticButton({
   accentColor = '#D94E28',
   cursorLabel = '',
   fullWidth = false,
+  size = 'md',
+  showArrow = true,
   className = '',
   style = {},
   onClick,
   type = 'button',
 }) {
   const wrapRef = useRef(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const btnRef = useRef(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
   const [active, setActive] = useState(false);
+  const [sweep, setSweep] = useState('idle');
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -10608,15 +10612,23 @@ export function ChamferMagneticButton({
   const springY = useSpring(y, { stiffness: 320, damping: 22 });
 
   useLayoutEffect(() => {
-    const el = wrapRef.current;
+    const el = btnRef.current;
     if (!el || typeof window === 'undefined') return undefined;
     const measure = () => {
       const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      setSize((prev) =>
-        Math.abs(prev.w - r.width) < 0.5 && Math.abs(prev.h - r.height) < 0.5
+      const nextW =
+        el.offsetWidth > 0 && Math.abs(el.offsetWidth - r.width) > 1
+          ? el.offsetWidth
+          : r.width;
+      const nextH =
+        el.offsetHeight > 0 && Math.abs(el.offsetHeight - r.height) > 1
+          ? el.offsetHeight
+          : r.height;
+      if (nextW <= 0 || nextH <= 0) return;
+      setDims((prev) =>
+        Math.abs(prev.w - nextW) < 0.5 && Math.abs(prev.h - nextH) < 0.5
           ? prev
-          : { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 },
+          : { w: Math.round(nextW * 10) / 10, h: Math.round(nextH * 10) / 10 },
       );
     };
     measure();
@@ -10630,7 +10642,7 @@ export function ChamferMagneticButton({
       if (ro) ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [label]);
+  }, [label, size, fullWidth, corners, chamfer]);
 
   const handleMove = (e) => {
     if (
@@ -10639,25 +10651,41 @@ export function ChamferMagneticButton({
     ) {
       return;
     }
-    const el = wrapRef.current;
+    const el = btnRef.current || wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     x.set((e.clientX - (rect.left + rect.width * 0.5)) * strength);
     y.set((e.clientY - (rect.top + rect.height * 0.5)) * strength);
   };
 
+  const handleEnter = () => {
+    setActive(true);
+    setSweep('in');
+  };
+
+  const handleBlur = () => {
+    setActive(false);
+    setSweep((prev) => (prev === 'in' ? 'out' : prev));
+  };
+
   const handleLeave = () => {
     x.set(0);
     y.set(0);
-    setActive(false);
+    handleBlur();
   };
 
   const resolvedLabel =
     label || (typeof children === 'string' ? children : '');
+  const trimmedHref = typeof href === 'string' ? href.trim() : '';
+  const isExternalLink =
+    Boolean(trimmedHref) && /^(https?:\/\/|mailto:|tel:)/i.test(trimmedHref);
+  const isHttpExternal =
+    Boolean(trimmedHref) && /^https?:\/\//i.test(trimmedHref);
+  const isInternalLink = Boolean(trimmedHref) && !isExternalLink;
   const baseT = Math.max(1, Number(borderWidth) || 1.25);
   const drawT = Math.max(2.2, Number(drawWidth) || 3.5);
-  const safeW = size.w;
-  const safeH = size.h;
+  const safeW = dims.w;
+  const safeH = dims.h;
   const effCut = Math.max(
     6,
     Math.min(
@@ -10729,8 +10757,16 @@ export function ChamferMagneticButton({
           clipPath,
           WebkitClipPath: clipPath,
         }}
-        aria-hidden='true'
-      />
+        aria-hidden='true'>
+        <span
+          className={`chamfer-mag-fill-sweep is-sweep-${sweep}`}
+          onTransitionEnd={(e) => {
+            if (e.propertyName === 'transform' && sweep === 'out') {
+              setSweep('idle');
+            }
+          }}
+        />
+      </span>
       {drawPolyPoints && (
         <svg
           className='chamfer-mag-border-svg'
@@ -10763,32 +10799,49 @@ export function ChamferMagneticButton({
         ) : (
           children
         )}
-        <span className='chamfer-mag-arrow' aria-hidden='true'>
-          ↗
-        </span>
+        {showArrow && (
+          <span
+            className={`chamfer-mag-arrow${isInternalLink ? ' is-internal' : ''}`}
+            aria-hidden='true'>
+            {isInternalLink ? '→' : '↗'}
+          </span>
+        )}
       </span>
     </>
   );
 
-  const rootClass = `chamfer-mag-btn is-${variant}${active ? ' is-active' : ''}${
+  const rootClass = `chamfer-mag-btn is-${variant}${
+    size === 'sm' ? ' is-sm' : ''
+  }${active ? ' is-active' : ''}${
     fullWidth ? ' is-full' : ''
   }${className ? ` ${className}` : ''}`;
 
+  const wrapperMargin = {};
+  const buttonStyle = {};
+  Object.entries(style || {}).forEach(([k, v]) => {
+    if (k.startsWith('margin')) {
+      wrapperMargin[k] = v;
+    } else {
+      buttonStyle[k] = v;
+    }
+  });
+
   const commonStyle = {
     '--cm-accent': `var(--theme-accent, ${accentColor})`,
-    ...style,
+    ...buttonStyle,
   };
 
   const motionProps = {
     ref: wrapRef,
     onMouseMove: handleMove,
-    onMouseEnter: () => setActive(true),
+    onMouseEnter: handleEnter,
     onMouseLeave: handleLeave,
     style: {
       x: springX,
       y: springY,
       display: fullWidth ? 'block' : 'inline-block',
       width: fullWidth ? '100%' : 'auto',
+      ...wrapperMargin,
     },
   };
 
@@ -10796,23 +10849,27 @@ export function ChamferMagneticButton({
     <motion.div {...motionProps}>
       {href ? (
         <a
+          ref={btnRef}
           href={href}
+          target={isHttpExternal ? '_blank' : undefined}
+          rel={isHttpExternal ? 'noopener noreferrer' : undefined}
           className={rootClass}
           style={commonStyle}
           data-cursor-label={cursorLabel || undefined}
-          onFocus={() => setActive(true)}
-          onBlur={() => setActive(false)}>
+          onFocus={handleEnter}
+          onBlur={handleBlur}>
           {content}
         </a>
       ) : (
         <button
+          ref={btnRef}
           type={type}
           onClick={onClick}
           className={rootClass}
           style={commonStyle}
           data-cursor-label={cursorLabel || undefined}
-          onFocus={() => setActive(true)}
-          onBlur={() => setActive(false)}>
+          onFocus={handleEnter}
+          onBlur={handleBlur}>
           {content}
         </button>
       )}

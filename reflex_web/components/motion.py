@@ -185,6 +185,10 @@ class ChamferMagneticButton(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
     cursor_label: rx.Var[str] = ""
     full_width: rx.Var[bool] = False
+    size: rx.Var[str] = "md"
+    show_arrow: rx.Var[bool] = True
+    type: rx.Var[str] = "button"
+    on_click: rx.EventHandler[rx.event.no_args_event_spec]
 
 
 class HeroCircuitOverlay(MotionBridgeBase):

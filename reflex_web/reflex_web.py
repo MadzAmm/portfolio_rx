@@ -65,48 +65,53 @@ app = rx.App(
             }
             """),
         rx.el.style(UNIVERSAL_UI_CSS),
+        rx.el.link(
+            rel="icon",
+            type="image/png",
+            href="/favicon.png",
+        ),
     ],
 )
 
 app.add_page(
     index,
     route="/",
-    title="MadzAmm | Portfolio & Case Studies",
+    title="MadzAmm | Case Studies & Portfolio",
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
     projects_page,
     route="/projects",
-    title="Projects & Audits — Muhammad",
+    title="Projects & Audits",
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
     project_detail_page,
     route="/projects/[slug]",
-    title="Case Study — Muhammad",
+    title="Case Study",
     on_load=[PortfolioState.sync_cms_from_disk, ProjectDetailState.load_project],
 )
 app.add_page(
     about_page,
     route="/about",
-    title="About & Method — Muhammad",
+    title="About & Method",
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
     cv_page,
     route="/cv",
-    title="Curriculum Vitae — Muhammad",
+    title="Curriculum Vitae",
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
     contact_page,
     route="/contact",
-    title="Contact — Muhammad",
+    title="Contact",
     on_load=PortfolioState.sync_cms_from_disk,
 )
 app.add_page(
     admin_page,
     route="/admin",
-    title="CMS Console — Muhammad",
+    title="CMS Console",
     on_load=PortfolioState.sync_cms_from_disk,
 )

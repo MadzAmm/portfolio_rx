@@ -101,6 +101,7 @@ def _text_area(
         value=value,
         on_change=on_change,
         style=_textarea_style(min_h),
+        custom_attrs={"data-lenis-prevent": "true"},
     )
 
 
@@ -1128,7 +1129,8 @@ def _project_editor_panel() -> rx.Component:
                                 *[
                                     rx.select.item(opt["label"], value=opt["value"])
                                     for opt in CHART_PRESET_OPTIONS
-                                ]
+                                ],
+                                custom_attrs={"data-lenis-prevent": "true"},
                             ),
                             value=PortfolioState.proj_form_chart_preset,
                             on_change=PortfolioState.set_proj_form_chart_preset,
@@ -2476,6 +2478,10 @@ def _bp_tab_lab() -> rx.Component:
                     max_height="150px",
                     overflow_y="auto",
                     margin_top="12px",
+                    custom_attrs={
+                        "data-lenis-prevent": "true",
+                        "data-admin-scroll": "true",
+                    },
                 ),
             ),
             padding="14px",
@@ -2932,6 +2938,7 @@ def _bp_tab_raw() -> rx.Component:
             color=COLORS["ink"],
             border=f"1px solid {COLORS['ink']}",
             border_radius="0px",
+            custom_attrs={"data-lenis-prevent": "true"},
         ),
     )
 

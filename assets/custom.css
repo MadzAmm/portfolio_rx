@@ -17,6 +17,36 @@ a[href^='https://reflex.dev?'] {
   inset: -9999px auto auto -9999px !important;
 }
 
+/* ===== Global Hidden Native Scrollbar + Scroll Isolation ===== */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+textarea,
+.rt-TextAreaInput,
+[data-radix-select-viewport],
+[data-radix-popper-content-wrapper],
+[data-radix-scroll-area-viewport],
+[role='listbox'],
+[role='menu'],
+.rt-SelectContent,
+.rt-SelectViewport,
+.rt-PopoverContent,
+.rt-DropdownMenuContent,
+.rt-DialogContent,
+[data-admin-scroll='true'] {
+  overscroll-behavior: contain;
+}
+
 /* ===== Credential Index List (Awwwards Rolling Preview) ===== */
 .cred-index-root {
   overflow-x: clip;

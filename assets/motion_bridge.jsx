@@ -2364,6 +2364,8 @@ export function JumboPixelHero({
   accentWord = 'AUDE',
   accentColor = '#D94E28',
   enableScroll = true,
+  sub = 10,
+  maxHeightPx = 0,
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -2407,12 +2409,15 @@ export function JumboPixelHero({
   }, [accentColor]);
 
   // Precompute 10x subdivided micro-pixel coordinates (stroke thickness = 10 micro-pixels)
+  const effSub = Math.max(3, Math.min(12, Math.round(Number(sub) || 10)));
+  const effMaxH = Math.max(0, Number(maxHeightPx) || 0);
+
   const matrixData = useMemo(() => {
-    const SUB = 10; // 10x10 micro-pixels per base glyph cell -> 10-pixel stroke thickness
-    const CHAR_COLS = 5 * SUB; // 50 cols per char
-    const CHAR_ROWS = 7 * SUB; // 70 rows per char
-    const CHAR_GAP_UNITS = 10; // 10 micro-pixel gap between letters
-    const LINE_GAP_UNITS = 16; // 16 micro-pixel gap between lines
+    const SUB = effSub; // subdivided micro-pixels per base glyph cell
+    const CHAR_COLS = 5 * SUB;
+    const CHAR_ROWS = 7 * SUB;
+    const CHAR_GAP_UNITS = SUB;
+    const LINE_GAP_UNITS = Math.round(SUB * 1.6);
 
     const activePixels = [];
     let maxCols = 0;
@@ -2502,7 +2507,7 @@ export function JumboPixelHero({
     });
 
     return { activePixels, maxCols, totalRows };
-  }, [lines, accentWord]);
+  }, [lines, accentWord, effSub]);
 
   // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
   useEffect(() => {
@@ -2593,15 +2598,23 @@ export function JumboPixelHero({
 
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
-      width = Math.max(240, rect.width);
+      width = Math.max(200, rect.width);
 
       const maxByWidth = (width - 8) / Math.max(1, matrixData.maxCols);
       const isShortLandscape =
         window.innerHeight < 540 && window.innerWidth > window.innerHeight;
-      const maxByHeight = isShortLandscape
-        ? Math.max(130, window.innerHeight * 0.44 - 20) /
-          Math.max(1, matrixData.totalRows)
-        : maxByWidth;
+      const maxByHeight =
+        effMaxH > 0
+          ? Math.max(
+              88,
+              (isShortLandscape
+                ? Math.min(effMaxH, window.innerHeight * 0.36)
+                : effMaxH) - 20,
+            ) / Math.max(1, matrixData.totalRows)
+          : isShortLandscape
+            ? Math.max(130, window.innerHeight * 0.44 - 20) /
+              Math.max(1, matrixData.totalRows)
+            : maxByWidth;
 
       pitch = Math.max(0.72, Math.min(maxByWidth, maxByHeight));
       pxSize = Math.max(0.65, pitch * 0.74);
@@ -2875,7 +2888,7 @@ export function JumboPixelHero({
       cleanupResize();
       cancelAnimationFrame(rafId);
     };
-  }, [matrixData, enableScroll, portalTarget]);
+  }, [matrixData, enableScroll, portalTarget, effMaxH]);
 
   const updatePointer = (clientX, clientY) => {
     pointerRef.current = {
@@ -11666,6 +11679,14 @@ export function CredentialListShowcase({
   const activeAccent = `var(--theme-accent, ${accentColor})`;
   const isCompactPreview = previewSize.w < 340;
   const showPreviewSummary = previewSize.h >= 210;
+  const previewCut = isCompactPreview ? 12 : 16;
+  const previewSvgSz = previewCut + 14;
+  const previewBevelTl = `M ${previewCut + 12} 0.9 L ${previewCut + 0.35} 0.9 L 0.9 ${previewCut + 0.35} L 0.9 ${previewCut + 12}`;
+  const previewBevelBr = `M 2 ${previewSvgSz - 0.9} L ${previewSvgSz - previewCut - 0.35} ${previewSvgSz - 0.9} L ${previewSvgSz - 0.9} ${previewSvgSz - previewCut - 0.35} L ${previewSvgSz - 0.9} 2`;
+  const accCut = 12;
+  const accSvgSz = accCut + 14;
+  const accBevelTl = `M ${accCut + 12} 0.9 L ${accCut + 0.35} 0.9 L 0.9 ${accCut + 0.35} L 0.9 ${accCut + 12}`;
+  const accBevelBr = `M 2 ${accSvgSz - 0.9} L ${accSvgSz - accCut - 0.35} ${accSvgSz - 0.9} L ${accSvgSz - 0.9} ${accSvgSz - accCut - 0.35} L ${accSvgSz - 0.9} 2`;
 
   const floatingPreview = (
     <motion.div
@@ -11695,15 +11716,23 @@ export function CredentialListShowcase({
         ease: [0.22, 1, 0.36, 1],
       }}>
       <div
-        className='cred-preview-frame'
+        className='proj-cf cred-preview-chamfer'
+        style={{
+          '--pc-cut': `${previewCut}px`,
+          '--pc-b': '1.25px',
+          '--pc-border-color': 'rgba(255, 255, 255, 0.24)',
+          '--pc-bg': '#111110',
+          width: '100%',
+          height: '100%',
+        }}>
+      <div
+        className='proj-cf-in cred-preview-frame'
         style={{
           position: 'relative',
           width: '100%',
           height: '100%',
           overflow: 'hidden',
           backgroundColor: '#111110',
-          border: '1px solid rgba(255,255,255,0.14)',
-          boxShadow: '0 28px 64px rgba(0, 0, 0, 0.38)',
         }}>
         <motion.div
           animate={{ y: -safeIdx * previewSize.h }}
@@ -11744,43 +11773,62 @@ export function CredentialListShowcase({
           })}
         </motion.div>
 
-        <span
-          className='cred-corner cred-corner-tl'
-          style={{ borderColor: activeAccent }}
-        />
-        <span
-          className='cred-corner cred-corner-br'
-          style={{ borderColor: activeAccent }}
-        />
+        <svg
+          className='cred-bevel-svg is-tl'
+          width={previewSvgSz}
+          height={previewSvgSz}
+          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+          fill='none'
+          aria-hidden='true'>
+          <path d={previewBevelTl} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
+        </svg>
+        <svg
+          className='cred-bevel-svg is-br'
+          width={previewSvgSz}
+          height={previewSvgSz}
+          viewBox={`0 0 ${previewSvgSz} ${previewSvgSz}`}
+          fill='none'
+          aria-hidden='true'>
+          <path d={previewBevelBr} stroke={activeAccent} strokeWidth='1.75' strokeLinecap='square' />
+        </svg>
 
         <div
+          className='proj-cf cred-badge-chamfer'
           style={{
             position: 'absolute',
-            right: isCompactPreview ? '8px' : '12px',
-            bottom: isCompactPreview ? '8px' : '12px',
-            padding: isCompactPreview ? '4px 7px' : '5px 9px',
-            backgroundColor: 'rgba(17,17,16,0.84)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255,255,255,0.16)',
-            fontFamily: '"JetBrains Mono", monospace',
-            fontSize: isCompactPreview ? '9px' : '10px',
-            letterSpacing: '0.1em',
-            color: '#F4F2EC',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
+            right: isCompactPreview ? '14px' : '18px',
+            bottom: isCompactPreview ? '12px' : '14px',
+            '--pc-cut': '6px',
+            '--pc-b': '1px',
+            '--pc-border-color': 'rgba(255,255,255,0.22)',
+            '--pc-bg': 'rgba(17,17,16,0.88)',
           }}>
-          <span
+          <div
+            className='proj-cf-in'
             style={{
-              width: '5px',
-              height: '5px',
-              borderRadius: '999px',
-              backgroundColor: activeAccent,
-              display: 'inline-block',
-            }}
-          />
-          <span>{currentCounter}</span>
+              padding: isCompactPreview ? '4px 8px' : '5px 10px',
+              backdropFilter: 'blur(8px)',
+              fontFamily: '"JetBrains Mono", monospace',
+              fontSize: isCompactPreview ? '9px' : '10px',
+              letterSpacing: '0.1em',
+              color: '#F4F2EC',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}>
+            <span
+              style={{
+                width: '5px',
+                height: '5px',
+                borderRadius: '0px',
+                backgroundColor: activeAccent,
+                display: 'inline-block',
+              }}
+            />
+            <span>{currentCounter}</span>
+          </div>
         </div>
+      </div>
       </div>
     </motion.div>
   );
@@ -11959,25 +12007,37 @@ export function CredentialListShowcase({
                     }}
                     style={{ overflow: 'hidden' }}>
                     <div className='cred-accordion-grid'>
-                      <div className='cred-accordion-visual'>
-                        <CredentialVisual
-                          item={item}
-                          idx={idx}
-                          activeAccent={activeAccent}
-                          isActive={true}
-                          isBroken={Boolean(brokenImgs[key])}
-                          onImgError={() => markBroken(key)}
-                          compact={true}
-                          showSummary={false}
-                        />
-                        <span
-                          className='cred-corner cred-corner-tl'
-                          style={{ borderColor: activeAccent }}
-                        />
-                        <span
-                          className='cred-corner cred-corner-br'
-                          style={{ borderColor: activeAccent }}
-                        />
+                      <div className='proj-cf cred-accordion-chamfer'>
+                        <div className='proj-cf-in cred-accordion-visual'>
+                          <CredentialVisual
+                            item={item}
+                            idx={idx}
+                            activeAccent={activeAccent}
+                            isActive={true}
+                            isBroken={Boolean(brokenImgs[key])}
+                            onImgError={() => markBroken(key)}
+                            compact={true}
+                            showSummary={false}
+                          />
+                          <svg
+                            className='cred-bevel-svg is-tl'
+                            width={accSvgSz}
+                            height={accSvgSz}
+                            viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
+                            fill='none'
+                            aria-hidden='true'>
+                            <path d={accBevelTl} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                          </svg>
+                          <svg
+                            className='cred-bevel-svg is-br'
+                            width={accSvgSz}
+                            height={accSvgSz}
+                            viewBox={`0 0 ${accSvgSz} ${accSvgSz}`}
+                            fill='none'
+                            aria-hidden='true'>
+                            <path d={accBevelBr} stroke={activeAccent} strokeWidth='1.6' strokeLinecap='square' />
+                          </svg>
+                        </div>
                       </div>
 
                       <div className='cred-accordion-body'>
@@ -12543,6 +12603,497 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
   );
 }
 
+
+
+/**
+ * CONTINUOUS FULL-PAGE PCB CIRCUIT OVERLAY (for /projects and sub-pages)
+ * Single unbroken SVG spanning Header -> Filters -> Grid -> Credentials.
+ */
+export function PageCircuitOverlay({ accentColor = '#D94E28' }) {
+  const overlayRef = useRef(null);
+  const lastKeyRef = useRef('');
+  const [geom, setGeom] = useState(null);
+  const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useLayoutEffect(() => {
+    const el = overlayRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-page-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let rafId = 0;
+    let mutTimer = 0;
+
+    const measure = () => {
+      const hRect = host.getBoundingClientRect();
+      const W = r1(hRect.width);
+      const H = r1(Math.max(host.scrollHeight || 0, hRect.height));
+      if (W < 10 || H < 10) return;
+
+      const isPort = window.matchMedia('(orientation: portrait)').matches;
+      const credEl = host.querySelector('#credentials');
+      let credY = -1;
+      if (credEl) {
+        const cr = credEl.getBoundingClientRect();
+        if (cr.height > 8) {
+          credY = r1(cr.top - hRect.top);
+        }
+      }
+
+      const key = `${W}|${H}|${credY}|${isPort ? 1 : 0}`;
+      if (key === lastKeyRef.current) return;
+      lastKeyRef.current = key;
+
+      // Align vertical trunks harmoniously outside CONTAINER_STYLE (max 1160px)
+      const innerMax = Math.min(W, 1160);
+      const innerPad = cl(W * 0.03, 16, 36);
+      const cLeft = (W - innerMax) * 0.5 + innerPad;
+      const hasWideGutter = cLeft >= 68;
+
+      const topLX = r1(hasWideGutter ? cLeft * 0.36 : isPort ? 7 : 12);
+      const topRX = r1(W - topLX);
+      const trunkLX = r1(hasWideGutter ? cLeft * 0.62 : isPort ? 12 : 20);
+      const trunkRX = r1(W - trunkLX);
+      const jogDX = r1(Math.max(0, trunkLX - topLX));
+
+      const heroBendTop = r1(cl(Math.min(H * 0.12, 160), 56, 168));
+      const heroBendBot = r1(heroBendTop + jogDX);
+      const endY = r1(H + 2);
+
+      // Build continuous unbroken trunks from y=0 straight through y=H
+      const hasMidJog = H > 960 && hasWideGutter;
+      const midJogTop = r1(credY > 420 && credY < H - 180 ? credY - 96 : H * 0.56);
+      const midJogDX = r1(Math.min(18, Math.max(8, (cLeft - trunkLX) * 0.32)));
+      const midInnerLX = r1(trunkLX + midJogDX);
+      const midInnerRX = r1(W - midInnerLX);
+      const midReturnTop = r1(Math.min(H - 110, midJogTop + Math.min(260, H * 0.2)));
+
+      let dLeft = `M ${topLX} 0`;
+      let dRight = `M ${topRX} 0`;
+      if (jogDX >= 3 && heroBendBot < H - 60) {
+        dLeft += ` V ${heroBendTop} L ${trunkLX} ${heroBendBot}`;
+        dRight += ` V ${heroBendTop} L ${trunkRX} ${heroBendBot}`;
+      } else {
+        dLeft = `M ${trunkLX} 0`;
+        dRight = `M ${trunkRX} 0`;
+      }
+      if (hasMidJog && midJogTop > heroBendBot + 80 && midReturnTop > midJogTop + 80) {
+        dLeft += ` V ${midJogTop} L ${midInnerLX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkLX} ${r1(midReturnTop + midJogDX)}`;
+        dRight += ` V ${midJogTop} L ${midInnerRX} ${r1(midJogTop + midJogDX)} V ${midReturnTop} L ${trunkRX} ${r1(midReturnTop + midJogDX)}`;
+      }
+      dLeft += ` V ${endY}`;
+      dRight += ` V ${endY}`;
+
+      const pulseDash = cl(Math.round(92 * (1000 / Math.max(H, 680))), 26, 105);
+      const pulseGap = 1000 - pulseDash;
+
+      const traces = [
+        {
+          id: 'p-trunk-l',
+          d: dLeft,
+          startDraw: 260,
+          pulseDir: 1,
+          pulseStart: 120,
+          dash: `${pulseDash} ${pulseGap}`,
+        },
+        {
+          id: 'p-trunk-r',
+          d: dRight,
+          startDraw: 260,
+          pulseDir: 1,
+          pulseStart: -80,
+          dash: `${pulseDash} ${pulseGap}`,
+        },
+      ];
+      const nodes = [];
+
+      // Header ambient PCB branches (echo Home's hero circuit)
+      const tlY = r1(cl(Math.min(H * 0.08, 84), 34, 88));
+      const tlStep = r1(isPort ? 16 : 26);
+      const tlKneeX = r1(cl(topLX + (isPort ? 22 : 58), 22, W * 0.24));
+      const tlEndX = r1(Math.min(W * 0.32, tlKneeX + tlStep + (isPort ? 36 : 120)));
+      if (tlEndX > tlKneeX + tlStep + 8) {
+        traces.push({
+          id: 'p-top-l',
+          d: `M 0 ${tlY} H ${tlKneeX} L ${r1(tlKneeX + tlStep)} ${r1(tlY + tlStep)} H ${tlEndX}`,
+          startDraw: 520,
+          pulseDir: 1,
+          pulseStart: 40,
+          dash: '110 890',
+        });
+        nodes.push({ cx: tlEndX, cy: r1(tlY + tlStep), r: isPort ? 3.0 : 3.6, at: 0.14 });
+      }
+
+      const trY = r1(cl(Math.min(H * 0.1, 106), 44, 110));
+      const trStep = r1(isPort ? 16 : 26);
+      const trKneeX = r1(cl(topRX - (isPort ? 22 : 58), W * 0.76, W - 22));
+      const trEndX = r1(Math.max(W * 0.66, trKneeX - trStep - (isPort ? 36 : 140)));
+      if (trKneeX - trStep - 8 > trEndX) {
+        traces.push({
+          id: 'p-top-r',
+          d: `M ${W} ${trY} H ${trKneeX} L ${r1(trKneeX - trStep)} ${r1(trY + trStep)} H ${trEndX}`,
+          startDraw: 520,
+          pulseDir: -1,
+          pulseStart: -60,
+          dash: '110 890',
+        });
+        nodes.push({ cx: trEndX, cy: r1(trY + trStep), r: isPort ? 3.0 : 3.6, at: 0.18 });
+      }
+
+      // Header mid side taps connecting viewport edges directly into trunks
+      const sideTapLY = r1(cl(heroBendBot + 24, 96, H - 140));
+      const sideTapRY = r1(cl(heroBendBot + 64, 128, H - 120));
+      if (trunkLX >= 18) {
+        traces.push({
+          id: 'p-side-l',
+          d: `M 0 ${sideTapLY} H ${trunkLX}`,
+          startDraw: 580,
+          pulseDir: 1,
+          pulseStart: -20,
+          dash: '140 860',
+        });
+        nodes.push({ cx: trunkLX, cy: sideTapLY, r: isPort ? 2.5 : 3.1, at: 0.24 });
+      }
+      if (W - trunkRX >= 18) {
+        traces.push({
+          id: 'p-side-r',
+          d: `M ${W} ${sideTapRY} H ${trunkRX}`,
+          startDraw: 580,
+          pulseDir: -1,
+          pulseStart: 20,
+          dash: '140 860',
+        });
+        nodes.push({ cx: trunkRX, cy: sideTapRY, r: isPort ? 2.5 : 3.1, at: 0.28 });
+      }
+
+      // Subtle periodic junction nodes along the continuous trunks
+      [0.34, 0.56, 0.78].forEach((ratio, idx) => {
+        const ny = r1(H * ratio);
+        if (ny <= heroBendBot + 80 || ny >= H - 90) return;
+        const onMidL =
+          hasMidJog && ny >= midJogTop + midJogDX && ny <= midReturnTop;
+        const onMidR =
+          hasMidJog && ny >= midJogTop + midJogDX && ny <= midReturnTop;
+        const lx = onMidL ? midInnerLX : trunkLX;
+        const rx = onMidR ? midInnerRX : trunkRX;
+        if (credY > 0 && Math.abs(ny - credY) < 90) return;
+        nodes.push({
+          cx: idx % 2 === 0 ? lx : rx,
+          cy: ny,
+          r: isPort ? 2.6 : 3.3,
+          at: ratio,
+        });
+        if (hasWideGutter) {
+          const edgeX = idx % 2 === 0 ? 0 : W;
+          const tX = idx % 2 === 0 ? lx : rx;
+          traces.push({
+            id: `p-rib-${idx}`,
+            d: `M ${edgeX} ${ny} H ${tX}`,
+            startDraw: 640,
+            pulseDir: idx % 2 === 0 ? 1 : -1,
+            pulseStart: idx * 30 - 30,
+            dash: '140 860',
+          });
+        }
+      });
+
+      // Synchronized junction taps locked to #credentials divider position
+      if (credY > 180 && credY < H - 80) {
+        const cStep = r1(isPort ? 12 : 22);
+        const reach = r1(hasWideGutter ? Math.min(82, cLeft - trunkLX + 34) : isPort ? 18 : 34);
+        const credFrac = cl(credY / Math.max(1, H), 0.12, 0.88);
+        traces.push({
+          id: 'p-cred-l',
+          d: `M ${trunkLX} ${r1(credY + cStep)} L ${r1(trunkLX + cStep)} ${credY} H ${r1(trunkLX + reach)}`,
+          startDraw: 620,
+          pulseDir: 1,
+          pulseStart: -40,
+          dash: '130 870',
+        });
+        traces.push({
+          id: 'p-cred-r',
+          d: `M ${trunkRX} ${r1(credY + cStep)} L ${r1(trunkRX - cStep)} ${credY} H ${r1(trunkRX - reach)}`,
+          startDraw: 620,
+          pulseDir: -1,
+          pulseStart: 40,
+          dash: '130 870',
+        });
+        nodes.push({ cx: trunkLX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
+        nodes.push({ cx: r1(trunkLX + reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
+        nodes.push({ cx: trunkRX, cy: r1(credY + cStep), r: isPort ? 2.6 : 3.2, at: credFrac });
+        nodes.push({ cx: r1(trunkRX - reach), cy: credY, r: isPort ? 3.2 : 3.9, at: cl(credFrac + 0.06, 0.15, 0.92) });
+      }
+
+      // Bottom termination taps
+      const fStep = r1(isPort ? 16 : 28);
+      const fBaseY = r1(H - cl(Math.min(H * 0.05, 58), 28, 60));
+      const fEndL = r1(Math.min(W * 0.34, trunkLX + fStep + (isPort ? 44 : 130)));
+      const fEndR = r1(Math.max(W * 0.66, trunkRX - fStep - (isPort ? 44 : 130)));
+      if (fBaseY > heroBendBot + 60 && fEndL > trunkLX + fStep + 10) {
+        traces.push({
+          id: 'p-foot-l',
+          d: `M ${trunkLX} ${fBaseY} L ${r1(trunkLX + fStep)} ${r1(fBaseY - fStep)} H ${fEndL}`,
+          startDraw: 660,
+          pulseDir: 1,
+          pulseStart: -30,
+          dash: '120 880',
+        });
+        nodes.push({ cx: trunkLX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
+        nodes.push({ cx: fEndL, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+      }
+      if (fBaseY > heroBendBot + 60 && trunkRX - fStep - 10 > fEndR) {
+        traces.push({
+          id: 'p-foot-r',
+          d: `M ${trunkRX} ${fBaseY} L ${r1(trunkRX - fStep)} ${r1(fBaseY - fStep)} H ${fEndR}`,
+          startDraw: 660,
+          pulseDir: -1,
+          pulseStart: 50,
+          dash: '120 880',
+        });
+        nodes.push({ cx: trunkRX, cy: fBaseY, r: isPort ? 2.6 : 3.1, at: 0.84 });
+        nodes.push({ cx: fEndR, cy: r1(fBaseY - fStep), r: isPort ? 3.2 : 3.8, at: 0.92 });
+      }
+
+      setGeom({ w: W, h: H, traces, nodes });
+    };
+
+    const sched = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
+    const schedMut = () => {
+      if (mutTimer) window.clearTimeout(mutTimer);
+      mutTimer = window.setTimeout(sched, 110);
+    };
+
+    measure();
+    const t1 = window.setTimeout(sched, 180);
+    const t2 = window.setTimeout(sched, 540);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(sched);
+      ro.observe(host);
+    }
+
+    let mo = null;
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(schedMut);
+      mo.observe(host, { childList: true, subtree: true });
+    }
+
+    const mqPort = window.matchMedia('(orientation: portrait)');
+    mqPort.addEventListener?.('change', sched);
+    window.addEventListener('resize', sched, { passive: true });
+    window.addEventListener('orientationchange', sched, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (mutTimer) window.clearTimeout(mutTimer);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
+      mqPort.removeEventListener?.('change', sched);
+      window.removeEventListener('resize', sched);
+      window.removeEventListener('orientationchange', sched);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el || !geom || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-page-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      const draws = el.querySelectorAll('.hero-circuit-draw');
+      const pulses = el.querySelectorAll('.hero-circuit-pulse');
+      const nodes = el.querySelectorAll('.page-circuit-node-core');
+
+      if (prefersReduced) {
+        gsap.set(draws, { strokeDashoffset: 160, opacity: 0.28 });
+        gsap.set(pulses, { strokeDashoffset: -180, opacity: 0.45 });
+        gsap.set(nodes, { opacity: 0.92 });
+        return;
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: host,
+          start: 'top top',
+          end: () =>
+            host.scrollHeight > window.innerHeight + 40
+              ? 'bottom bottom'
+              : 'bottom top',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      draws.forEach((path, i) => {
+        const startOffset = Number(path.getAttribute('data-start-draw')) || 520;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: 0, duration: 1, ease: 'none' },
+          (i % 4) * 0.03,
+        );
+      });
+
+      pulses.forEach((path, i) => {
+        const dir = Number(path.getAttribute('data-pulse-dir')) || 1;
+        const startOffset = Number(path.getAttribute('data-pulse-start')) || 0;
+        const endOffset = startOffset - dir * 920;
+        tl.fromTo(
+          path,
+          { strokeDashoffset: startOffset },
+          { strokeDashoffset: endOffset, duration: 1.05, ease: 'none' },
+          (i % 3) * 0.025,
+        );
+      });
+
+      nodes.forEach((node) => {
+        const at = Number(node.getAttribute('data-at')) || 0.3;
+        const baseR = Number(node.getAttribute('data-r')) || 3.2;
+        tl.fromTo(
+          node,
+          { attr: { r: Math.max(2.4, baseR * 0.92) }, opacity: 0.85 },
+          {
+            attr: { r: baseR * 1.24 },
+            opacity: 1,
+            duration: 0.18,
+            ease: 'power2.out',
+          },
+          Math.min(0.84, Math.max(0.02, at - 0.1)),
+        );
+      });
+    }, el);
+
+    scheduleScrollTriggerRefresh(160);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [geom]);
+
+  const strokeBase = 1.1;
+
+  return (
+    <div
+      ref={overlayRef}
+      className='hero-circuit-overlay page-circuit-overlay'
+      aria-hidden='true'>
+      {geom && (
+        <svg
+          className='hero-circuit-svg'
+          viewBox={`0 0 ${geom.w} ${geom.h}`}
+          width={geom.w}
+          height={geom.h}
+          fill='none'
+          aria-hidden='true'>
+          {geom.traces.map((t) => (
+            <g key={t.id}>
+              <path
+                className='hero-circuit-rail'
+                d={t.d}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-draw'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray='1000'
+                strokeDashoffset={t.startDraw}
+                data-start-draw={t.startDraw}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase + 0.35}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-pulse'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray={t.dash || '105 895'}
+                strokeDashoffset={t.pulseStart}
+                data-pulse-dir={t.pulseDir}
+                data-pulse-start={t.pulseStart}
+                stroke={resolvedAccent}
+                strokeWidth={strokeBase + 1.05}
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+            </g>
+          ))}
+          {geom.nodes.map((n, idx) => (
+            <g key={`pc-node-${idx}`} className='page-circuit-node-group'>
+              <circle
+                className='page-circuit-pad'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 3.8}
+                stroke={resolvedAccent}
+                strokeWidth={1.05}
+                strokeOpacity='0.52'
+                fill='var(--theme-bg, #F4F3EF)'
+                style={{ stroke: resolvedAccent }}
+              />
+              <circle
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 2.8}
+                fill={resolvedAccent}
+                fillOpacity='0.24'
+                style={{ fill: resolvedAccent }}
+              />
+              <circle
+                className='page-circuit-node-halo'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 1.4}
+                fill='none'
+                stroke={resolvedAccent}
+                strokeWidth={1.2}
+                style={{
+                  stroke: resolvedAccent,
+                  animationDelay: `${((idx * 0.43) % 2.8).toFixed(2)}s`,
+                }}
+              />
+              <circle
+                className='page-circuit-node-core'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r}
+                data-r={n.r}
+                data-at={n.at}
+                fill={resolvedAccent}
+                style={{
+                  fill: resolvedAccent,
+                  opacity: 0.92,
+                }}
+              />
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
 
 let __mhdScrollRefreshTimer = null;
 function scheduleScrollTriggerRefresh(delay = 180) {

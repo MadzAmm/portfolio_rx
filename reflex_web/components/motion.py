@@ -77,6 +77,8 @@ class JumboPixelHero(MotionBridgeBase):
     lines: rx.Var[list[str]]
     accent_word: rx.Var[str] = "AUDE"
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+    sub: rx.Var[int] = 10
+    max_height_px: rx.Var[int] = 0
 
 
 class WaveTextReveal(MotionBridgeBase):
@@ -196,6 +198,11 @@ class HeroCircuitOverlay(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
+class PageCircuitOverlay(MotionBridgeBase):
+    tag = "PageCircuitOverlay"
+    accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
+
+
 class DeferredMount(MotionBridgeBase):
     tag = "DeferredMount"
     delay_ms: rx.Var[int] = 980
@@ -226,6 +233,7 @@ pixel_hangeul_portal_enter = PixelHangeulPortalEnter.create
 pixel_hangeul_portal_exit = PixelHangeulPortalExit.create
 credential_list_showcase = CredentialListShowcase.create
 hero_circuit_overlay = HeroCircuitOverlay.create
+page_circuit_overlay = PageCircuitOverlay.create
 neural_prediction_showcase = NeuralPredictionShowcase.create
 chamfer_magnetic_button = ChamferMagneticButton.create
 deferred_mount = DeferredMount.create

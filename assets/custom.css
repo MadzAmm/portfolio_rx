@@ -2122,3 +2122,370 @@ a[href^='https://reflex.dev?'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Cross-Corner (tl-br) Chamfer System for /projects ===== */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.proj-cf {
+  --pc-b: 1px;
+  --pc-cut: 16px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  padding: var(--pc-b);
+  background-color: var(--pc-border-color);
+  clip-path: polygon(
+    var(--pc-cut) 0,
+    100% 0,
+    100% calc(100% - var(--pc-cut)),
+    calc(100% - var(--pc-cut)) 100%,
+    0 100%,
+    0 var(--pc-cut)
+  );
+  transition: background-color 0.22s ease;
+}
+
+.proj-cf > .proj-cf-in {
+  --pc-in: max(0px, calc(var(--pc-cut) - var(--pc-b) * 0.58579));
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background-color: var(--pc-bg);
+  overflow: hidden;
+  clip-path: polygon(
+    var(--pc-in) 0,
+    100% 0,
+    100% calc(100% - var(--pc-in)),
+    calc(100% - var(--pc-in)) 100%,
+    0 100%,
+    0 var(--pc-in)
+  );
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.proj-card {
+  --pc-cut: 18px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  height: 100%;
+}
+
+.proj-card > .proj-cf-in {
+  display: flex;
+  flex-direction: column;
+}
+
+.proj-tile {
+  --pc-cut: 14px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.proj-tile > .proj-cf-in {
+  position: relative;
+}
+
+.proj-cf-sm {
+  --pc-cut: 12px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+}
+
+.proj-cf-xs {
+  --pc-cut: 10px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-border, #d6d3c9);
+  --pc-bg: var(--theme-surface, #eae7df);
+}
+
+.proj-tag {
+  --pc-cut: 6px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-border, #d6d3c9);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+}
+
+.proj-tag.is-surface {
+  --pc-bg: var(--theme-surface, #eae7df);
+}
+
+/* Non-magnetic chamfered filter chips & modal close button */
+.proj-chip {
+  --pc-cut: 9px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.proj-chip.is-selected {
+  --pc-bg: var(--theme-ink, #121212);
+}
+
+.proj-chip-btn {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--theme-ink, #121212);
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.proj-chip.is-selected .proj-chip-btn {
+  color: var(--theme-bg, #f4f3ef);
+}
+
+.proj-chip:hover:not(.is-selected),
+.proj-chip:focus-within:not(.is-selected) {
+  --pc-bg: var(--theme-surface, #eae7df);
+}
+
+/* Chamfered segmented toggle container */
+.proj-seg {
+  --pc-cut: 10px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+  max-width: 100%;
+  width: fit-content;
+  flex-shrink: 0;
+}
+
+.proj-seg > .proj-cf-in {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+.proj-seg-btn {
+  padding: 9px 14px;
+  min-height: 40px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.proj-seg-btn + .proj-seg-btn {
+  border-left: 1px solid var(--theme-ink, #121212);
+}
+
+/* Chamfered corner action icons inside masonry tiles */
+.proj-icon-btn {
+  --pc-cut: 6px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.proj-icon-btn.is-solid {
+  --pc-bg: var(--theme-ink, #121212);
+}
+
+.proj-icon-btn:hover,
+.proj-icon-btn:focus-within {
+  --pc-bg: var(--theme-accent, #d94e28);
+}
+
+.proj-icon-hit {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--theme-ink, #121212);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.proj-icon-btn.is-solid .proj-icon-hit,
+.proj-icon-btn:hover .proj-icon-hit,
+.proj-icon-btn:focus-within .proj-icon-hit {
+  color: #f4f3ef;
+}
+
+/* Chamfered Case Study Modal + Hidden Scrollbars */
+.proj-modal-backdrop {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.proj-modal-backdrop::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.proj-modal-shell {
+  --pc-cut: 20px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: var(--theme-bg, #f4f3ef);
+  width: 100%;
+  max-width: 760px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+}
+
+.proj-modal-shell > .proj-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: clamp(18px, 4vw, 36px);
+}
+
+.proj-modal-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Credential floating preview & mobile accordion cross-cut bevels */
+.cred-preview-chamfer {
+  pointer-events: none;
+}
+
+.cred-accordion-chamfer {
+  --pc-cut: 12px;
+  --pc-b: 1px;
+  --pc-border-color: var(--theme-ink, #121212);
+  --pc-bg: #141413;
+  width: 100%;
+  display: block;
+}
+
+.cred-bevel-svg {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.cred-bevel-svg.is-tl {
+  top: 0;
+  left: 0;
+}
+
+.cred-bevel-svg.is-br {
+  bottom: 0;
+  right: 0;
+}
+
+/* Proportional chamfer & chip scaling on small phones and short landscape */
+@media (max-width: 639px) {
+  .proj-card {
+    --pc-cut: 14px;
+  }
+
+  .proj-tile {
+    --pc-cut: 12px;
+  }
+
+  .proj-modal-shell {
+    --pc-cut: 16px;
+    max-height: 90dvh;
+  }
+
+  .proj-chip-btn {
+    padding: 7px 12px;
+    font-size: 0.68rem;
+  }
+
+  .proj-seg-btn {
+    padding: 8px 11px;
+    font-size: 0.66rem;
+    min-height: 36px;
+  }
+}
+
+@media (max-height: 539px) and (orientation: landscape) {
+  .proj-modal-shell {
+    --pc-cut: 14px;
+    max-height: 90dvh;
+  }
+}
+
+/* ===== PageCircuitOverlay Glowing Accent Nodes ===== */
+@keyframes pageCircuitNodePulse {
+  0% {
+    stroke-width: 1px;
+    stroke-opacity: 0.65;
+  }
+  72% {
+    stroke-width: 12px;
+    stroke-opacity: 0.08;
+  }
+  100% {
+    stroke-width: 14px;
+    stroke-opacity: 0;
+  }
+}
+
+.page-circuit-node-halo {
+  animation: pageCircuitNodePulse 2.8s ease-out infinite;
+}
+
+.page-circuit-node-core {
+  filter: drop-shadow(0 0 3.5px color-mix(in srgb, var(--theme-accent, #d94e28) 85%, transparent));
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-circuit-node-halo {
+    animation: none;
+    stroke-width: 2.5px;
+    stroke-opacity: 0.35;
+  }
+}

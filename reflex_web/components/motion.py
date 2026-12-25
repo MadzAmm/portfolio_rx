@@ -192,6 +192,13 @@ class HeroCircuitOverlay(MotionBridgeBase):
     accent_color: rx.Var[str] = PortfolioState.site_config.accent_color
 
 
+class DeferredMount(MotionBridgeBase):
+    tag = "DeferredMount"
+    delay_ms: rx.Var[int] = 980
+    min_height: rx.Var[str] = "0px"
+    placeholder_bg: rx.Var[str] = "transparent"
+
+
 smooth_scroll = SmoothScrollProvider.create
 pixel_preloader = PixelPreloader.create
 cursor_heat_trail = CursorHeatTrail.create
@@ -217,3 +224,4 @@ credential_list_showcase = CredentialListShowcase.create
 hero_circuit_overlay = HeroCircuitOverlay.create
 neural_prediction_showcase = NeuralPredictionShowcase.create
 chamfer_magnetic_button = ChamferMagneticButton.create
+deferred_mount = DeferredMount.create

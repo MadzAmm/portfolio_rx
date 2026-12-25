@@ -1492,6 +1492,17 @@ export function PageTransition({
   const skipTransition =
     isPendingKey || isPreloadActive || suppressedKey === pageKey;
 
+  useEffect(() => {
+    if (
+      !isPreloadActive &&
+      suppressedKey !== null &&
+      String(pageKey || '').trim() &&
+      pageKey !== suppressedKey
+    ) {
+      setSuppressedKey(null);
+    }
+  }, [isPreloadActive, pageKey, suppressedKey]);
+
   const rawRoute = String(pageKey || '').replace(/^\/+|\/+$/g, '');
   const routeLabel = rawRoute
     ? rawRoute.split('/').pop().replace(/-/g, ' ').toUpperCase()
@@ -1927,14 +1938,9 @@ export function LineBlurWaveText({
       }
     }, wrapRef);
 
-    const refreshId = setTimeout(() => {
-      if (typeof ScrollTrigger !== 'undefined') {
-        ScrollTrigger.refresh();
-      }
-    }, 120);
+    scheduleScrollTriggerRefresh(180);
 
     return () => {
-      clearTimeout(refreshId);
       ctx.revert();
     };
   }, [triggerMode, delay, linesKey, enableUnderline]);
@@ -2364,6 +2370,26 @@ export function JumboPixelHero({
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
   const colorsRef = useRef({ ink: '#121212', accent: accentColor });
   const scrollTargetRef = useRef(0);
+  const [portalTarget, setPortalTarget] = useState(null);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const findPortalTarget = () => {
+      const wrap = wrapRef.current;
+      const navHeader =
+        document.querySelector('.hud-nav-inner')?.closest('header') ||
+        document.querySelector('header');
+      if (navHeader && navHeader.parentElement && wrap) {
+        let node = navHeader.parentElement;
+        while (node && node !== document.body && !node.contains(wrap)) {
+          node = node.parentElement;
+        }
+        if (node && node !== document.body) return node;
+      }
+      return document.querySelector('.radix-themes') || document.body;
+    };
+    setPortalTarget(findPortalTarget());
+  }, []);
 
   // Sync canvas colors whenever theme intensity slider changes
   useEffect(() => {
@@ -2389,7 +2415,6 @@ export function JumboPixelHero({
     const LINE_GAP_UNITS = 16; // 16 micro-pixel gap between lines
 
     const activePixels = [];
-    const ghostPixels = [];
     let maxCols = 0;
 
     lines.forEach((word) => {
@@ -2425,10 +2450,6 @@ export function JumboPixelHero({
                 const gx = xOffsetUnits + c * SUB + sc;
                 const gy = yOffsetUnits + r * SUB + sr;
                 if (!isOn) {
-                  // Sparse subtle background matrix grid dots
-                  if (sr % 5 === 0 && sc % 5 === 0) {
-                    ghostPixels.push({ gx, gy });
-                  }
                   continue;
                 }
 
@@ -2480,7 +2501,7 @@ export function JumboPixelHero({
       });
     });
 
-    return { activePixels, ghostPixels, maxCols, totalRows };
+    return { activePixels, maxCols, totalRows };
   }, [lines, accentWord]);
 
   // Bind ScrollTrigger dua arah (pecah saat keluar hero, regroup saat balik)
@@ -2550,19 +2571,19 @@ export function JumboPixelHero({
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
-    if (!canvas || !wrap) return undefined;
+    if (!portalTarget || !canvas || !wrap || typeof window === 'undefined') {
+      return undefined;
+    }
 
     const ctx = canvas.getContext('2d');
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const prefersReduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
     let width = 0;
     let height = 0;
     let canvasW = 0;
     let canvasH = 0;
-    let bleedX = 48;
-    let bleedY = 64;
     let pitch = 3;
     let pxSize = 2.15;
     let padX = 4;
@@ -2576,9 +2597,7 @@ export function JumboPixelHero({
 
       const maxByWidth = (width - 8) / Math.max(1, matrixData.maxCols);
       const isShortLandscape =
-        typeof window !== 'undefined' &&
-        window.innerHeight < 540 &&
-        window.innerWidth > window.innerHeight;
+        window.innerHeight < 540 && window.innerWidth > window.innerHeight;
       const maxByHeight = isShortLandscape
         ? Math.max(130, window.innerHeight * 0.44 - 20) /
           Math.max(1, matrixData.totalRows)
@@ -2590,30 +2609,18 @@ export function JumboPixelHero({
       padX = 4;
       padY = 10;
 
-      // Update tinggi wrap dulu sebelum ukur host supaya tinggi hero akurat
       const hKey = String(height);
       if (wrap.dataset.h !== hKey) {
         wrap.style.height = `${height}px`;
         wrap.dataset.h = hKey;
       }
 
-      // Perluas canvas memenuhi seluruh section hero (full width layar x full tinggi hero)
-      const wrapRect = wrap.getBoundingClientRect();
-      const host = wrap.closest('[data-hero-circuit-host]');
-      if (host) {
-        const hostRect = host.getBoundingClientRect();
-        bleedX = Math.round(wrapRect.left - hostRect.left);
-        bleedY = Math.round(wrapRect.top - hostRect.top);
-        canvasW = Math.max(width, Math.ceil(hostRect.width));
-        canvasH = Math.max(height, Math.ceil(hostRect.height));
-      } else {
-        bleedX = Math.max(0, Math.round(wrapRect.left));
-        bleedY = Math.max(0, Math.round(wrapRect.top));
-        canvasW = Math.max(width, window.innerWidth);
-        canvasH = Math.max(height + bleedY + 220, window.innerHeight);
-      }
+      canvasW = Math.max(
+        1,
+        document.documentElement.clientWidth || window.innerWidth,
+      );
+      canvasH = Math.max(1, window.innerHeight);
 
-      // Batasi DPR di layar besar agar backing buffer canvas tetap enteng
       const dpr = Math.min(
         canvasW * canvasH > 1000000 ? 1.5 : 2,
         window.devicePixelRatio || 1,
@@ -2622,52 +2629,50 @@ export function JumboPixelHero({
       canvas.height = Math.floor(canvasH * dpr);
       canvas.style.width = `${canvasW}px`;
       canvas.style.height = `${canvasH}px`;
-      canvas.style.left = `${-bleedX}px`;
-      canvas.style.top = `${-bleedY}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       clearedWhenOut = false;
     };
 
     const drawStatic = () => {
-      const { ink, accent } = colorsRef.current;
+      const rect = wrap.getBoundingClientRect();
       ctx.clearRect(0, 0, canvasW, canvasH);
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.06;
-      for (let i = 0; i < matrixData.ghostPixels.length; i++) {
-        const g = matrixData.ghostPixels[i];
-        ctx.fillRect(
-          bleedX + padX + g.gx * pitch,
-          bleedY + padY + g.gy * pitch,
-          pxSize,
-          pxSize,
-        );
-      }
+      if (rect.bottom < -40 || rect.top > canvasH + 40) return;
+
+      const originX = rect.left + padX;
+      const originY = rect.top + padY;
+      const { ink, accent } = colorsRef.current;
+
       ctx.globalAlpha = 1;
       for (let i = 0; i < matrixData.activePixels.length; i++) {
         const p = matrixData.activePixels[i];
+        const drawX = originX + p.gx * pitch;
+        const drawY = originY + p.gy * pitch;
+        if (
+          drawX < -pxSize ||
+          drawX > canvasW + pxSize ||
+          drawY < -pxSize ||
+          drawY > canvasH + pxSize
+        ) {
+          continue;
+        }
         ctx.fillStyle = p.isAccent ? accent : ink;
-        ctx.fillRect(
-          bleedX + padX + p.gx * pitch,
-          bleedY + padY + p.gy * pitch,
-          pxSize,
-          pxSize,
-        );
+        ctx.fillRect(drawX, drawY, pxSize, pxSize);
       }
     };
 
     resize();
-    const hostEl = wrap.closest('[data-hero-circuit-host]');
+    const vv = window.visualViewport;
     const onWinResize = () => {
       resize();
       if (prefersReduced) drawStatic();
     };
     const ro = new ResizeObserver(onWinResize);
     ro.observe(wrap);
-    if (hostEl && hostEl !== wrap) ro.observe(hostEl);
     window.addEventListener('resize', onWinResize, { passive: true });
     window.addEventListener('orientationchange', onWinResize, {
       passive: true,
     });
+    if (vv) vv.addEventListener('resize', onWinResize, { passive: true });
     const settleId = window.setTimeout(onWinResize, 220);
 
     const cleanupResize = () => {
@@ -2675,15 +2680,26 @@ export function JumboPixelHero({
       ro.disconnect();
       window.removeEventListener('resize', onWinResize);
       window.removeEventListener('orientationchange', onWinResize);
+      if (vv) vv.removeEventListener('resize', onWinResize);
     };
 
     if (prefersReduced) {
+      let staticRaf = 0;
+      const onStaticScroll = () => {
+        if (staticRaf) return;
+        staticRaf = requestAnimationFrame(() => {
+          staticRaf = 0;
+          drawStatic();
+        });
+      };
       drawStatic();
-      const onTheme = () => drawStatic();
-      window.addEventListener('mhd-theme-change', onTheme);
+      window.addEventListener('scroll', onStaticScroll, { passive: true });
+      window.addEventListener('mhd-theme-change', drawStatic);
       return () => {
+        if (staticRaf) cancelAnimationFrame(staticRaf);
         cleanupResize();
-        window.removeEventListener('mhd-theme-change', onTheme);
+        window.removeEventListener('scroll', onStaticScroll);
+        window.removeEventListener('mhd-theme-change', drawStatic);
       };
     }
 
@@ -2718,37 +2734,27 @@ export function JumboPixelHero({
       }
       clearedWhenOut = false;
 
+      const rect = wrap.getBoundingClientRect();
+      const originX = rect.left + padX;
+      const originY = rect.top + padY;
+
       const scatterScale = Math.max(0.45, Math.min(1.15, width / 1100));
       const hasScrollScatter = burstP > 0.004;
 
       ctx.clearRect(0, 0, canvasW, canvasH);
 
-      const ghostAlpha = 0.06 * Math.max(0, 1 - burstP * 1.4);
-      if (ghostAlpha > 0.004) {
-        ctx.fillStyle = ink;
-        ctx.globalAlpha = ghostAlpha;
-        for (let i = 0; i < matrixData.ghostPixels.length; i++) {
-          const g = matrixData.ghostPixels[i];
-          ctx.fillRect(
-            bleedX + padX + g.gx * pitch,
-            bleedY + padY + g.gy * pitch,
-            pxSize,
-            pxSize,
-          );
-        }
-      }
-
       const radius = Math.max(95, width * 0.17);
       const radiusSq = radius * radius;
       const edgePad = Math.max(
-        24,
-        Math.min(56, Math.min(canvasW, canvasH) * 0.08),
+        12,
+        Math.min(28, Math.min(canvasW, canvasH) * 0.03),
       );
+      const cullPad = 24;
 
       for (let i = 0; i < matrixData.activePixels.length; i++) {
         const p = matrixData.activePixels[i];
-        const baseX = bleedX + padX + p.gx * pitch;
-        const baseY = bleedY + padY + p.gy * pitch;
+        const baseX = originX + p.gx * pitch;
+        const baseY = originY + p.gy * pitch;
 
         const localT = Math.max(
           0,
@@ -2805,7 +2811,7 @@ export function JumboPixelHero({
             const exitFade = Math.max(0, 1 - Math.pow(localBreak, 2.8));
             alpha *= exitFade * (0.82 + 0.18 * shimmer);
 
-            // Redam halus dekat tepi canvas/hero agar tidak terpotong batas persegi kaku
+            // Fade halus hanya di tepi viewport, tidak lagi terpotong batas Hero
             const edgeMin = Math.min(
               drawX,
               canvasW - drawX,
@@ -2818,6 +2824,15 @@ export function JumboPixelHero({
               alpha *= 1 - (1 - edgeRaw) * blend;
             }
             if (alpha <= 0.015) continue;
+
+            if (
+              drawX < -cullPad ||
+              drawX > canvasW + cullPad ||
+              drawY < -cullPad ||
+              drawY > canvasH + cullPad
+            ) {
+              continue;
+            }
 
             size *= 1 + breakEase * (0.38 + shimmer * 0.28) - localBreak * 0.38;
 
@@ -2837,6 +2852,13 @@ export function JumboPixelHero({
               ctx.fillRect(drawX - gOff, drawY - gOff, glowSize, glowSize);
             }
           }
+        } else if (
+          drawX < -cullPad ||
+          drawX > canvasW + cullPad ||
+          drawY < -cullPad ||
+          drawY > canvasH + cullPad
+        ) {
+          continue;
         }
 
         ctx.globalAlpha = alpha;
@@ -2853,56 +2875,65 @@ export function JumboPixelHero({
       cleanupResize();
       cancelAnimationFrame(rafId);
     };
-  }, [matrixData, enableScroll]);
+  }, [matrixData, enableScroll, portalTarget]);
 
   const updatePointer = (clientX, clientY) => {
-    if (!canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
     pointerRef.current = {
-      x: clientX - rect.left,
-      y: clientY - rect.top,
+      x: clientX,
+      y: clientY,
       active: true,
     };
   };
 
   return (
-    <div
-      ref={wrapRef}
-      onMouseMove={(e) => updatePointer(e.clientX, e.clientY)}
-      onMouseLeave={() => {
-        pointerRef.current = { x: -9999, y: -9999, active: false };
-      }}
-      onTouchStart={(e) => {
-        if (e.touches && e.touches[0]) {
-          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }}
-      onTouchMove={(e) => {
-        if (e.touches && e.touches[0]) {
-          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }}
-      onTouchEnd={() => {
-        pointerRef.current = { x: -9999, y: -9999, active: false };
-      }}
-      data-cursor='3D PIXEL FIELD'
-      style={{
-        position: 'relative',
-        width: '100%',
-        overflow: 'visible',
-        padding: '6px 0',
-        cursor: 'crosshair',
-        userSelect: 'none',
-      }}>
-      <canvas
-        ref={canvasRef}
+    <>
+      <div
+        ref={wrapRef}
+        onMouseMove={(e) => updatePointer(e.clientX, e.clientY)}
+        onMouseLeave={() => {
+          pointerRef.current = { x: -9999, y: -9999, active: false };
+        }}
+        onTouchStart={(e) => {
+          if (e.touches && e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }}
+        onTouchMove={(e) => {
+          if (e.touches && e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }}
+        onTouchEnd={() => {
+          pointerRef.current = { x: -9999, y: -9999, active: false };
+        }}
+        data-cursor='3D PIXEL FIELD'
         style={{
-          position: 'absolute',
-          display: 'block',
-          pointerEvents: 'none',
+          position: 'relative',
+          width: '100%',
+          overflow: 'visible',
+          padding: '6px 0',
+          cursor: 'crosshair',
+          userSelect: 'none',
         }}
       />
-    </div>
+      {portalTarget
+        ? createPortal(
+            <canvas
+              ref={canvasRef}
+              aria-hidden='true'
+              style={{
+                position: 'fixed',
+                left: 0,
+                top: 0,
+                display: 'block',
+                pointerEvents: 'none',
+                zIndex: 15,
+              }}
+            />,
+            portalTarget,
+          )
+        : null}
+    </>
   );
 }
 /**
@@ -8329,12 +8360,9 @@ export function PinnedPipelineSequence({
       window.addEventListener('scroll', fallbackUpdate, { passive: true });
     }
 
-    const t = window.setTimeout(() => {
-      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-    }, 180);
+    scheduleScrollTriggerRefresh(220);
 
     return () => {
-      window.clearTimeout(t);
       if (st) st.kill();
       else window.removeEventListener('scroll', fallbackUpdate);
     };
@@ -12094,11 +12122,208 @@ const HERO_CIRCUIT_PORTRAIT_NODES = [
  */
 export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
   const overlayRef = useRef(null);
+  const lastKeyRef = useRef('');
+  const [geom, setGeom] = useState(null);
   const resolvedAccent = `var(--theme-accent, ${accentColor})`;
+
+  useLayoutEffect(() => {
+    const el = overlayRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+
+    const host = el.closest('[data-hero-circuit-host]') || el.parentElement;
+    if (!host) return undefined;
+
+    const r1 = (n) => Math.round(n * 10) / 10;
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let rafId = 0;
+
+    const findPortalOuter = () => {
+      const heroSection = host.parentElement;
+      const next = heroSection ? heroSection.nextElementSibling : null;
+      return (
+        (next && next.querySelector && next.querySelector('.portal-circuit-outer')) ||
+        document.querySelector('.portal-circuit-outer')
+      );
+    };
+
+    const measure = () => {
+      const hRect = el.getBoundingClientRect();
+      const W = r1(hRect.width);
+      const H = r1(hRect.height);
+      if (W < 10 || H < 10) return;
+
+      const isPort = window.matchMedia('(orientation: portrait)').matches;
+      const portalEl = findPortalOuter();
+      const pRect = portalEl ? portalEl.getBoundingClientRect() : null;
+      const pW = pRect && pRect.width > 0 ? pRect.width : W;
+      const pH = pRect && pRect.height > 0 ? pRect.height : window.innerHeight;
+      const pOffX = pRect ? pRect.left - hRect.left : 0;
+
+      // Exact coordinate projection matching PortalCircuitLayer preserveAspectRatio="xMidYMid slice"
+      const vbW = isPort ? 430 : 1440;
+      const vbH = 900;
+      const pScale = Math.max(pW / vbW, pH / vbH);
+      const pDrawX = pOffX + (pW - vbW * pScale) * 0.5;
+      const vxL = isPort ? 68 : 190;
+      const vxR = isPort ? 362 : 1250;
+      const botL = r1(pDrawX + vxL * pScale);
+      const botR = r1(pDrawX + vxR * pScale);
+
+      const key = `${W}|${H}|${botL}|${botR}|${isPort ? 1 : 0}`;
+      if (key === lastKeyRef.current) return;
+      lastKeyRef.current = key;
+
+      const botDropL = r1(cl(H * 0.14, 22, 92));
+      const botDropR = r1(cl(H * 0.17, 26, 110));
+      const jogCap = isPort ? Math.min(52, W * 0.08) : Math.min(128, W * 0.085);
+      const jogL = r1(cl(jogCap, 0, Math.max(0, Math.min(botL - 14, H - botDropL - 28))));
+      const jogR = r1(cl(jogCap, 0, Math.max(0, Math.min(W - botR - 14, H - botDropR - 28))));
+      const topLX = r1(botL - jogL);
+      const topRX = r1(botR + jogR);
+      const bendLY = r1(H - botDropL - jogL);
+      const bendRY = r1(H - botDropR - jogR);
+      const botEndY = r1(H + 2);
+
+      const traces = [
+        {
+          id: 'h-trunk-l',
+          d: `M ${topLX} 0 V ${bendLY} L ${botL} ${r1(H - botDropL)} V ${botEndY}`,
+          startDraw: 640,
+          pulseDir: 1,
+          pulseStart: 120,
+        },
+        {
+          id: 'h-trunk-r',
+          d: `M ${topRX} 0 V ${bendRY} L ${botR} ${r1(H - botDropR)} V ${botEndY}`,
+          startDraw: 640,
+          pulseDir: 1,
+          pulseStart: -60,
+        },
+      ];
+      const nodes = [];
+
+      const tlY = r1(cl(H * 0.16, 26, 94));
+      const tlStep = r1(cl(H * 0.055, 10, 30));
+      const tlKneeX = r1(cl(topLX + (isPort ? 18 : 54), 16, W * 0.24));
+      const tlEndX = r1(Math.min(W * 0.34, tlKneeX + tlStep + (isPort ? 44 : 138)));
+      if (tlEndX > tlKneeX + tlStep + 8) {
+        traces.push({
+          id: 'h-top-l',
+          d: `M 0 ${tlY} H ${tlKneeX} L ${r1(tlKneeX + tlStep)} ${r1(tlY + tlStep)} H ${tlEndX}`,
+          startDraw: 780,
+          pulseDir: 1,
+          pulseStart: 40,
+        });
+        nodes.push({ cx: tlEndX, cy: r1(tlY + tlStep), r: isPort ? 3.2 : 3.8, at: 0.24 });
+      }
+
+      const trY = r1(cl(H * 0.2, 34, 118));
+      const trStep = r1(cl(H * 0.055, 10, 30));
+      const trKneeX = r1(cl(topRX - (isPort ? 18 : 54), W * 0.76, W - 16));
+      const trEndX = r1(Math.max(W * 0.66, trKneeX - trStep - (isPort ? 44 : 138)));
+      if (trKneeX - trStep - 8 > trEndX) {
+        traces.push({
+          id: 'h-top-r',
+          d: `M ${W} ${trY} H ${trKneeX} L ${r1(trKneeX - trStep)} ${r1(trY + trStep)} H ${trEndX}`,
+          startDraw: 780,
+          pulseDir: -1,
+          pulseStart: -80,
+        });
+        nodes.push({ cx: trEndX, cy: r1(trY + trStep), r: isPort ? 3.2 : 3.8, at: 0.28 });
+      }
+
+      const sideLY = r1(cl(H * 0.56, tlY + 34, bendLY - 12));
+      const sideRY = r1(cl(H * 0.52, trY + 34, bendRY - 12));
+      if (topLX >= 20 && sideLY > tlY + 24 && sideLY < bendLY - 6) {
+        traces.push({
+          id: 'h-side-l',
+          d: `M 0 ${sideLY} H ${topLX}`,
+          startDraw: 760,
+          pulseDir: 1,
+          pulseStart: -20,
+        });
+        nodes.push({ cx: topLX, cy: sideLY, r: isPort ? 2.6 : 3.2, at: 0.44 });
+      }
+      if (W - topRX >= 20 && sideRY > trY + 24 && sideRY < bendRY - 6) {
+        traces.push({
+          id: 'h-side-r',
+          d: `M ${W} ${sideRY} H ${topRX}`,
+          startDraw: 760,
+          pulseDir: -1,
+          pulseStart: 20,
+        });
+        nodes.push({ cx: topRX, cy: sideRY, r: isPort ? 2.6 : 3.2, at: 0.46 });
+      }
+
+      const tapLY = r1(H - Math.max(10, botDropL * 0.45));
+      const tapRY = r1(H - Math.max(10, botDropR * 0.48));
+      const fStepL = r1(cl(H * 0.06, 10, 34));
+      const fStepR = r1(cl(H * 0.06, 10, 34));
+      const fEndL = r1(Math.min(W * 0.36, botL + fStepL + (isPort ? 48 : 150)));
+      const fEndR = r1(Math.max(W * 0.64, botR - fStepR - (isPort ? 48 : 150)));
+      if (fEndL > botL + fStepL + 10) {
+        traces.push({
+          id: 'h-feed-l',
+          d: `M ${botL} ${tapLY} L ${r1(botL + fStepL)} ${r1(tapLY - fStepL)} H ${fEndL}`,
+          startDraw: 820,
+          pulseDir: 1,
+          pulseStart: -40,
+        });
+        nodes.push({ cx: botL, cy: tapLY, r: isPort ? 2.6 : 3.0, at: 0.52 });
+        nodes.push({ cx: fEndL, cy: r1(tapLY - fStepL), r: isPort ? 3.4 : 4.0, at: 0.68 });
+      }
+      if (botR - fStepR - 10 > fEndR) {
+        traces.push({
+          id: 'h-feed-r',
+          d: `M ${botR} ${tapRY} L ${r1(botR - fStepR)} ${r1(tapRY - fStepR)} H ${fEndR}`,
+          startDraw: 820,
+          pulseDir: -1,
+          pulseStart: 60,
+        });
+        nodes.push({ cx: botR, cy: tapRY, r: isPort ? 2.6 : 3.0, at: 0.55 });
+        nodes.push({ cx: fEndR, cy: r1(tapRY - fStepR), r: isPort ? 3.4 : 4.0, at: 0.72 });
+      }
+
+      setGeom({ w: W, h: H, traces, nodes });
+    };
+
+    const sched = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
+
+    measure();
+    const t1 = window.setTimeout(sched, 160);
+    const t2 = window.setTimeout(sched, 480);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(sched);
+      ro.observe(el);
+      ro.observe(host);
+      const portalEl = findPortalOuter();
+      if (portalEl) ro.observe(portalEl);
+    }
+
+    const mqPort = window.matchMedia('(orientation: portrait)');
+    mqPort.addEventListener?.('change', sched);
+    window.addEventListener('resize', sched, { passive: true });
+    window.addEventListener('orientationchange', sched, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      if (ro) ro.disconnect();
+      mqPort.removeEventListener?.('change', sched);
+      window.removeEventListener('resize', sched);
+      window.removeEventListener('orientationchange', sched);
+    };
+  }, []);
 
   useEffect(() => {
     const el = overlayRef.current;
-    if (!el || typeof window === 'undefined') return undefined;
+    if (!el || !geom || typeof window === 'undefined') return undefined;
 
     const host = el.closest('[data-hero-circuit-host]') || el.parentElement;
     if (!host) return undefined;
@@ -12113,7 +12338,7 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       const nodes = el.querySelectorAll('.hero-circuit-node');
 
       if (prefersReduced) {
-        gsap.set(draws, { strokeDashoffset: 320, opacity: 0.32 });
+        gsap.set(draws, { strokeDashoffset: 320, opacity: 0.28 });
         gsap.set(pulses, { strokeDashoffset: -180, opacity: 0.45 });
         gsap.set(nodes, { scale: 1, opacity: 0.55 });
         return;
@@ -12167,120 +12392,196 @@ export function HeroCircuitOverlay({ accentColor = '#D94E28' }) {
       });
     }, el);
 
-    let refreshTimer = null;
-    const scheduleRefresh = () => {
-      if (refreshTimer) window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => {
-        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-      }, 150);
-    };
-
-    window.addEventListener('resize', scheduleRefresh, { passive: true });
-    window.addEventListener('orientationchange', scheduleRefresh, {
-      passive: true,
-    });
-    scheduleRefresh();
+    scheduleScrollTriggerRefresh(180);
 
     return () => {
-      if (refreshTimer) window.clearTimeout(refreshTimer);
-      window.removeEventListener('resize', scheduleRefresh);
-      window.removeEventListener('orientationchange', scheduleRefresh);
       ctx.revert();
     };
-  }, []);
+  }, [geom]);
 
-  const renderSvg = (className, viewBox, traces, nodes, strokeBase) => (
-    <svg
-      className={className}
-      viewBox={viewBox}
-      preserveAspectRatio='xMidYMid slice'
-      fill='none'
-      aria-hidden='true'>
-      {traces.map((t) => (
-        <g key={t.id}>
-          <path
-            className='hero-circuit-rail'
-            d={t.d}
-            stroke='var(--theme-ink, #121212)'
-            strokeWidth={strokeBase}
-            strokeLinecap='square'
-            strokeLinejoin='round'
-            vectorEffect='non-scaling-stroke'
-          />
-          <path
-            className='hero-circuit-draw'
-            d={t.d}
-            pathLength='1000'
-            strokeDasharray='1000'
-            strokeDashoffset={t.startDraw}
-            data-start-draw={t.startDraw}
-            stroke='var(--theme-ink, #121212)'
-            strokeWidth={strokeBase + 0.25}
-            strokeLinecap='square'
-            strokeLinejoin='round'
-          />
-          <path
-            className='hero-circuit-pulse'
-            d={t.d}
-            pathLength='1000'
-            strokeDasharray='110 890'
-            strokeDashoffset={t.pulseStart}
-            data-pulse-dir={t.pulseDir}
-            data-pulse-start={t.pulseStart}
-            stroke={resolvedAccent}
-            strokeWidth={strokeBase + 0.75}
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-        </g>
-      ))}
-      {nodes.map((n, idx) => (
-        <g key={`${className}-node-${idx}`}>
-          <circle
-            cx={n.cx}
-            cy={n.cy}
-            r={n.r + 3.2}
-            stroke='var(--theme-ink, #121212)'
-            strokeWidth={0.9}
-            strokeOpacity='0.22'
-            fill='var(--theme-bg, #F4F3EF)'
-          />
-          <circle
-            className='hero-circuit-node'
-            cx={n.cx}
-            cy={n.cy}
-            r={n.r}
-            data-at={n.at}
-            fill={resolvedAccent}
-            style={{
-              transformBox: 'fill-box',
-              transformOrigin: 'center',
-            }}
-          />
-        </g>
-      ))}
-    </svg>
-  );
+  const strokeBase = 1.1;
 
   return (
     <div
       ref={overlayRef}
       className='hero-circuit-overlay'
       aria-hidden='true'>
-      {renderSvg(
-        'hero-circuit-svg hero-circuit-landscape',
-        '0 0 1440 760',
-        HERO_CIRCUIT_LANDSCAPE_TRACES,
-        HERO_CIRCUIT_LANDSCAPE_NODES,
-        1.1,
-      )}
-      {renderSvg(
-        'hero-circuit-svg hero-circuit-portrait',
-        '0 0 430 820',
-        HERO_CIRCUIT_PORTRAIT_TRACES,
-        HERO_CIRCUIT_PORTRAIT_NODES,
-        1.1,
+      {geom && (
+        <svg
+          className='hero-circuit-svg'
+          viewBox={`0 0 ${geom.w} ${geom.h}`}
+          width={geom.w}
+          height={geom.h}
+          fill='none'
+          aria-hidden='true'>
+          {geom.traces.map((t) => (
+            <g key={t.id}>
+              <path
+                className='hero-circuit-rail'
+                d={t.d}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-draw'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray='1000'
+                strokeDashoffset={t.startDraw}
+                data-start-draw={t.startDraw}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={strokeBase + 0.35}
+                strokeLinecap='square'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+              <path
+                className='hero-circuit-pulse'
+                d={t.d}
+                pathLength='1000'
+                strokeDasharray='105 895'
+                strokeDashoffset={t.pulseStart}
+                data-pulse-dir={t.pulseDir}
+                data-pulse-start={t.pulseStart}
+                stroke={resolvedAccent}
+                strokeWidth={strokeBase + 1.05}
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                vectorEffect='non-scaling-stroke'
+              />
+            </g>
+          ))}
+          {geom.nodes.map((n, idx) => (
+            <g key={`hc-node-${idx}`}>
+              <circle
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r + 3.4}
+                stroke='var(--theme-ink, #121212)'
+                strokeWidth={0.95}
+                strokeOpacity='0.22'
+                vectorEffect='non-scaling-stroke'
+                fill='var(--theme-bg, #F4F3EF)'
+              />
+              <circle
+                className='hero-circuit-node'
+                cx={n.cx}
+                cy={n.cy}
+                r={n.r}
+                data-at={n.at}
+                fill={resolvedAccent}
+                style={{
+                  transformBox: 'fill-box',
+                  transformOrigin: 'center',
+                }}
+              />
+            </g>
+          ))}
+        </svg>
       )}
     </div>
+  );
+}
+
+
+let __mhdScrollRefreshTimer = null;
+function scheduleScrollTriggerRefresh(delay = 180) {
+  if (typeof window === 'undefined') return;
+  if (__mhdScrollRefreshTimer) window.clearTimeout(__mhdScrollRefreshTimer);
+  __mhdScrollRefreshTimer = window.setTimeout(() => {
+    __mhdScrollRefreshTimer = null;
+    if (typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.refresh();
+    }
+  }, delay);
+}
+
+export function DeferredMount({
+  children,
+  delayMs = 980,
+  minHeight = '0px',
+  placeholderBg = 'transparent',
+}) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (mounted || typeof window === 'undefined') return;
+    let done = false;
+    let timer = null;
+    let idleId = null;
+
+    const cleanup = () => {
+      window.removeEventListener('wheel', onIntent);
+      window.removeEventListener('touchmove', onIntent);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+
+    const activate = () => {
+      if (done) return;
+      done = true;
+      if (timer) window.clearTimeout(timer);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      cleanup();
+      setMounted(true);
+      scheduleScrollTriggerRefresh(220);
+    };
+
+    const onIntent = () => activate();
+    const onScroll = () => {
+      if (window.scrollY > 24) activate();
+    };
+    const onKeyDown = (e) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'PageDown' ||
+        e.key === ' ' ||
+        e.key === 'End'
+      ) {
+        activate();
+      }
+    };
+
+    window.addEventListener('wheel', onIntent, { passive: true });
+    window.addEventListener('touchmove', onIntent, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+
+    timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(activate, { timeout: 300 });
+      } else {
+        activate();
+      }
+    }, delayMs);
+
+    return () => {
+      done = true;
+      if (timer) window.clearTimeout(timer);
+      if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      cleanup();
+    };
+  }, [mounted, delayMs]);
+
+  if (mounted) {
+    return children;
+  }
+
+  return (
+    <div
+      aria-hidden='true'
+      style={{
+        minHeight,
+        width: '100%',
+        backgroundColor: placeholderBg,
+      }}
+    />
   );
 }
